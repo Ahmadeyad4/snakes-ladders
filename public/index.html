@@ -1257,6 +1257,7 @@ function s3load(){
         x.drawImage(b,0,0,c.w,c.h);S3C.msk[i]=x.getImageData(0,0,c.w,c.h).data;
         x.clearRect(0,0,c.w,c.h);if(c.arm)x.drawImage(ar,0,0,c.w,c.h);S3C.arm[i]=c.arm?x.getImageData(0,0,c.w,c.h).data:null;
         x.clearRect(0,0,c.w,c.h);x.drawImage(a,0,0,c.w,c.h);S3C.img[i]=x.getImageData(0,0,c.w,c.h).data;
+        s3foot(i,c);
         for(const k in S3C.cache)if(S3C.cache[k].ty===i)s3paint(S3C.cache[k]);
         S3C.av={};try{if(room&&(room.game||'snakes')==='snakes'&&room.state!=='lobby')render()}catch(e){}
       }catch(e){console.error(e)}
@@ -1264,13 +1265,23 @@ function s3load(){
     a.onload=b.onload=ar.onload=ar.onerror=done;a.src=c.img;b.src=c.mask;ar.src=c.arm||'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
   });
 }
+// القدمين (طبقة 3) تنقسم نصين: كل قدم تتبع رجلها وتتحرك معها. نحدد أي رجل يسار وأين نقطة الفصل بين الحذاءين
+function s3foot(i,c){
+  const im=S3C.img[i],mk=S3C.msk[i],W=c.w,H=c.h;let s1=0,n1=0,s2=0,n2=0;const col=new Array(W).fill(0);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=(y*W+x)*4;if(im[p+3]<20)continue;const k=Math.round(mk[p+2]/60)&3;
+    if(k===1){s1+=x;n1++}else if(k===2){s2+=x;n2++}else if(k===3&&y>H*.7)col[x]++}
+  const m1=n1?s1/n1:0,m2=n2?s2/n2:W;let xs=[];for(let x=0;x<W;x++)if(col[x])xs.push(x);
+  let sp=(m1+m2)/2;
+  if(xs.length>2){let best=0,bi=-1;for(let k=1;k<xs.length;k++){const g=xs[k]-xs[k-1];if(g>best){best=g;bi=k}}if(best>=3)sp=(xs[bi]+xs[bi-1])/2}
+  S3C.ft=S3C.ft||[];S3C.ft[i]={sp,lk:m1<=m2?1:2}; // lk: رقم طبقة الرجل اللي على يسار الصورة
+}
 function s3sprite(ty,col){const k=ty+col;let e=S3C.cache[k];
   if(!e){const c=window.CHARS[ty],mk=()=>{const cv=document.createElement('canvas');cv.width=c.w;cv.height=c.h;return{cv,ctx:cv.getContext('2d'),tex:null}};
     const f=mk();e=S3C.cache[k]={k,ty,col,cv:f.cv,ctx:f.ctx,L:[mk(),mk(),mk(),mk(),mk(),mk()]}}return e}
 // الطبقات: 0 جسم+رأس (الوجه ما ينلمس)، 1 رجل يسار، 2 رجل يمين، 3 قدمين+قاعدة، 4 يد يسار، 5 يد يمين
 function s3paint(e){
   const i=e.ty,im=S3C.img[i],mk=S3C.msk[i],am=S3C.arm[i];if(!im)return;
-  const c=window.CHARS[i],hs=s3hsl(e.col),h=hs[0],s=Math.min(hs[1],.92),l0=hs[2],W=c.w,H=c.h,n=W*H*4;
+  const c=window.CHARS[i],hs=s3hsl(e.col),h=hs[0],s=Math.min(hs[1],.92),l0=hs[2],W=c.w,H=c.h,n=W*H*4,ft=S3C.ft&&S3C.ft[i];
   const out=e.ctx.createImageData(W,H),o=out.data,ls=e.L.map(l=>l.ctx.createImageData(W,H));
   for(let p=0;p<n;p+=4){
     let r=im[p],g=im[p+1],b=im[p+2];const wa=mk[p]/255,wb=mk[p+1]/255;
@@ -1282,7 +1293,9 @@ function s3paint(e){
     o[p]=r;o[p+1]=g;o[p+2]=b;o[p+3]=im[p+3];
     // اليد: تنتقل لطبقتها (4 يسار، 5 يمين) وتنشال من الجسم
     const ak=am&&im[p+3]>0?(am[p]>127?4:am[p+1]>127?5:0):0;
-    const d=ls[ak||(Math.round(mk[p+2]/60)&3)].data;d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=im[p+3];
+    let lk=ak||(Math.round(mk[p+2]/60)&3);
+    if(lk===3&&im[p+3]>0&&ft){const left=((p>>2)%W)<ft.sp;lk=left?ft.lk:3-ft.lk}
+    const d=ls[lk].data;d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=im[p+3];
     if(ak)o[p+3]=0;
   }
   // تعبئة مكان اليد بالجسم: الجزء اللي جهة الصدر بلون الملابس المجاورة، والباقي شفاف (علشان ما تظهر يد ثانية خلف اليد المتحركة)
@@ -1375,7 +1388,7 @@ function s3build(ty,col){
   return {root,g,body,spr,meshes,geos,mats,sh,ring,ek:e.k,rc:C.rc,ra:C.ra,ay:C.ay||[[0,0],[0,0]],af:C.af||[0,0],ww:WW,hh:HH,type:ty,col,
     cx:null,cz:0,tx:0,tz:0,ry:0,hop:-1,sl:null,sc:1,sct:1,fx:1,fxt:1,moving:false};
 }
-// تأرجح الرجلين والأيدي: الورك/الكتف شبه ثابت، الركبة/الكوع أكثر حركة، الكاحل ثابت على القدم
+// تأرجح الرجلين والأيدي: الورك/الكتف ثابت، والحركة تزيد كل ما نزلنا (الركبة ثم القدم)
 // sl/sr = إزاحة أفقية (خطوة للأمام/للخلف)، ll/lr = رفع الركبة (الرجل اللي بالهواء)
 // al/ar = إزاحة أفقية للأيدي، hl/hr = رفع اليد
 function s3sway(p,sl,sr,ll,lr,al,ar,hl,hr){
@@ -1389,7 +1402,7 @@ function s3sway(p,sl,sr,ll,lr,al,ar,hl,hr){
       for(let v=0;v<pos.length;v+=3){
         // الهندسة مزاحة .45 لفوق (القدمين على الأرض): نسبة الارتفاع من أعلى الصورة = .95 - y
         const r=.95-base[v+1],t=(r-rc)/(ra-rc);let w=0;
-        if(t>0&&t<1)w=Math.min(t/.25,1)*(1-t)/.75;
+        if(t>0)w=Math.min(1.15,t*t*.4+t*.6);   // الورك ثابت، وكل ما نزلت الرجل تتحرك أكثر، والقدم تتحرك كاملة مع الرجل
         pos[v]=base[v]+amt*w;pos[v+1]=base[v+1]+lift*w;
       }
     }else{
@@ -1476,10 +1489,10 @@ function s3tick(now){
     let tz=0,by=0,sq=1,sl=0,sr=0,ll=0,lr=0,al=0,ar=0,hl=0,hr=0;
     if(hd!=null&&Math.abs(Math.sin(hd))>.35)p.fxt=Math.sin(hd)>0?1:-1;
     p.fx+=(p.fxt-p.fx)*Math.min(1,dt*16);if(Math.abs(p.fxt-p.fx)>.02)busy=true;
-    if(pose==='walk'){const s=Math.sin(ph);by=Math.abs(s)*.05;tz=s*.035;sl=s*.045;sr=-s*.045;ll=Math.max(0,Math.cos(ph))*.03;lr=Math.max(0,-Math.cos(ph))*.03;al=-s*.05;ar=s*.05;hl=lr*.6;hr=ll*.6}
-    else if(pose==='climb'){const s=Math.sin(ph);by=Math.abs(s)*.04;tz=s*.07;sl=s*.055;sr=-s*.055;ll=Math.max(0,Math.cos(ph))*.045;lr=Math.max(0,-Math.cos(ph))*.045;al=-s*.07;ar=s*.07;hl=lr*.6;hr=ll*.6}
-    else if(pose==='slide'){const s=Math.sin(now/90);tz=-.35*p.fxt;by=.02;sq=.95;sl=s*.05;sr=-s*.05;al=s*.03;ar=-s*.03}
-    else if(pose==='win'){const s=Math.sin(now/130);tz=s*.16;sq=1+Math.abs(s)*.05;sl=s*.05;sr=-s*.05;ll=Math.max(0,s)*.025;lr=Math.max(0,-s)*.025;al=-s*.06;ar=s*.06;hl=Math.abs(s)*.03;hr=Math.abs(s)*.03;y=Math.abs(Math.sin(now/200))*.22}
+    if(pose==='walk'){const s=Math.sin(ph);by=Math.abs(s)*.05;tz=s*.035;sl=s*.11;sr=-s*.11;ll=Math.max(0,Math.cos(ph))*.055;lr=Math.max(0,-Math.cos(ph))*.055;al=-s*.075;ar=s*.075;hl=lr*.6;hr=ll*.6}
+    else if(pose==='climb'){const s=Math.sin(ph);by=Math.abs(s)*.04;tz=s*.07;sl=s*.12;sr=-s*.12;ll=Math.max(0,Math.cos(ph))*.07;lr=Math.max(0,-Math.cos(ph))*.07;al=-s*.085;ar=s*.085;hl=lr*.6;hr=ll*.6}
+    else if(pose==='slide'){const s=Math.sin(now/90);tz=-.35*p.fxt;by=.02;sq=.95;sl=s*.09;sr=-s*.09;al=s*.06;ar=-s*.06}
+    else if(pose==='win'){const s=Math.sin(now/130);tz=s*.16;sq=1+Math.abs(s)*.05;sl=s*.1;sr=-s*.1;ll=Math.max(0,s)*.05;lr=Math.max(0,-s)*.05;al=-s*.08;ar=s*.08;hl=Math.abs(s)*.04;hr=Math.abs(s)*.05;y=Math.abs(Math.sin(now/200))*.22}
     s3sway(p,sl,sr,ll,lr,al,ar,hl,hr);
     p.spr.rotation.z=tz;p.spr.scale.set(p.ww*p.fx,p.hh*sq,1);
     const ro=Math.max(0,Math.round(p.cz*100))*4;p.meshes.forEach((m,j)=>m.renderOrder=ro+j);
