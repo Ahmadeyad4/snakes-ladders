@@ -1358,14 +1358,17 @@ function s3build(ty,col){
     cx:null,cz:0,tx:0,tz:0,ry:0,hop:-1,sl:null,sc:1,sct:1,fx:1,fxt:1,moving:false};
 }
 // تأرجح الرجلين: الورك شبه ثابت، الركبة أكثر حركة، الكاحل ثابت على القدم
-function s3sway(p,sl,sr){
+// sl/sr = إزاحة أفقية (خطوة للأمام/للخلف)، ll/lr = رفع الركبة (الرجل اللي بالهواء)
+function s3sway(p,sl,sr,ll,lr){
   p.meshes.forEach(m=>{
     const k=m.userData.k;if(k!==1&&k!==2)return;
-    const amt=k===1?sl:sr,base=m.userData.base,pos=m.geometry.attributes.position.array,rc=p.rc,ra=p.ra;
+    const amt=k===1?sl:sr,lift=(k===1?ll:lr)||0,base=m.userData.base,pos=m.geometry.attributes.position.array,rc=p.rc,ra=p.ra;
     for(let v=0;v<pos.length;v+=3){
-      const r=1-(base[v+1]+.5),t=(r-rc)/(ra-rc);let w=0;
+      // الهندسة مزاحة .45 لفوق (القدمين على الأرض): نسبة الارتفاع من أعلى الصورة = .95 - y
+      const r=.95-base[v+1],t=(r-rc)/(ra-rc);let w=0;
       if(t>0&&t<1)w=Math.min(t/.25,1)*(1-t)/.75;
       pos[v]=base[v]+amt*w;
+      pos[v+1]=base[v+1]+lift*w;
     }
     m.geometry.attributes.position.needsUpdate=true;
   });
@@ -1440,14 +1443,14 @@ function s3tick(now){
     let da=(hd==null?0:hd)-p.ry;da=Math.atan2(Math.sin(da),Math.cos(da));
     p.ry+=da*Math.min(1,dt*14);if(Math.abs(da)>.02)busy=true;
     // حركة الصورة: قفزات المشي، ميلان الصعود، انزلاق على الحية، رقص الفوز، وانعكاس حسب اتجاه المشي
-    let tz=0,by=0,sq=1,sl=0,sr=0;
+    let tz=0,by=0,sq=1,sl=0,sr=0,ll=0,lr=0;
     if(hd!=null&&Math.abs(Math.sin(hd))>.35)p.fxt=Math.sin(hd)>0?1:-1;
     p.fx+=(p.fxt-p.fx)*Math.min(1,dt*16);if(Math.abs(p.fxt-p.fx)>.02)busy=true;
-    if(pose==='walk'){const s=Math.sin(ph);by=Math.abs(s)*.05;tz=s*.035;sl=s*.075;sr=-s*.075}
-    else if(pose==='climb'){const s=Math.sin(ph);by=Math.abs(s)*.04;tz=s*.07;sl=s*.1;sr=-s*.1}
-    else if(pose==='slide'){tz=-.35*p.fxt;by=.02;sq=.95}
-    else if(pose==='win'){const s=Math.sin(now/130);tz=s*.16;sq=1+Math.abs(s)*.05;sl=s*.06;sr=-s*.06;y=Math.abs(Math.sin(now/200))*.22}
-    s3sway(p,sl,sr);
+    if(pose==='walk'){const s=Math.sin(ph);by=Math.abs(s)*.05;tz=s*.035;sl=s*.16;sr=-s*.16;ll=Math.max(0,Math.cos(ph))*.07;lr=Math.max(0,-Math.cos(ph))*.07}
+    else if(pose==='climb'){const s=Math.sin(ph);by=Math.abs(s)*.04;tz=s*.07;sl=s*.12;sr=-s*.12;ll=Math.max(0,Math.cos(ph))*.12;lr=Math.max(0,-Math.cos(ph))*.12}
+    else if(pose==='slide'){const s=Math.sin(now/90);tz=-.35*p.fxt;by=.02;sq=.95;sl=s*.05;sr=-s*.05}
+    else if(pose==='win'){const s=Math.sin(now/130);tz=s*.16;sq=1+Math.abs(s)*.05;sl=s*.1;sr=-s*.1;ll=Math.max(0,s)*.06;lr=Math.max(0,-s)*.06;y=Math.abs(Math.sin(now/200))*.22}
+    s3sway(p,sl,sr,ll,lr);
     p.spr.rotation.z=tz;p.spr.scale.set(p.ww*p.fx,p.hh*sq,1);
     const ro=Math.max(0,Math.round(p.cz*100))*4;p.meshes.forEach((m,j)=>m.renderOrder=ro+j);
     p.body.position.y=by+y;
