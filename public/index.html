@@ -590,7 +590,7 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
 #dice[data-sk="d_ice"] .df,#lDice[data-sk="d_ice"] .df{background:linear-gradient(145deg,#f4fcff,#a6e0ff 65%,#6cb7e8);box-shadow:inset 0 0 0 1.5px rgba(40,110,170,.45),inset 0 -4px 8px rgba(30,90,150,.25),inset 0 3px 4px #fff}
 #dice[data-sk="d_ice"] .df b.on,#lDice[data-sk="d_ice"] .df b.on,#dice[data-sk="d_ice"] .df b.on.r,#lDice[data-sk="d_ice"] .df b.on.r{background:radial-gradient(circle at 35% 30%,#2b6a9c,#0b3a5c 70%)}
 </style>
-<script src="/chars.js"></script>
+<script src="/chars.js?v=8"></script>
 <script src="/three.min.js" async onload="try{l3ready()}catch(e){}try{s3ready()}catch(e){}"></script>
 </head>
 <body>
@@ -1252,8 +1252,15 @@ function s3rgb(h,s,l){const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h*6)%2-1)),
 function s3load(){
   if(S3C.loaded||!window.CHARS)return;S3C.loaded=true;
   window.CHARS.forEach((c,i)=>{
-    const im=new Image();
-    im.onload=()=>{S3C.atl[i]=im;S3C.av={};try{if(room&&(room.game||'snakes')==='snakes'&&room.state!=='lobby')render()}catch(e){console.error(e)}};
+    const im=new Image(),done=a=>{S3C.atl[i]=a;S3C.av={};try{if(room&&(room.game||'snakes')==='snakes'&&room.state!=='lobby')render()}catch(e){console.error(e)}};
+    im.onload=()=>{
+      if(!c.climb){done(im);return}
+      // صفحة صعود السلم تنلصق تحت الأطلس بنفس الكانفاس، فيشتغل عليها نفس تلوين لون اللاعب
+      const cm=new Image();
+      cm.onload=()=>{const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height+cm.height;const x=cv.getContext('2d');x.drawImage(im,0,0);x.drawImage(cm,0,im.height);done(cv)};
+      cm.onerror=()=>done(im);
+      cm.src=c.climb;
+    };
     im.src=c.atlas;
   });
 }
@@ -1273,7 +1280,7 @@ function s3atlas(ty,col){
       const q=s3rgb(t[0],Math.min(.8,Math.max(.35,t[1])),Math.min(.88,Math.max(.12,t[2]+(l2-.62)*1.2)));
       a[p]=q[0];a[p+1]=q[1];a[p+2]=q[2];continue;
     }
-    if(r<55||r<g*2||r<b*2)continue;
+    const RT=window.CHARS[ty].rt||2;if(r<55||r<g*RT||r<b*RT)continue;
     const mx=r,mn=Math.min(g,b),l=(mx+mn)/510,s=(mx-mn)/(mx+mn||1)*(l<.5?1:1);
     const q=s3rgb(t[0],Math.min(1,Math.max(.25,s*Math.min(1.2,t[1]/.8+.2))),Math.min(.9,l*ls));
     a[p]=q[0];a[p+1]=q[1];a[p+2]=q[2];
@@ -1337,7 +1344,7 @@ function s3resize(){
 const S3_PXU=.00714;   // وحدة العالم لكل بكسل من الأطلس (الشخصية بحدود 1.5 مربع طولاً)
 function s3frame(p,row,col){
   if(p.fr===row*8+col)return;p.fr=row*8+col;
-  const u0=col/8,u1=(col+1)/8,v1=1-row/4,v0=1-(row+1)/4,uv=p.geo.attributes.uv;
+  const R=p.R||4,u0=col/8,u1=(col+1)/8,v1=1-row/R,v0=1-(row+1)/R,uv=p.geo.attributes.uv;
   uv.setXY(0,u0,v1);uv.setXY(1,u1,v1);uv.setXY(2,u0,v0);uv.setXY(3,u1,v0);uv.needsUpdate=true;
 }
 function s3build(ty,col){
@@ -1350,7 +1357,7 @@ function s3build(ty,col){
   const sh=new T.Mesh(S3.shGeo,new T.MeshBasicMaterial({map:S3.shTex,transparent:true,depthWrite:false,depthTest:false}));sh.position.y=.004;sh.renderOrder=-3;
   const ring=new T.Mesh(S3.ringGeo,new T.MeshBasicMaterial({color:col,transparent:true,opacity:.6,depthWrite:false,depthTest:false,side:T.DoubleSide}));ring.position.y=.006;ring.renderOrder=-2;
   root.add(sh,ring);S3.sc.add(root);
-  const p={root,g,body,mesh,geo,sh,ring,type:ty,col,styled:!!at,fr:-1,
+  const p={root,g,body,mesh,geo,sh,ring,type:ty,col,styled:!!at,R:at?Math.max(4,Math.round(at.cv.height/c.ch)):4,fr:-1,
     cx:null,cz:0,tx:0,tz:0,ry:0,hop:-1,sl:null,sc:1,sct:1,moving:false};
   s3frame(p,3,0);return p;
 }
@@ -1408,7 +1415,7 @@ function s3tick(now){
       let k=1;while(k<s.cum.length-1&&s.cum[k]<d)k++;
       const a=s.path[k-1],b=s.path[k],sg=(s.cum[k]-s.cum[k-1])||1,u=Math.min(1,Math.max(0,(d-s.cum[k-1])/sg));
       p.cx=a[0]+(b[0]-a[0])*u;p.cz=a[1]+(b[1]-a[1])*u;
-      hd=Math.atan2(b[0]-a[0],b[1]-a[1]);pose=s.kind;ph=d*7;busy=true;
+      hd=Math.atan2(b[0]-a[0],b[1]-a[1]);pose=s.kind;ph=d*7;busy=true;p.cd=d;p.ct=t;
       if(t>=1)p.sl=null;
     }else{
       const dx=p.tx-p.cx,dz=p.tz-p.cz,dist=Math.hypot(dx,dz);
@@ -1423,7 +1430,16 @@ function s3tick(now){
     const ch=window.CHARS[p.type],ex=ch.ex||{idle:0,win:[6,1],slide:4},wf=ch.wf||8;let row=3,col=ex.idle,bob=0,tilt=0;
     if(pose==='win'){const w=Math.floor(now/280)%2;row=3;col=w?ex.win[0]:ex.win[1];bob=Math.abs(Math.sin(now/200))*.2;tilt=Math.sin(now/260)*.06}
     else if(pose==='slide'){row=3;col=ex.slide;tilt=Math.sin(now/130)*.22;bob=.02}
-    else if(pose==='climb'){row=0;col=4;bob=Math.abs(Math.sin(ph))*.05;tilt=Math.sin(ph)*.08}
+    else if(pose==='climb'){
+      const cl=ch.cl;
+      if(cl&&ch.climb&&p.R>4){
+        // حركة صعود مرسومة: إطارات تتكرر حسب المسافة، وإطارات وصول بآخر جزء من السلم (من إطار 32 بالأطلس)
+        const en=cl.end||[],EN=.14;let k;
+        if(en.length&&p.ct>1-EN)k=en[Math.min(en.length-1,Math.floor((p.ct-(1-EN))/EN*en.length))];
+        else k=cl.loop[Math.floor(p.cd/(cl.cs||.15))%cl.loop.length];
+        const fi=32+k;row=Math.floor(fi/8);col=fi%8;bob=0;tilt=0;
+      }else{row=0;col=4;bob=Math.abs(Math.sin(ph))*.05;tilt=Math.sin(ph)*.08}
+    }
     else if(pose==='walk'){
       const sn=Math.sin(hd);
       if(Math.abs(sn)>=.5){row=sn>0?1:2;col=Math.floor(((ph*.8)/(2*Math.PI))%1*wf)}
