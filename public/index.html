@@ -1215,6 +1215,9 @@ async function handle(m){
     authOpen(m);
   }else if(m.t==='auth_done'){
     authStop();onAuthDone(m);
+  }else if(m.t==='account_deleted'){
+    try{localStorage.removeItem('sl_token');localStorage.removeItem('sl_name');localStorage.removeItem('sl_auth')}catch(e){}
+    location.reload();
   }else if(m.t==='auth_fail'){
     authStop();toast(m.msg||'فشل تسجيل الدخول');
   }else if(m.t==='wallet'){
@@ -2524,6 +2527,9 @@ function renderAcc(){
     b.textContent=lk[p]!==undefined?PICO[p]+' '+PLAB[p]+' ✅ '+(lk[p]||''):PICO[p]+' '+(has?'ربط ':'تسجيل الدخول بـ ')+PLAB[p];
     b.disabled=lk[p]!==undefined;b.onclick=()=>startAuth(p);box.appendChild(b);
   });
+  const dl=document.createElement('button');dl.className='btn alt';dl.textContent='🗑️ حذف حسابي نهائياً';
+  dl.onclick=()=>{if(confirm('تحذف حسابك نهائياً؟ تنحذف عملاتك وأغراضك وأصدقاؤك وربط الحساب، وما ترجع.')&&confirm('متأكد؟ هذا الحذف ما له رجعة.'))tx({t:'account_delete'})};
+  box.appendChild(dl);
   $('accNote').textContent=pv.length?(authTimer?'⏳ أكمل التسجيل بالصفحة اللي انفتحت، وبعدها ارجع هنا...':'جهاز جديد أو بعد حذف التطبيق؟ اضغط نفس الزر وسجّل بنفس الحساب وترجع بياناتك.'):'تسجيل الدخول غير مفعّل بالسيرفر بعد.';
 }
 function startAuth(p){
