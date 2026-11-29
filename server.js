@@ -226,6 +226,24 @@ function resolveAuth(p, sub, name) {
   pushSocial(u);
   return { provider: p.provider, switched: false, linked: true };
 }
+// حذف الحساب نهائياً (من اللعبة): يمسح اللاعب وربط Google/Facebook وكل ذكر له بقوائم الأصدقاء
+function deleteUser(token, u) {
+  const former = u.friends.map(id => byId.get(id)).filter(Boolean);
+  for (const k in users) {
+    const o = users[k];
+    if (o === u) continue;
+    o.friends = o.friends.filter(x => x !== u.id);
+    o.requests = o.requests.filter(x => x !== u.id);
+  }
+  if (u.auth) for (const pv in u.auth) if (u.auth[pv] && u.auth[pv].sub) authIdx.delete(pv + ':' + u.auth[pv].sub);
+  const socks = online.get(u.id);
+  online.delete(u.id);
+  if (socks) socks.forEach(w => { detach(w); w.user = null; send(w, { t: 'account_deleted' }); });
+  delete users[token];
+  byId.delete(u.id);
+  saveData();
+  former.forEach(f => pushSocial(f));
+}
 function handleSocial(ws, m, token) {
   if (m.t === 'hello') {
     if (!token) return true;
@@ -244,6 +262,12 @@ function handleSocial(ws, m, token) {
     pushSocial(u);
     pushWallet(u);
     notifyFriends(u);
+    return true;
+  }
+  if (m.t === 'account_delete') {
+    const u = ws.user;
+    if (!u || users[token] !== u) return true;
+    deleteUser(token, u);
     return true;
   }
   if (m.t === 'auth_begin') {
@@ -321,6 +345,39 @@ function makeCode() {
   }
 }
 
+// ---------- صفحات الخصوصية وحذف البيانات (مطلوبة من Facebook/Google لنشر التطبيق) ----------
+const CONTACT = (process.env.CONTACT_EMAIL || '').trim();
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const contactAr = CONTACT ? '<a href="mailto:' + esc(CONTACT) + '">' + esc(CONTACT) + '</a>' : 'عبر مطوّر اللعبة';
+const contactEn = CONTACT ? '<a href="mailto:' + esc(CONTACT) + '">' + esc(CONTACT) + '</a>' : 'the game developer';
+function infoPage(title, ar, en) {
+  return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title>' +
+    '<style>body{font-family:system-ui,sans-serif;background:#141a3a;color:#e8ebff;margin:0;padding:24px;line-height:1.9}.c{max-width:720px;margin:0 auto}h1{color:#ffb703}h2{color:#ffb703;margin-top:26px}a{color:#8ab4ff}hr{border:0;border-top:1px solid #ffffff33;margin:34px 0}.en{direction:ltr;text-align:left}li{margin:4px 0}</style></head><body><div class="c">' +
+    ar + '<hr><div class="en">' + en + '</div></div></body></html>';
+}
+const PRIVACY_HTML = infoPage('سياسة الخصوصية - كعدة بلي',
+  '<h1>سياسة الخصوصية - كعدة بلي</h1>' +
+  '<h2>شنو نخزّن</h2><ul><li>اسم اللاعب اللي تكتبه، ورقم لاعب من 6 أرقام، ورمز عشوائي لجهازك.</li><li>قائمة أصدقائك وطلبات الصداقة.</li><li>العملات والأغراض اللي اشتريتها بالمتجر.</li><li>إذا ربطت حسابك بـ Google أو Facebook: معرّف حسابك عند المزوّد واسم العرض فقط. ما ناخذ إيميلك ولا صورتك ولا قائمة أصدقائك من فيسبوك أو جوجل.</li></ul>' +
+  '<h2>ليش</h2><p>حتى تنحفظ بياناتك وترجع لك إذا حذفت التطبيق أو غيرت جهازك، وحتى تشتغل الألعاب الأونلاين والأصدقاء.</p>' +
+  '<h2>المشاركة</h2><p>ما نبيع بياناتك ولا نشاركها للإعلانات. تُخزّن عند مزوّدي الاستضافة وقاعدة البيانات اللي تشغّل اللعبة (Render وSupabase). اسمك ورقمك يظهران للاعبين اللي تلعب معهم.</p>' +
+  '<h2>الاحتفاظ والحذف</h2><p>نحتفظ ببياناتك لين تحذف حسابك. تقدر تحذفه بنفسك من اللعبة: أيقونة ☁️ ثم «حذف حسابي نهائياً». التفاصيل بصفحة <a href="/data-deletion">حذف البيانات</a>.</p>' +
+  '<h2>التواصل</h2><p>لأي سؤال أو طلب حذف: ' + contactAr + '.</p>',
+  '<h1>Privacy Policy - Ka\'da Play</h1>' +
+  '<h2>What we store</h2><ul><li>The player name you enter, a 6-digit player number, and a random device token.</li><li>Your friends list and friend requests.</li><li>Your in-game coins and shop items.</li><li>If you link Google or Facebook: only your account identifier at that provider and your display name. We do not collect your email, photo or friends list.</li></ul>' +
+  '<h2>Why</h2><p>To keep your data if you reinstall the app or change device, and to run online games and friends.</p>' +
+  '<h2>Sharing</h2><p>We do not sell your data or use it for advertising. It is stored with the hosting and database providers that run the game (Render and Supabase). Your name and player number are visible to players you play with.</p>' +
+  '<h2>Retention and deletion</h2><p>We keep your data until you delete your account. You can delete it yourself in the game: ☁️ icon, then "Delete my account". See <a href="/data-deletion">Data deletion</a>.</p>' +
+  '<h2>Contact</h2><p>Questions or deletion requests: ' + contactEn + '.</p>');
+const DELETION_HTML = infoPage('حذف البيانات - كعدة بلي',
+  '<h1>حذف بياناتك - كعدة بلي</h1>' +
+  '<h2>الطريقة 1: من اللعبة (فوري)</h2><ol><li>افتح اللعبة واضغط أيقونة ☁️ بالأعلى.</li><li>اضغط «🗑️ حذف حسابي نهائياً» وأكّد.</li></ol><p>ينحذف حسابك وعملاتك وأغراضك وربط Google/Facebook، وينشال اسمك من قوائم أصدقائك.</p>' +
+  '<h2>الطريقة 2: بطلب</h2><p>راسلنا ' + contactAr + ' واكتب رقم لاعبك (6 أرقام) وراح نحذف حسابك.</p>' +
+  '<h2>إزالة التطبيق من فيسبوك</h2><p>تقدر أيضاً تشيل «كعدة بلي» من إعدادات فيسبوك: الإعدادات ← التطبيقات والمواقع. هذا يلغي صلاحية الدخول بفيسبوك، لكن حذف بيانات اللعبة يكون بإحدى الطريقتين فوق.</p>',
+  '<h1>Delete your data - Ka\'da Play</h1>' +
+  '<h2>Option 1: In the game (instant)</h2><ol><li>Open the game and tap the ☁️ icon at the top.</li><li>Tap "Delete my account" and confirm.</li></ol><p>Your account, coins, items and Google/Facebook link are deleted, and you are removed from your friends\' lists.</p>' +
+  '<h2>Option 2: By request</h2><p>Email ' + contactEn + ' with your 6-digit player number and we will delete your account.</p>' +
+  '<h2>Removing the app from Facebook</h2><p>You can also remove "Ka\'da Play" in Facebook Settings, Apps and Websites. This revokes Facebook login access; game data is deleted with one of the options above.</p>');
+
 const server = http.createServer((req, res) => {
   if (req.url === '/' || req.url.startsWith('/?') || req.url === '/index.html') {
     fs.readFile(path.join(__dirname, 'public', 'index.html'), (err, data) => {
@@ -360,6 +417,9 @@ const server = http.createServer((req, res) => {
       res.writeHead(ok ? 200 : 400, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
       res.end(html);
     });
+  } else if (req.url.split('?')[0] === '/privacy' || req.url.split('?')[0] === '/data-deletion') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+    res.end(req.url.split('?')[0] === '/privacy' ? PRIVACY_HTML : DELETION_HTML);
   } else if (req.url === '/health') {
     res.writeHead(200); res.end('ok');
   } else {
