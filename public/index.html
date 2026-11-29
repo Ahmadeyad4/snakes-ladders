@@ -263,8 +263,10 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
 .menuhead{display:flex;align-items:center;gap:10px;width:100%;position:sticky;top:0;z-index:20;background:var(--ink);padding:4px 0;flex:none}
 .menuhead h2{margin:0;flex:1;text-align:center;font-size:26px}
 #hFriends{width:100%}
-#hAccount{width:100%}
-#badgeA{background:var(--bad);color:#fff;border-radius:999px;padding:0 8px;font-size:13px;margin-inline-start:6px}
+#hAccount{position:relative;border:0;cursor:pointer;font-size:22px;line-height:1;padding:10px 12px}
+#hAccount.warn{box-shadow:0 0 0 2px var(--gold);animation:accp 1.6s infinite}
+@keyframes accp{0%,100%{box-shadow:0 0 0 2px var(--gold)}50%{box-shadow:0 0 0 5px #ffb70055}}
+#badgeA{position:absolute;top:-6px;inset-inline-end:-6px;background:var(--bad);color:#fff;border-radius:999px;min-width:18px;height:18px;line-height:18px;font-size:12px;font-weight:700;text-align:center}
 #badgeA:empty{display:none}
 #badgeH{background:var(--bad);color:#fff;border-radius:999px;padding:0 8px;font-size:13px;margin-inline-start:6px}
 #badgeH:empty{display:none}
@@ -604,6 +606,7 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
     <div class="me">
       <input id="nameIn" maxlength="14" placeholder="اكتب اسمك" autocomplete="off">
       <button class="idpill" id="copyId" aria-label="نسخ رقمك">رقمك <b id="myIdVal">------</b> 📋</button>
+      <button class="idpill" id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️<span id="badgeA"></span></button>
     </div>
     <div class="tiles">
       <button class="tile g1" data-game="snakes"><span class="ic">🐍</span>حية ودرج</button>
@@ -613,7 +616,6 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
     </div>
     <div class="cashrow"><button class="btn alt" id="hShop">🛒 المتجر<span id="badgeS"></span></button><div class="coinpill" id="coinPill" title="رصيدك">🪙 <b id="coinVal">0</b></div></div>
     <button class="btn alt" id="hFriends">👥 أصدقائي<span id="badgeH"></span></button>
-    <button class="btn alt" id="hAccount">☁️ حفظ حسابي<span id="badgeA"></span></button>
     <div class="ver">الإصدار 16</div>
   </section>
 
@@ -2511,7 +2513,7 @@ const PLAB={google:'Google',facebook:'Facebook'},PICO={google:'🔵',facebook:'�
 let authTimer=null,authUntil=0,authWin=null;
 function authProv(){return(social&&social.auth&&social.auth.providers)||[]}
 function authLinked(){return(social&&social.auth&&social.auth.linked)||{}}
-function updAccBadge(){const b=$('badgeA');if(!b)return;b.textContent=(authProv().length&&!Object.keys(authLinked()).length)?'!':''}
+function updAccBadge(){const b=$('badgeA');if(!b)return;const need=!!(authProv().length&&!Object.keys(authLinked()).length);b.textContent=need?'!':'';$('hAccount').classList.toggle('warn',need)}
 function renderAcc(){
   if(!social)return;
   const lk=authLinked(),pv=authProv(),box=$('accBtns');box.innerHTML='';
