@@ -263,6 +263,9 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
 .menuhead{display:flex;align-items:center;gap:10px;width:100%;position:sticky;top:0;z-index:20;background:var(--ink);padding:4px 0;flex:none}
 .menuhead h2{margin:0;flex:1;text-align:center;font-size:26px}
 #hFriends{width:100%}
+#hAccount{width:100%}
+#badgeA{background:var(--bad);color:#fff;border-radius:999px;padding:0 8px;font-size:13px;margin-inline-start:6px}
+#badgeA:empty{display:none}
 #badgeH{background:var(--bad);color:#fff;border-radius:999px;padding:0 8px;font-size:13px;margin-inline-start:6px}
 #badgeH:empty{display:none}
 #botBtns{display:flex;flex-direction:column;gap:10px}
@@ -610,6 +613,7 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
     </div>
     <div class="cashrow"><button class="btn alt" id="hShop">🛒 المتجر<span id="badgeS"></span></button><div class="coinpill" id="coinPill" title="رصيدك">🪙 <b id="coinVal">0</b></div></div>
     <button class="btn alt" id="hFriends">👥 أصدقائي<span id="badgeH"></span></button>
+    <button class="btn alt" id="hAccount">☁️ حفظ حسابي<span id="badgeA"></span></button>
     <div class="ver">الإصدار 16</div>
   </section>
 
@@ -717,6 +721,13 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
     <button class="btn" id="chatSend">إرسال</button>
   </div>
 </div>
+<div class="modal" id="accp"><div class="card">
+  <h3>☁️ حفظ حسابي</h3>
+  <div class="sub" id="accStat"></div>
+  <div id="accBtns" style="display:flex;flex-direction:column;gap:8px;margin:10px 0"></div>
+  <div class="sub" id="accNote"></div>
+  <button class="btn alt" data-close>إغلاق</button>
+</div></div>
 <div class="modal" id="addp"><div class="card">
   <h3>➕ إضافة صديق</h3>
   <div class="idbox">رقمك<b id="myIdBig">------</b><button class="btn alt mini" id="copyId2">نسخ</button></div>
@@ -1072,7 +1083,7 @@ let wallet=null,CAT={},wOff=0,shopTab='perm',walletAsked=false;
 function connect(){
   const proto=location.protocol==='https:'?'wss':'ws';
   ws=new WebSocket(proto+'://'+location.host);
-  ws.onopen=()=>{ $('net').classList.remove('on'); tx({t:'hello',name:$('nameIn').value.trim()}); if(wantRoom) tx({t:'join',code:wantRoom,name:myName()}); };
+  ws.onopen=()=>{ $('net').classList.remove('on'); tx({t:'hello',name:$('nameIn').value.trim()}); if(wantRoom) tx({t:'join',code:wantRoom,name:myName()});  authResume(); };
   ws.onmessage=e=>{const m=JSON.parse(e.data);queue=queue.then(()=>handle(m)).catch(err=>{console.error(err);animating=false;try{render()}catch(_){}})};
   ws.onclose=()=>{$('net').classList.add('on');clearTimeout(retry);retry=setTimeout(connect,1500)};
 }
@@ -1197,6 +1208,13 @@ async function handle(m){
     if(m.requests.length>prev){toast('📩 وصلك طلب صداقة جديد');sfx.ding()}
     if($('addp').classList.contains('on'))renderAdd();
     if($('pick').classList.contains('on'))renderPick();
+    updAccBadge();if($('accp').classList.contains('on'))renderAcc();
+  }else if(m.t==='auth_url'){
+    authOpen(m);
+  }else if(m.t==='auth_done'){
+    authStop();onAuthDone(m);
+  }else if(m.t==='auth_fail'){
+    authStop();toast(m.msg||'فشل تسجيل الدخول');
   }else if(m.t==='wallet'){
     onWallet(m);
   }else if(m.t==='reward'){
@@ -2488,10 +2506,65 @@ function openAdd(){renderAdd();$('addp').classList.add('on')}
 function openPick(){renderPick();$('pick').classList.add('on')}
 function copyId(){const v=$('myIdVal').textContent;
   if(navigator.clipboard)navigator.clipboard.writeText(v).then(()=>toast('تم نسخ رقمك'),()=>toast('رقمك: '+v));else toast('رقمك: '+v)}
+// ---------- حفظ الحساب (Google / Facebook) ----------
+const PLAB={google:'Google',facebook:'Facebook'},PICO={google:'🔵',facebook:'📘'};
+let authTimer=null,authUntil=0,authWin=null;
+function authProv(){return(social&&social.auth&&social.auth.providers)||[]}
+function authLinked(){return(social&&social.auth&&social.auth.linked)||{}}
+function updAccBadge(){const b=$('badgeA');if(!b)return;b.textContent=(authProv().length&&!Object.keys(authLinked()).length)?'!':''}
+function renderAcc(){
+  if(!social)return;
+  const lk=authLinked(),pv=authProv(),box=$('accBtns');box.innerHTML='';
+  const has=Object.keys(lk).length;
+  $('accStat').textContent=has?'✅ حسابك محفوظ. إذا حذفت التطبيق أو مسحت بياناته، سجّل دخول بنفس الحساب وترجع كل بياناتك (العملات، الأصدقاء، المتجر).':'⚠️ حسابك الحين مرتبط بهذا الجهاز فقط. إذا حذفت التطبيق أو مسحت بياناته تضيع عملاتك وأصدقاؤك. اربطه بحساب:';
+  pv.forEach(p=>{
+    const b=document.createElement('button');b.className='btn'+(lk[p]!==undefined?' alt':'');
+    b.textContent=lk[p]!==undefined?PICO[p]+' '+PLAB[p]+' ✅ '+(lk[p]||''):PICO[p]+' '+(has?'ربط ':'تسجيل الدخول بـ ')+PLAB[p];
+    b.disabled=lk[p]!==undefined;b.onclick=()=>startAuth(p);box.appendChild(b);
+  });
+  $('accNote').textContent=pv.length?(authTimer?'⏳ أكمل التسجيل بالصفحة اللي انفتحت، وبعدها ارجع هنا...':'جهاز جديد أو بعد حذف التطبيق؟ اضغط نفس الزر وسجّل بنفس الحساب وترجع بياناتك.'):'تسجيل الدخول غير مفعّل بالسيرفر بعد.';
+}
+function startAuth(p){
+  if(room){toast('اطلع من الغرفة أول');return}
+  authWin=null;
+  if(!(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Browser)){try{authWin=window.open('','_blank')}catch(e){}}
+  tx({t:'auth_begin',provider:p});
+}
+function authOpen(m){
+  try{localStorage.setItem('sl_auth',m.nonce)}catch(e){}
+  const B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Browser;
+  if(B&&B.open){B.open({url:m.url}).catch(()=>{window.open(m.url,'_blank')})}
+  else if(authWin&&!authWin.closed){authWin.location.href=m.url}
+  else{location.href=m.url}
+  authWin=null;authBegin();
+}
+function authBegin(){
+  clearInterval(authTimer);authUntil=Date.now()+10*60*1000;
+  const tick=()=>{
+    let n=null;try{n=localStorage.getItem('sl_auth')}catch(e){}
+    if(!n||Date.now()>authUntil){authStop();return}
+    if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'auth_claim',nonce:n,token:token}));
+  };
+  authTimer=setInterval(tick,2000);tick();
+  if($('accp').classList.contains('on'))renderAcc();
+}
+function authStop(){clearInterval(authTimer);authTimer=null;try{localStorage.removeItem('sl_auth')}catch(e){}if($('accp').classList.contains('on'))renderAcc()}
+function authResume(){let n=null;try{n=localStorage.getItem('sl_auth')}catch(e){}if(n&&!authTimer)authBegin()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)authResume()});
+function onAuthDone(m){
+  if(!m.switched){toast(m.linked?'تم ربط حسابك ✅ بياناتك محفوظة':'حسابك مربوط من قبل ✅');return}
+  const cur=social?social.me.id:'';
+  if(!confirm('هذا الحساب ('+PLAB[m.provider]+') مربوط بلاعب رقم '+m.id+' ('+m.name+').\nإذا كملت راح تدخل عليه.\nحسابك الحالي بهذا الجهاز (رقم '+cur+') ما تقدر ترجعله إلا إذا كنت رابطه بحساب ثاني. تكمل؟'))return;
+  try{localStorage.setItem('sl_token',m.token);localStorage.setItem('sl_name',m.name)}catch(e){}
+  token=m.token;$('nameIn').value=m.name;toast('تم تسجيل الدخول ✅');
+  $('accp').classList.remove('on');
+  try{ws.close()}catch(e){}
+}
 
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>fitBoard());[$('top'),$('chips'),$('ctrl'),$('lTop'),$('lChips'),$('lCtrl')].forEach(e=>ro.observe(e))}
 // ---------- الأزرار ----------
 $('tInvite').onclick=openPick;
+$('hAccount').onclick=()=>{renderAcc();$('accp').classList.add('on')};
 $('tAdd').onclick=openAdd;
 $('tRandom').onclick=()=>tx({t:'random',game:curGame,mode:curMode,cls:myCls,name:myName()});
 $('tBot').onclick=openBots;

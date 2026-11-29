@@ -5,6 +5,7 @@ const path = require('path');
 const { WebSocketServer } = require('ws');
 const sb = require('./snakes_battle');
 const economy = require('./economy');
+const auth = require('./auth');
 let ludo = null;
 try { ludo = require('./ludo'); } catch (e) { console.error('ludo.js غير موجود، لعبة لودو معطلة:', e.message); }
 let mafia = null;
@@ -30,6 +31,7 @@ const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data.json');
 const users = Object.create(null); // token -> { id, name, friends:[id], requests:[id] } (بدون prototype: توكن مثل __proto__ ما يلوّث Object.prototype)
 const byId = new Map();      // id -> user
 const online = new Map();    // id -> Set(ws)
+const authIdx = new Map();   // 'google:SUB' -> token (الحسابات المربوطة بـ Google/Facebook)
 
 // ---------- التخزين الدائم ----------
 // إذا ضبطت UPSTASH_REDIS_REST_URL و UPSTASH_REDIS_REST_TOKEN تُحفظ الحسابات والأصدقاء بقاعدة Upstash (تبقى بعد كل تحديث).
@@ -111,6 +113,7 @@ async function loadData() {
   } else d = loadFromFile();
   Object.assign(users, (d && d.users) || {});
   for (const t in users) byId.set(users[t].id, users[t]);
+  for (const t in users) { const a = users[t].auth; if (a) for (const pv in a) if (a[pv] && a[pv].sub) authIdx.set(pv + ':' + a[pv].sub, t); }
   console.log('Storage:', useSupabase ? 'Supabase' : useRedis ? 'Upstash Redis' : 'local file', '| users:', Object.keys(users).length);
 }
 
@@ -160,6 +163,7 @@ function socialFor(u) {
   return {
     t: 'social',
     me: { id: u.id, name: u.name },
+    auth: { providers: auth.providers(), linked: Object.fromEntries(Object.entries(u.auth || {}).map(([pv, v]) => [pv, (v && v.name) || ''])) },
     friends: u.friends.map(pub).filter(Boolean).map(f => ({ id: f.id, name: f.name, online: isOnline(f.id) })),
     requests: u.requests.map(pub).filter(Boolean).map(f => ({ id: f.id, name: f.name })),
   };
@@ -203,6 +207,25 @@ function makeFriends(a, b) {
   saveData();
   pushSocial(a); pushSocial(b);
 }
+// نتيجة تسجيل الدخول: إما نربط Google/Facebook بحساب اللاعب الحالي، أو نحوّله لحساب مربوط من قبل (جهاز جديد / بعد حذف التطبيق)
+function resolveAuth(p, sub, name) {
+  const key = p.provider + ':' + sub;
+  const other = authIdx.get(key);
+  if (other && users[other]) {
+    if (other === p.token) return { provider: p.provider, switched: false, linked: false };
+    return { provider: p.provider, switched: true, token: other, id: users[other].id, name: users[other].name };
+  }
+  const u = users[p.token];
+  if (!u) return { err: 'ما لقيت حسابك الحالي، افتح اللعبة وجرّب مرة ثانية' };
+  u.auth = u.auth || {};
+  const cur = u.auth[p.provider];
+  if (cur && cur.sub !== sub) return { err: 'حسابك مربوط مسبقاً بحساب ' + auth.label(p.provider) + ' ثاني' };
+  u.auth[p.provider] = { sub, name: String(name || '').slice(0, 40) };
+  authIdx.set(key, p.token);
+  saveData();
+  pushSocial(u);
+  return { provider: p.provider, switched: false, linked: true };
+}
 function handleSocial(ws, m, token) {
   if (m.t === 'hello') {
     if (!token) return true;
@@ -221,6 +244,21 @@ function handleSocial(ws, m, token) {
     pushSocial(u);
     pushWallet(u);
     notifyFriends(u);
+    return true;
+  }
+  if (m.t === 'auth_begin') {
+    if (!ws.user) return true;
+    const r = auth.begin(String(m.provider || ''), auth.baseUrl(ws.req), token);
+    if (r.err) send(ws, { t: 'err', msg: r.err }); else send(ws, { t: 'auth_url', url: r.url, nonce: r.nonce });
+    return true;
+  }
+  if (m.t === 'auth_claim') {
+    if (!ws.user) return true;
+    const r = auth.claim(String(m.nonce || '').slice(0, 64), token);
+    if (!r) send(ws, { t: 'auth_fail', msg: 'انتهت العملية، جرّب مرة ثانية' });
+    else if (r.wait) return true;
+    else if (r.err) send(ws, { t: 'auth_fail', msg: r.err });
+    else send(ws, Object.assign({ t: 'auth_done' }, r));
     return true;
   }
   if (m.t === 'wallet_get' || m.t === 'shop_buy' || m.t === 'shop_equip' || m.t === 'daily_claim') {
@@ -307,6 +345,20 @@ const server = http.createServer((req, res) => {
       if (err) { res.writeHead(404); return res.end('not found'); }
       res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=604800' });
       res.end(data);
+    });
+  } else if (/^\/auth\/(google|facebook)\/callback(\?|$)/.test(req.url)) {
+    const prov = req.url.split('?')[0].split('/')[2];
+    const params = new URL(req.url, 'http://x').searchParams;
+    auth.callback(prov, auth.baseUrl(req), params, resolveAuth).then(r => {
+      const ok = !!r.ok;
+      const msg = ok ? 'تم تسجيل الدخول بنجاح ✅' : String(r.err || 'صار خطأ');
+      const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>كعدة بلي</title>' +
+        '<style>body{font-family:system-ui,sans-serif;background:#141a3a;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;margin:0;padding:20px}' +
+        '.c{max-width:360px}h2{margin:0 0 10px}p{color:#b8c0f0;line-height:1.7}a{display:inline-block;margin-top:14px;background:#ffb703;color:#222;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:700}</style></head><body><div class="c">' +
+        '<h2>' + msg + '</h2><p>' + (ok ? 'ارجع للعبة (سكّر هذه الصفحة)، وراح يكتمل الربط تلقائياً.' : 'ارجع للعبة وجرّب مرة ثانية.') + '</p><a href="/">رجوع للعبة</a></div>' +
+        (ok ? '<script>setTimeout(function(){try{window.close()}catch(e){}},1500)</script>' : '') + '</body></html>';
+      res.writeHead(ok ? 200 : 400, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+      res.end(html);
     });
   } else if (req.url === '/health') {
     res.writeHead(200); res.end('ok');
@@ -711,7 +763,7 @@ if (mafia) mafia.setApi({
 });
 
 wss.on('connection', (ws, req) => {
-  ws.room = null; ws.player = null; ws.user = null; ws.lastChat = 0;
+  ws.room = null; ws.player = null; ws.user = null; ws.lastChat = 0; ws.req = req;
   const ip = ws.ip = ipOf(req);
   const nConn = (ipConns.get(ip) || 0) + 1;
   if (nConn > MAX_CONN_PER_IP) { ws.close(1013, 'too many connections'); return; }

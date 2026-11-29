@@ -14,6 +14,30 @@ New > Web Service > اختر المستودع
 
 ## الأصدقاء والحسابات (حفظ دائم)
 - كل لاعب ياخذ رقم ثابت (6 أرقام) يظهر بالشاشة الرئيسية.
+## ☁️ حفظ الحساب بـ Google / Facebook (جديد)
+بدون ربط، حسابك مربوط بالجهاز فقط (توكن بذاكرة التطبيق)، فإذا انحذف التطبيق أو انمسحت بياناته يضيع الحساب. مع الربط يرجع كل شي (العملات، الأصدقاء، المتجر) بتسجيل الدخول بنفس الحساب.
+- من الشاشة الرئيسية: زر **☁️ حفظ حسابي** ← اختر Google أو Facebook ← يفتح المتصفح ← سجّل ← ارجع للعبة.
+- جهاز جديد أو بعد حذف التطبيق: نفس الزر وبنفس الحساب، وتتحول لحسابك القديم (بعد تأكيد).
+- الأزرار تظهر فقط للمزوّدين المضبوطين بالسيرفر. يشتغل مع Supabase/Upstash (لازم التخزين الدائم مفعّل، وإلا تضيع الحسابات بالسيرفر نفسه).
+
+**Google** (console.cloud.google.com):
+1. APIs & Services > OAuth consent screen: سوّي تطبيق، وخلّه **In production** (وإلا يشتغل للمختبرين فقط).
+2. Credentials > Create credentials > OAuth client ID > نوع **Web application**.
+3. Authorized redirect URIs: `https://snakes-ladders-mwqy.onrender.com/auth/google/callback`
+4. انسخ Client ID و Client secret.
+
+**Facebook** (developers.facebook.com):
+1. Create app > نوع Consumer/Authenticate > أضف المنتج **Facebook Login**.
+2. Facebook Login > Settings > Valid OAuth Redirect URIs: `https://snakes-ladders-mwqy.onrender.com/auth/facebook/callback`
+3. App settings > Basic: انسخ App ID و App Secret، وحوّل التطبيق إلى **Live**.
+
+**Render > Environment:**
+- `GOOGLE_CLIENT_ID` و `GOOGLE_CLIENT_SECRET`
+- `FACEBOOK_APP_ID` و `FACEBOOK_APP_SECRET`
+- (اختياري) `PUBLIC_URL` = رابط السيرفر إذا الرابط ما انكشف تلقائياً، و `FACEBOOK_API_VERSION` مثل `v21.0`.
+
+**ملاحظة APK:** أضفت `@capacitor/browser` لـ `apk/package.json` حتى يفتح تسجيل الدخول بمتصفح النظام (Google تمنعه داخل WebView). أعد تشغيل Build APK مرة وحدة وثبّت النسخة الجديدة.
+
 ### الخيار الأفضل: Supabase
 1. سوّي مشروع على supabase.com، وروح SQL Editor وشغّل محتوى الملف `supabase.sql`.
 2. من Project Settings > API (أو API Keys) انسخ الـ Project URL ومفتاح `service_role` (أو `sb_secret_...`).
