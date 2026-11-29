@@ -1242,91 +1242,58 @@ async function slide(i,pos){
 // كل لاعب ياخذ شخصية حسب ترتيبه بالغرفة (نفس الترتيب عند كل اللاعبين): رجل، امرأة، ولد، بنت، رجل عجوز، عجوز (حتى 6 لاعبين)
 const S3_EMOJI=['🧕','👨','🙂','😁','😎','🧔'];
 const S3_NAME=['البنت','الشاب الأول','الشاب الثاني','الشاب الثالث','الشاب الرابع','الشاب الخامس'];
-// ---------- شخصيات اللاعبين (صور) مع تلوين الهودي/الحذاء/القاعدة بلون كل لاعب ----------
-const S3C={img:[],msk:[],arm:[],cache:{},av:{},loaded:false};
+// ---------- شخصيات اللاعبين: أطلس صور (اتجاهات + مشي + حركات) مع تلوين الأحمر (الجاكيت/الحذاء) بلون كل لاعب ----------
+// صفوف الأطلس: 0 ثمانية اتجاهات (أمام، أمام-يمين، يمين، خلف-يمين، خلف، خلف-يسار، يسار، أمام-يسار)
+// 1 مشي لليمين (8 إطارات)، 2 مشي لليسار (8 إطارات)، 3 حركات: وقوف، قفز، هبوط، انحناء، سقوط، ضربة، احتفال، نوم
+const S3C={atl:[],tex:{},av:{},loaded:false};
 function s3hsl(hex){const n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;
   if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h/=6;if(h<0)h+=1}return[h,s,l]}
 function s3rgb(h,s,l){const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h*6)%2-1)),m=l-c/2,t=[[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][Math.floor(h*6)%6];return[(t[0]+m)*255,(t[1]+m)*255,(t[2]+m)*255]}
 function s3load(){
   if(S3C.loaded||!window.CHARS)return;S3C.loaded=true;
   window.CHARS.forEach((c,i)=>{
-    const a=new Image(),b=new Image(),ar=new Image();let n=0;
-    const done=()=>{if(++n<3)return;
-      try{
-        const cv=document.createElement('canvas');cv.width=c.w;cv.height=c.h;const x=cv.getContext('2d',{willReadFrequently:true});
-        x.drawImage(b,0,0,c.w,c.h);S3C.msk[i]=x.getImageData(0,0,c.w,c.h).data;
-        x.clearRect(0,0,c.w,c.h);if(c.arm)x.drawImage(ar,0,0,c.w,c.h);S3C.arm[i]=c.arm?x.getImageData(0,0,c.w,c.h).data:null;
-        x.clearRect(0,0,c.w,c.h);x.drawImage(a,0,0,c.w,c.h);S3C.img[i]=x.getImageData(0,0,c.w,c.h).data;
-        s3foot(i,c);
-        for(const k in S3C.cache)if(S3C.cache[k].ty===i)s3paint(S3C.cache[k]);
-        S3C.av={};try{if(room&&(room.game||'snakes')==='snakes'&&room.state!=='lobby')render()}catch(e){}
-      }catch(e){console.error(e)}
-    };
-    a.onload=b.onload=ar.onload=ar.onerror=done;a.src=c.img;b.src=c.mask;ar.src=c.arm||'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+    const im=new Image();
+    im.onload=()=>{S3C.atl[i]=im;S3C.av={};try{if(room&&(room.game||'snakes')==='snakes'&&room.state!=='lobby')render()}catch(e){console.error(e)}};
+    im.src=c.atlas;
   });
 }
-// القدمين (طبقة 3) تنقسم نصين: كل قدم تتبع رجلها وتتحرك معها. نحدد أي رجل يسار وأين نقطة الفصل بين الحذاءين
-function s3foot(i,c){
-  const im=S3C.img[i],mk=S3C.msk[i],W=c.w,H=c.h;let s1=0,n1=0,s2=0,n2=0;const col=new Array(W).fill(0);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=(y*W+x)*4;if(im[p+3]<20)continue;const k=Math.round(mk[p+2]/60)&3;
-    if(k===1){s1+=x;n1++}else if(k===2){s2+=x;n2++}else if(k===3&&y>H*.7)col[x]++}
-  const m1=n1?s1/n1:0,m2=n2?s2/n2:W;let xs=[];for(let x=0;x<W;x++)if(col[x])xs.push(x);
-  let sp=(m1+m2)/2;
-  if(xs.length>2){let best=0,bi=-1;for(let k=1;k<xs.length;k++){const g=xs[k]-xs[k-1];if(g>best){best=g;bi=k}}if(best>=3)sp=(xs[bi]+xs[bi-1])/2}
-  S3C.ft=S3C.ft||[];S3C.ft[i]={sp,lk:m1<=m2?1:2}; // lk: رقم طبقة الرجل اللي على يسار الصورة
-}
-function s3sprite(ty,col){const k=ty+col;let e=S3C.cache[k];
-  if(!e){const c=window.CHARS[ty],mk=()=>{const cv=document.createElement('canvas');cv.width=c.w;cv.height=c.h;return{cv,ctx:cv.getContext('2d'),tex:null}};
-    const f=mk();e=S3C.cache[k]={k,ty,col,cv:f.cv,ctx:f.ctx,L:[mk(),mk(),mk(),mk(),mk(),mk()]}}return e}
-// الطبقات: 0 جسم+رأس (الوجه ما ينلمس)، 1 رجل يسار، 2 رجل يمين، 3 قدمين+قاعدة، 4 يد يسار، 5 يد يمين
-function s3paint(e){
-  const i=e.ty,im=S3C.img[i],mk=S3C.msk[i],am=S3C.arm[i];if(!im)return;
-  const c=window.CHARS[i],hs=s3hsl(e.col),h=hs[0],s=Math.min(hs[1],.92),l0=hs[2],W=c.w,H=c.h,n=W*H*4,ft=S3C.ft&&S3C.ft[i];
-  const out=e.ctx.createImageData(W,H),o=out.data,ls=e.L.map(l=>l.ctx.createImageData(W,H));
-  for(let p=0;p<n;p+=4){
-    let r=im[p],g=im[p+1],b=im[p+2];const wa=mk[p]/255,wb=mk[p+1]/255;
-    if(wa>.01||wb>.01){
-      const L=(Math.max(r,g,b)+Math.min(r,g,b))/510;
-      if(wa>.01){const q=s3rgb(h,s,Math.min(.93,Math.max(.02,l0*L/c.la)));r+=(q[0]-r)*wa;g+=(q[1]-g)*wa;b+=(q[2]-b)*wa}
-      if(wb>.01){const q=s3rgb(h,s,Math.min(.93,Math.max(.02,l0*L/c.lb)));r+=(q[0]-r)*wb;g+=(q[1]-g)*wb;b+=(q[2]-b)*wb}
+// نسخة الأطلس بلون اللاعب: كل بكسل أحمر واضح (جاكيت، حذاء، خطوط البنطلون) يتحول لهيو اللاعب
+function s3atlas(ty,col){
+  const k=ty+col;if(S3C.tex[k])return S3C.tex[k];
+  const im=S3C.atl[ty];if(!im)return null;
+  const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;
+  const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+  const d=x.getImageData(0,0,cv.width,cv.height),a=d.data,t=s3hsl(col),ls=Math.max(.5,Math.min(1.4,t[2]/.42)),gray=window.CHARS[ty].tint==='gray';
+  for(let p=0;p<a.length;p+=4){
+    if(a[p+3]<8)continue;
+    const r=a[p],g=a[p+1],b=a[p+2];
+    if(gray){   // هودي رمادي: كل بكسل رمادي متوسط الفتح (الهودي) ياخذ لون اللاعب مع الحفاظ على التظليل
+      const mx2=Math.max(r,g,b),mn2=Math.min(r,g,b),l2=(mx2+mn2)/510,sat=(mx2-mn2)/((255-Math.abs(mx2+mn2-255))||1);
+      if(l2<.45||l2>.9||sat>.3)continue;
+      const q=s3rgb(t[0],Math.min(.8,Math.max(.35,t[1])),Math.min(.88,Math.max(.12,t[2]+(l2-.62)*1.2)));
+      a[p]=q[0];a[p+1]=q[1];a[p+2]=q[2];continue;
     }
-    o[p]=r;o[p+1]=g;o[p+2]=b;o[p+3]=im[p+3];
-    // اليد: تنتقل لطبقتها (4 يسار، 5 يمين) وتنشال من الجسم
-    const ak=am&&im[p+3]>0?(am[p]>127?4:am[p+1]>127?5:0):0;
-    let lk=ak||(Math.round(mk[p+2]/60)&3);
-    if(lk===3&&im[p+3]>0&&ft){const left=((p>>2)%W)<ft.sp;lk=left?ft.lk:3-ft.lk}
-    const d=ls[lk].data;d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=im[p+3];
-    if(ak)o[p+3]=0;
+    if(r<55||r<g*2||r<b*2)continue;
+    const mx=r,mn=Math.min(g,b),l=(mx+mn)/510,s=(mx-mn)/(mx+mn||1)*(l<.5?1:1);
+    const q=s3rgb(t[0],Math.min(1,Math.max(.25,s*Math.min(1.2,t[1]/.8+.2))),Math.min(.9,l*ls));
+    a[p]=q[0];a[p+1]=q[1];a[p+2]=q[2];
   }
-  // تعبئة مكان اليد بالجسم: الجزء اللي جهة الصدر بلون الملابس المجاورة، والباقي شفاف (علشان ما تظهر يد ثانية خلف اليد المتحركة)
-  if(am)for(let k=0;k<2;k++){
-    for(let y=0;y<H;y++){
-      let x0=-1,x1=-1;
-      for(let x=0;x<W;x++){const p=(y*W+x)*4;if(im[p+3]>0&&am[p+k]>127){if(x0<0)x0=x;x1=x}}
-      if(x0<0)continue;
-      const band=Math.max(2,Math.round((x1-x0+1)*.45)),dir=k===0?1:-1;       // اليسار: الصدر على اليمين
-      let sx=k===0?x1+1:x0-1;while(sx>=0&&sx<W&&(im[(y*W+sx)*4+3]===0||am[(y*W+sx)*4+k]>127))sx+=dir;
-      if(sx<0||sx>=W)sx=-1;
-      const edge=k===0?x1:x0;
-      for(let x=x0;x<=x1;x++){const p=(y*W+x)*4;if(!(im[p+3]>0&&am[p+k]>127))continue;
-        if(sx>=0&&Math.abs(x-edge)<band&&Math.abs(sx-edge)<14){const q=(y*W+sx)*4;o[p]=o[q];o[p+1]=o[q+1];o[p+2]=o[q+2];o[p+3]=im[p+3]}}
-    }
-  }
-  e.ctx.putImageData(out,0,0);
-  e.L.forEach((l,k)=>{l.ctx.putImageData(ls[k],0,0);if(l.tex)l.tex.needsUpdate=true});
+  x.putImageData(d,0,0);
+  const T=THREE,tex=new T.CanvasTexture(cv);tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;tex.magFilter=T.LinearFilter;
+  return S3C.tex[k]={tex,cv};
 }
-// صورة مصغّرة للوجه (لشريط اللاعبين)
+// صورة مصغّرة للوجه بجانب اسم اللاعب
 function s3avEl(i,p){
-  if(!window.CHARS)return null;const ty=i%window.CHARS.length;if(!S3C.img[ty])return null;
-  const e=s3sprite(ty,p.color);s3paint(e);const k='av'+ty+p.color;
-  if(!S3C.av[k]){const c=window.CHARS[ty],cv=document.createElement('canvas');cv.width=cv.height=64;const w=c.w*.78;
-    cv.getContext('2d').drawImage(e.cv,(c.w-w)/2,0,w,w,0,0,64,64);S3C.av[k]=cv.toDataURL('image/png')}
+  if(!window.CHARS||!window.CHARS.length)return null;const ty=i%window.CHARS.length,e=s3atlas(ty,p.color);if(!e)return null;
+  const k='av'+ty+p.color;
+  if(!S3C.av[k]){const c=window.CHARS[ty],cv=document.createElement('canvas');cv.width=cv.height=64;
+    const hb=c.head||[64,16,128,80];cv.getContext('2d').drawImage(e.cv,hb[0],hb[1],hb[2]-hb[0],hb[3]-hb[1],0,0,64,64);S3C.av[k]=cv.toDataURL('image/png')}
   const im=document.createElement('img');im.className='av';im.src=S3C.av[k];im.alt='';im.style.borderColor=p.color;return im;
 }
 const S3={ok:false,fail:false,pawns:[],raf:0,last:0,N:10,Hc:6,K:1.05,M:{l:1,r:1,t:1.3,b:.85}};
 function s3init(){
   if(S3.ok)return true;
-  if(S3.fail||!window.THREE||!window.CHARS)return false;
+  if(S3.fail||!window.THREE||!window.CHARS||!window.CHARS.length)return false;   // بدون شخصيات: اللعبة ترجع للقطع العادية
   s3load();
   try{
     const T=THREE,cv=$('s3d');
@@ -1366,60 +1333,30 @@ function s3resize(){
   if(cam.projectionMatrixInverse.invert)cam.projectionMatrixInverse.invert();else cam.projectionMatrixInverse.getInverse(cam.projectionMatrix);
   s3kick();
 }
+// ---------- بيدق الشخصية: لوحة (billboard) واقفة تعرض إطار الأطلس المناسب لاتجاه الحركة ----------
+const S3_PXU=.00714;   // وحدة العالم لكل بكسل من الأطلس (الشخصية بحدود 1.5 مربع طولاً)
+function s3frame(p,row,col){
+  if(p.fr===row*8+col)return;p.fr=row*8+col;
+  const u0=col/8,u1=(col+1)/8,v1=1-row/4,v0=1-(row+1)/4,uv=p.geo.attributes.uv;
+  uv.setXY(0,u0,v1);uv.setXY(1,u1,v1);uv.setXY(2,u0,v0);uv.setXY(3,u1,v0);uv.needsUpdate=true;
+}
 function s3build(ty,col){
-  const T=THREE,C=window.CHARS[ty],e=s3sprite(ty,col);
-  e.L.forEach(l=>{if(!l.tex){l.tex=new T.CanvasTexture(l.cv);l.tex.generateMipmaps=false;l.tex.minFilter=T.LinearFilter;l.tex.magFilter=T.LinearFilter}});
-  s3paint(e);
-  const HH=1.5,WW=HH*C.w/C.h,spr=new T.Group(),meshes=[],geos=[],mats=[];
-  // ترتيب الرسم: قدمين/قاعدة (3) ثم الرجلين (1،2) ثم الجسم (0) ثم الأيدي (4،5)
-  [3,1,2,0,4,5].forEach(k=>{
-    const geo=new T.PlaneGeometry(1,1,1,k===1||k===2?24:k>3?48:1);geo.translate(0,.45,0);
-    const mat=new T.MeshBasicMaterial({map:e.L[k].tex,transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide});
-    const m=new T.Mesh(geo,mat);m.frustumCulled=false;m.userData.k=k;
-    if(k===1||k===2||k>3)m.userData.base=Array.from(geo.attributes.position.array);
-    spr.add(m);meshes.push(m);geos.push(geo);mats.push(mat);
-  });
-  spr.scale.set(WW,HH,1);
-  const g=new T.Group(),body=new T.Group();g.add(body);body.add(spr);
+  const T=THREE,c=window.CHARS[ty],at=s3atlas(ty,col),w=c.cw*S3_PXU,h=c.ch*S3_PXU;
+  const geo=new T.PlaneGeometry(w,h);geo.translate(0,h/2-(c.ch-c.base)*S3_PXU,0);
+  const mat=new T.MeshBasicMaterial({map:at?at.tex:null,transparent:true,depthWrite:false,depthTest:false});
+  const mesh=new T.Mesh(geo,mat);
+  const body=new T.Group();body.add(mesh);const g=new T.Group();g.add(body);
   const root=new T.Group();root.add(g);
   const sh=new T.Mesh(S3.shGeo,new T.MeshBasicMaterial({map:S3.shTex,transparent:true,depthWrite:false,depthTest:false}));sh.position.y=.004;sh.renderOrder=-3;
   const ring=new T.Mesh(S3.ringGeo,new T.MeshBasicMaterial({color:col,transparent:true,opacity:.6,depthWrite:false,depthTest:false,side:T.DoubleSide}));ring.position.y=.006;ring.renderOrder=-2;
   root.add(sh,ring);S3.sc.add(root);
-  return {root,g,body,spr,meshes,geos,mats,sh,ring,ek:e.k,rc:C.rc,ra:C.ra,ay:C.ay||[[0,0],[0,0]],af:C.af||[0,0],ww:WW,hh:HH,type:ty,col,
-    cx:null,cz:0,tx:0,tz:0,ry:0,hop:-1,sl:null,sc:1,sct:1,fx:1,fxt:1,lean:0,sqx:1,moving:false};
-}
-// تأرجح الرجلين والأيدي: الورك/الكتف ثابت، والحركة تزيد كل ما نزلنا (الركبة ثم القدم)
-// sl/sr = إزاحة أفقية (خطوة للأمام/للخلف)، ll/lr = رفع الركبة (الرجل اللي بالهواء)
-// al/ar = إزاحة أفقية للأيدي، hl/hr = رفع اليد
-function s3sway(p,sl,sr,ll,lr,al,ar,hl,hr){
-  p.meshes.forEach(m=>{
-    const k=m.userData.k;if(k===0||k===3)return;
-    const base=m.userData.base,pos=m.geometry.attributes.position.array;
-    let amt,lift;
-    if(k<3){amt=k===1?sl:sr;lift=(k===1?ll:lr)||0}else{amt=k===4?al:ar;lift=(k===4?hl:hr)||0}
-    if(k<3){
-      const rc=p.rc,ra=p.ra;
-      for(let v=0;v<pos.length;v+=3){
-        // الهندسة مزاحة .45 لفوق (القدمين على الأرض): نسبة الارتفاع من أعلى الصورة = .95 - y
-        const r=.95-base[v+1],t=(r-rc)/(ra-rc);let w=0;
-        if(t>0)w=Math.min(1.15,t*t*.4+t*.6);   // الورك ثابت، وكل ما نزلت الرجل تتحرك أكثر، والقدم تتحرك كاملة مع الرجل
-        pos[v]=base[v]+amt*w;pos[v+1]=base[v+1]+lift*w;
-      }
-    }else{
-      const a=p.ay[k-4],free=p.af[k-4],t0=a[0],t1=a[1];
-      for(let v=0;v<pos.length;v+=3){
-        const t=(.95-base[v+1]-t0)/((t1-t0)||1);let w=0;
-        if(t>0)w=free?Math.min(1,t):(t<1?Math.sin(Math.PI*t*.88):0);
-        pos[v]=base[v]+amt*w;pos[v+1]=base[v+1]+lift*w;
-      }
-    }
-    m.geometry.attributes.position.needsUpdate=true;
-  });
+  const p={root,g,body,mesh,geo,sh,ring,type:ty,col,styled:!!at,fr:-1,
+    cx:null,cz:0,tx:0,tz:0,ry:0,hop:-1,sl:null,sc:1,sct:1,moving:false};
+  s3frame(p,3,0);return p;
 }
 function s3free(p){
   if(!p)return;S3.sc.remove(p.root);
-  p.geos.forEach(x=>x.dispose());p.mats.forEach(x=>x.dispose());p.sh.material.dispose();p.ring.material.dispose();
-  const e=S3C.cache[p.ek];if(e)e.L.forEach(l=>{if(l.tex){l.tex.dispose();l.tex=null}});
+  p.geo.dispose();p.mesh.material.dispose();p.sh.material.dispose();p.ring.material.dispose();
 }
 function s3sync(){
   const wrap=$('boardWrap');
@@ -1429,7 +1366,7 @@ function s3sync(){
   while(S3.pawns.length>pl.length)s3free(S3.pawns.pop());
   pl.forEach((pl_,i)=>{
     let p=S3.pawns[i];const ty=i%window.CHARS.length;
-    if(!p||p.type!==ty||p.col!==pl_.color){s3free(p);p=S3.pawns[i]=s3build(ty,pl_.color)}
+    if(!p||p.type!==ty||p.col!==pl_.color||p.styled!==!!S3C.atl[ty]){s3free(p);p=S3.pawns[i]=s3build(ty,pl_.color)}
     const t=box.children[i],n=disp[i]||0;
     if(n&&t){
       p.tx=parseFloat(t.style.left)/10;p.tz=parseFloat(t.style.top)/10;
@@ -1481,34 +1418,27 @@ function s3tick(now){
       }else{p.cx=p.tx;p.cz=p.tz}
       if(p.hop>=0){const t=(now-p.hop)/190;if(t>=1)p.hop=-1;else{y=Math.sin(t*Math.PI)*.1;busy=true}}
     }
-    if(i===winner){pose='win';busy=true}
-    // اتجاه النظر: بأتجاه الحركة، وإذا وقفت يرجع للمواجهة
-    let da=(hd==null?0:hd)-p.ry;da=Math.atan2(Math.sin(da),Math.cos(da));
-    p.ry+=da*Math.min(1,dt*14);if(Math.abs(da)>.02)busy=true;
-    // حركة الصورة: قفزات المشي، ميلان الصعود، انزلاق على الحية، رقص الفوز، وانعكاس حسب اتجاه المشي
-    let tz=0,by=0,sq=1,sl=0,sr=0,ll=0,lr=0,al=0,ar=0,hl=0,hr=0;
-    if(hd!=null&&Math.abs(Math.sin(hd))>.35)p.fxt=Math.sin(hd)>0?1:-1;
-    p.fx+=(p.fxt-p.fx)*Math.min(1,dt*9);if(Math.abs(p.fxt-p.fx)>.02)busy=true;   // دورة أبطأ حتى تبين الاستدارة
-    // كل الشخصيات (حتى اللي وجهها للأمام) تميل بجسمها وتضيّق عرضها باتجاه المشي، حتى ما تبين تمشي للوراء
-    const dirx=hd!=null&&(pose==='walk'||pose==='climb')?Math.sin(hd):0;
-    const lt=-Math.max(-1,Math.min(1,dirx*1.6))*.13,sqt=1-.15*Math.min(1,Math.abs(dirx)*1.6);
-    p.lean+=(lt-p.lean)*Math.min(1,dt*10);p.sqx+=(sqt-p.sqx)*Math.min(1,dt*10);
-    if(Math.abs(lt-p.lean)>.005||Math.abs(sqt-p.sqx)>.005)busy=true;
-    if(pose==='walk'){const s=Math.sin(ph);by=Math.abs(s)*.05;tz=s*.035;sl=s*.11;sr=-s*.11;ll=Math.max(0,Math.cos(ph))*.055;lr=Math.max(0,-Math.cos(ph))*.055;al=-s*.075;ar=s*.075;hl=lr*.6;hr=ll*.6}
-    else if(pose==='climb'){const s=Math.sin(ph);by=Math.abs(s)*.04;tz=s*.07;sl=s*.12;sr=-s*.12;ll=Math.max(0,Math.cos(ph))*.07;lr=Math.max(0,-Math.cos(ph))*.07;al=-s*.085;ar=s*.085;hl=lr*.6;hr=ll*.6}
-    else if(pose==='slide'){const s=Math.sin(now/90);tz=-.35*p.fxt;by=.02;sq=.95;sl=s*.09;sr=-s*.09;al=s*.06;ar=-s*.06}
-    else if(pose==='win'){const s=Math.sin(now/130);tz=s*.16;sq=1+Math.abs(s)*.05;sl=s*.1;sr=-s*.1;ll=Math.max(0,s)*.05;lr=Math.max(0,-s)*.05;al=-s*.08;ar=s*.08;hl=Math.abs(s)*.04;hr=Math.abs(s)*.05;y=Math.abs(Math.sin(now/200))*.22}
-    s3sway(p,sl,sr,ll,lr,al,ar,hl,hr);
-    p.spr.rotation.z=tz+p.lean;p.spr.scale.set(p.ww*p.fx*p.sqx,p.hh*sq,1);
-    const ro=Math.max(0,Math.round(p.cz*100))*4;p.meshes.forEach((m,j)=>m.renderOrder=ro+j);
-    p.body.position.y=by+y;
+    if(i===winner){pose='win';hd=null;busy=true}
+    // اختيار الإطار حسب الاتجاه: جانبي = إطارات المشي، أمام/خلف = إطار الاتجاه مع نط وميلان خفيف
+    const ch=window.CHARS[p.type],ex=ch.ex||{idle:0,win:[6,1],slide:4},wf=ch.wf||8;let row=3,col=ex.idle,bob=0,tilt=0;
+    if(pose==='win'){const w=Math.floor(now/280)%2;row=3;col=w?ex.win[0]:ex.win[1];bob=Math.abs(Math.sin(now/200))*.2;tilt=Math.sin(now/260)*.06}
+    else if(pose==='slide'){row=3;col=ex.slide;tilt=Math.sin(now/130)*.22;bob=.02}
+    else if(pose==='climb'){row=0;col=4;bob=Math.abs(Math.sin(ph))*.05;tilt=Math.sin(ph)*.08}
+    else if(pose==='walk'){
+      const sn=Math.sin(hd);
+      if(Math.abs(sn)>=.5){row=sn>0?1:2;col=Math.floor(((ph*.8)/(2*Math.PI))%1*wf)}
+      else{row=0;col=Math.cos(hd)>0?0:4;bob=Math.abs(Math.sin(ph))*.06;tilt=Math.sin(ph)*.07}
+    }
+    s3frame(p,row,col);
+    p.mesh.rotation.z=tilt;p.body.position.y=y+bob;
     p.sc+=(p.sct-p.sc)*Math.min(1,dt*10);p.root.scale.setScalar(p.sc*.92);
     p.root.position.set(p.cx,0,p.cz);
-    p.sh.scale.setScalar(Math.max(.4,1-(y+by)*1.5));
+    p.mesh.renderOrder=Math.max(0,Math.round(p.cz*100))*4;
+    p.sh.scale.setScalar(Math.max(.4,1-y*1.5));
     const turn=room&&room.state==='play'&&room.turn===i;
     p.ring.material.opacity=turn?1:.55;p.ring.scale.setScalar(turn?1.12:.95);
   });
-  S3.r.render(S3.sc,S3.cam);
+  S3.r.autoClear=true;S3.r.render(S3.sc,S3.cam);
   if(busy)S3.raf=requestAnimationFrame(s3tick);
 }
 function s3ready(){if(room&&(room.game||'snakes')==='snakes'&&room.state!=='lobby')placeToks()}
