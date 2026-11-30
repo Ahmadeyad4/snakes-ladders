@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
 const sb = require('./snakes_battle');
+const hd = require('./snakes_hidden');
 const economy = require('./economy');
 const auth = require('./auth');
 let ludo = null;
@@ -495,6 +496,9 @@ function sendRoom(room) {
       acts: room.game === 'ludo' && room.mode === 'battle' && room.state === 'play'
         ? { snipe: ludo.snipeTargets(room, room.turn).map(t => ({ i: t.i, tok: t.tok })), trap: ludo.canTrap(room, room.turn) } : (room.game !== 'ludo' && room.mode === 'battle' && room.state === 'play'
         ? { snipe: sb.snipeTargets(room, room.turn).map(t => ({ i: t.i })), trap: sb.canTrap(room, room.turn) } : null),
+      hs: room.mode === 'hidden' ? hd.view(room) : null,
+      hn: room.mode === 'hidden' && room.hid ? Object.keys(room.hid).length : null,
+      hiss: room.mode === 'hidden' && room.state === 'play' && room.turn === i ? hd.hiss(room, i) : false,
       phase: room.phase || null,
       dice: room.dice || 0,
       legal: room.legal || [],
@@ -618,6 +622,7 @@ function initGame(room) {
   else if (room.game === 'mafia') mafia.init(room);
   else if (room.game === 'mheibes') mheibes.init(room);
   else if (room.mode === 'battle') sb.init(room);
+  else if (room.mode === 'hidden') { room.players.forEach(p => (p.pos = 0)); room.hid = hd.gen(LADDERS); room.rev = []; }
   else room.players.forEach(p => (p.pos = 0));
 }
 function startGame(room) {
@@ -822,12 +827,18 @@ function doRoll(room) {
   const dice = 1 + Math.floor(Math.random() * 6);
   const from = p.pos;
   let land = from + dice;
-  let to = land;
+  let to = land, sn = null;
   if (land > 100) { land = from; to = from; }
+  else if (room.mode === 'hidden') {              // مود الأفعى المختبئة: الأفاعي سرية، تنكشف لما أحد يوقف عليها
+    if (room.hid && room.hid[land] != null) {
+      to = room.hid[land]; sn = [land, to];
+      if (!room.rev.includes(land)) room.rev.push(land);
+    } else if (LADDERS[land]) to = LADDERS[land];
+  }
   else if (SNAKES[land]) to = SNAKES[land];
   else if (LADDERS[land]) to = LADDERS[land];
   p.pos = to;
-  broadcast(room, { t: 'move', i, dice, from, land, to });
+  broadcast(room, { t: 'move', i, dice, from, land, to, sn: sn || undefined });
   if (to === 100) {
     room.state = 'done';
     room.winner = i;
@@ -874,7 +885,7 @@ wss.on('connection', (ws, req) => {
       if (ws.room) detach(ws);
       const game = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mafia' && mafia ? 'mafia' : (m.game === 'mheibes' && mheibes ? 'mheibes' : 'snakes'));
       const max = game === 'ludo' ? 4 : (game === 'mafia' ? mafia.MAX : (game === 'mheibes' ? mheibes.MAX : (m.max === 6 ? 6 : 4)));
-      const mode = (game === 'ludo' && (m.mode === 'quick' || m.mode === 'battle')) || (game === 'snakes' && m.mode === 'battle') ? m.mode : 'classic';
+      const mode = (game === 'ludo' && (m.mode === 'quick' || m.mode === 'battle')) || (game === 'snakes' && (m.mode === 'battle' || m.mode === 'hidden')) ? m.mode : 'classic';
       const room = { code: makeCode(), max, game, mode, players: [], state: 'lobby', host: 0, turn: 0, winner: -1, timer: null, emptySince: null };
       const player = { token, name: ws.user ? ws.user.name : cleanName(m.name), color: COLORS[0], pos: 0, ws: null, pick: validCls(m.cls) };
       setChar(room, player, m.char);
@@ -931,7 +942,7 @@ wss.on('connection', (ws, req) => {
       if (!token || !ws.user) return;
       if (ws.room) detach(ws);
       const rgame = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mafia' && mafia ? 'mafia' : (m.game === 'mheibes' && mheibes ? 'mheibes' : 'snakes'));
-      const rmode = (rgame === 'ludo' && (m.mode === 'quick' || m.mode === 'battle')) || (rgame === 'snakes' && m.mode === 'battle') ? m.mode : 'classic';
+      const rmode = (rgame === 'ludo' && (m.mode === 'quick' || m.mode === 'battle')) || (rgame === 'snakes' && (m.mode === 'battle' || m.mode === 'hidden')) ? m.mode : 'classic';
       let room = null;
       for (const r of rooms.values()) {
         if (r.pub && (r.game || 'snakes') === rgame && (r.mode || 'classic') === rmode && r.state === 'lobby' && r.players.length < r.max && !r.players.some(p => p.token === token)) { room = r; break; }
