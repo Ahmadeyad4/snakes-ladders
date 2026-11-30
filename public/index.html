@@ -194,9 +194,9 @@ body{background:radial-gradient(900px 520px at 50% -5%,#323b9a 0%,transparent 70
 .pbtn small{font-size:11px;font-weight:600;opacity:.85}
 .pbtn small.pf{font-size:10px;font-weight:700;color:var(--gold);opacity:1;line-height:1.2;text-align:center}
 .pbtn.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
-.pk.chs{gap:8px}.cbtn{flex:1 1 28%;min-width:84px;padding:6px 4px}
-.chd{width:56px;height:56px;border-radius:50%;background:var(--panel);object-fit:cover}
-.chd.rnd{display:flex;align-items:center;justify-content:center;font-size:28px}
+.pk.chs{gap:6px}.cbtn{flex:1 1 21%;min-width:70px;padding:4px 2px}
+.chd{width:46px;height:46px;border-radius:50%;background:var(--panel);object-fit:cover}
+.chd.rnd{display:flex;align-items:center;justify-content:center;font-size:24px}
 .cbtn.taken{opacity:.4}
 #ctrl{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;height:96px;margin:4px 0}
 #sSide{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden}
@@ -262,6 +262,8 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
 .tile small{font-size:13px;font-weight:600;opacity:.85}
 #menu{justify-content:flex-start;gap:12px;max-width:420px;width:100%;margin:0 auto;overflow-y:auto;overflow-x:hidden;padding-bottom:12px}
 #menu .tile{aspect-ratio:1.3/1}
+#menu .tiles .t4{grid-column:1/-1;aspect-ratio:2.8/1}
+#lobby #startBtn{width:auto;min-width:150px;padding:12px 22px;font-size:17px;align-self:flex-end;margin-inline:0}
 #menu .tile .ic{font-size:38px}
 #home{justify-content:safe center;overflow-y:auto}
 .menuhead{display:flex;align-items:center;gap:10px;width:100%;position:sticky;top:0;z-index:20;background:var(--ink);padding:4px 0;flex:none}
@@ -633,7 +635,7 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
     <div id="sbPick"></div>
     <div class="tiles">
       <button class="tile t1" id="tInvite"><span class="ic">📨</span>دعوة صديق<i id="onlineN"></i></button>
-      <button class="tile t2" id="tAdd"><span class="ic">➕</span>إضافة صديق<i id="badge"></i></button>
+      <i id="badge" style="display:none"></i>
       <button class="tile t3" id="tRandom"><span class="ic">🎲</span>لعب عشوائي</button>
       <button class="tile t4" id="tBot"><span class="ic">🤖</span>ضد الجهاز</button>
     </div>
@@ -790,6 +792,7 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
 </div></div>
 <div class="modal" id="botp"><div class="card">
   <h3>🤖 العب ضد الجهاز</h3>
+  <div id="botChar"></div>
   <div id="botBtns"></div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
@@ -1607,7 +1610,7 @@ function charPicker(box,cur,takenBy,fn){
   box.appendChild(r)}
 function renderCharPickers(){
   const m=$('menu'),l=$('lobby');
-  if(m&&m.classList.contains('on'))renderMenuPick();
+  if($('botp')&&$('botp').classList.contains('on'))renderBotChar();
   if(l&&l.classList.contains('on'))renderLobPick();
 }
 const CLS_OPTS=[[null,'🎲','عشوائي','نوع مفاجئ'],[0,'🗡️','مندفع','ضربة ×2'],[1,'🛡️','مدرع','درع + 3♥'],[2,'🎯','قناص','يقنص بعيد'],[3,'🪤','مهندس','فخ مخفي']];
@@ -1636,7 +1639,6 @@ function renderMenuPick(){
   const box=$('sbPick');if(!box)return;box.innerHTML='';
   if(curGame!=='snakes')return;
   if(curMode==='battle')pickDrop(box,'⚔️ اختر نوع جنديك',CLS_OPTS,myCls,v=>{myCls=v;renderMenuPick()});
-  else charPicker(box,myChar,null,v=>{setMyChar(v);renderMenuPick()});
 }
 function renderLobPick(){
   const box=$('lobPick');if(!box)return;box.innerHTML='';
@@ -2540,7 +2542,11 @@ function inviteFriend(f){
 function setMode(m){curMode=m;document.querySelectorAll('.mbtn').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));renderMenuPick()}
 document.querySelectorAll('.mbtn').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 function openMenu(g){curGame=g;$('menuTitle').textContent=g==='ludo'?'🎲 لودو':g==='mafia'?'🕵️ مافيا':g==='mheibes'?'💍 محيبس':'🐍 حية ودرج';$('modeRow').classList.toggle('on',g!=='mafia'&&g!=='mheibes');$('mfRulesBtn').style.display=g==='mafia'?'':'none';$('mhRulesBtn').style.display=g==='mheibes'?'':'none';if(g==='mafia'||g==='mheibes')setMode('classic');document.querySelector('.mbtn[data-mode="quick"]').style.display=g==='ludo'?'':'none';if(g!=='ludo'&&curMode==='quick')setMode('classic');renderMenuPick();show('menu')}
+function renderBotChar(){
+  const bc=$('botChar');if(!bc)return;bc.innerHTML='';
+  if(curGame==='snakes'&&curMode!=='battle')charPicker(bc,myChar,null,v=>{setMyChar(v);renderBotChar()})}
 function openBots(){
+  renderBotChar();
   const box=$('botBtns');box.innerHTML='';
   (curGame==='ludo'?[1,2,3]:curGame==='mafia'?[3,5,7,9]:curGame==='mheibes'?[1,2,3]:[1,3,5]).forEach(n=>{
     const b=document.createElement('button');b.className='btn';b.textContent=curGame==='mheibes'?(n===1?'ضد جهاز واحد (1 ضد 1)':n===2?'مع جهازين (2 ضد 1)':'مع 3 أجهزة (2 ضد 2)'):curGame==='mafia'?'مع '+n+' أجهزة ('+(n+1)+' لاعبين)':(n===1?'ضد جهاز واحد':'ضد '+n+' أجهزة');
@@ -2615,7 +2621,6 @@ if(window.ResizeObserver){const ro=new ResizeObserver(()=>fitBoard());[$('top'),
 // ---------- الأزرار ----------
 $('tInvite').onclick=openPick;
 $('hAccount').onclick=()=>{renderAcc();$('accp').classList.add('on')};
-$('tAdd').onclick=openAdd;
 $('tRandom').onclick=()=>tx({t:'random',game:curGame,mode:curMode,cls:myCls,char:myChar,name:myName()});
 $('tBot').onclick=openBots;
 $('inviteBtn').onclick=openPick;
