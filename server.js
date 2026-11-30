@@ -378,6 +378,24 @@ const DELETION_HTML = infoPage('حذف البيانات - كعدة بلي',
   '<h2>Option 2: By request</h2><p>Email ' + contactEn + ' with your 6-digit player number and we will delete your account.</p>' +
   '<h2>Removing the app from Facebook</h2><p>You can also remove "Ka\'da Play" in Facebook Settings, Apps and Websites. This revokes Facebook login access; game data is deleted with one of the options above.</p>');
 
+const TERMS_HTML = infoPage('شروط الخدمة - كعدة بلي',
+  '<h1>شروط الخدمة - كعدة بلي</h1>' +
+  '<p>باستعمالك لعبة «كعدة بلي» توافق على هذي الشروط.</p>' +
+  '<h2>الاستخدام</h2><ul><li>اللعبة للترفيه، ومجانية.</li><li>لا تستعمل أسماء أو دردشة مسيئة، ولا تحاول الغش أو تخريب اللعبة أو حسابات الآخرين.</li><li>نقدر نمنع أو نحذف أي حساب يخالف ذلك.</li></ul>' +
+  '<h2>العملات والمتجر</h2><p>العملات 🪙 والأغراض داخل اللعبة للزينة فقط، وما لها قيمة مالية ولا تُستبدل بنقود.</p>' +
+  '<h2>الحساب</h2><p>تقدر تلعب كضيف أو تربط حسابك بـ Google أو Facebook لحفظ بياناتك. تقدر تحذف حسابك بأي وقت من اللعبة (☁️ ثم «حذف حسابي نهائياً»).</p>' +
+  '<h2>بدون ضمان</h2><p>اللعبة تُقدَّم كما هي، وقد تتوقف أو تتغير أو تنمسح بياناتها بسبب أعطال أو صيانة، ولا نضمن استمرارها.</p>' +
+  '<h2>الخصوصية</h2><p>راجع <a href="/privacy">سياسة الخصوصية</a>.</p>' +
+  '<h2>التواصل</h2><p>' + contactAr + '</p>',
+  '<h1>Terms of Service - Ka\'da Play</h1>' +
+  '<p>By using the game "Ka\'da Play" you agree to these terms.</p>' +
+  '<h2>Use</h2><ul><li>The game is free and for entertainment.</li><li>Do not use abusive names or chat, cheat, or try to disrupt the game or other players\' accounts.</li><li>We may block or delete accounts that break these rules.</li></ul>' +
+  '<h2>Coins and shop</h2><p>In-game coins and items are cosmetic only, have no monetary value and cannot be exchanged for money.</p>' +
+  '<h2>Account</h2><p>You can play as a guest or link Google or Facebook to keep your data. You can delete your account at any time in the game (☁️ icon, then "Delete my account").</p>' +
+  '<h2>No warranty</h2><p>The game is provided as is. It may stop, change, or lose data because of faults or maintenance, and we do not guarantee it will keep running.</p>' +
+  '<h2>Privacy</h2><p>See the <a href="/privacy">Privacy Policy</a>.</p>' +
+  '<h2>Contact</h2><p>' + contactEn + '</p>');
+
 const server = http.createServer((req, res) => {
   if (req.url === '/' || req.url.startsWith('/?') || req.url === '/index.html') {
     fs.readFile(path.join(__dirname, 'public', 'index.html'), (err, data) => {
@@ -417,9 +435,10 @@ const server = http.createServer((req, res) => {
       res.writeHead(ok ? 200 : 400, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
       res.end(html);
     });
-  } else if (req.url.split('?')[0] === '/privacy' || req.url.split('?')[0] === '/data-deletion') {
+  } else if (['/privacy', '/data-deletion', '/terms'].includes(req.url.split('?')[0])) {
+    const pth = req.url.split('?')[0];
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
-    res.end(req.url.split('?')[0] === '/privacy' ? PRIVACY_HTML : DELETION_HTML);
+    res.end(pth === '/privacy' ? PRIVACY_HTML : pth === '/terms' ? TERMS_HTML : DELETION_HTML);
   } else if (req.url === '/health') {
     res.writeHead(200); res.end('ok');
   } else {
