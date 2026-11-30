@@ -262,7 +262,7 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
 .mbtn{flex:1;border:2px solid transparent;border-radius:14px;background:var(--panel2);color:var(--text);font:inherit;font-size:17px;font-weight:800;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 .mbtn small{font-size:12px;font-weight:600;opacity:.8}
 .mbtn.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
-.snk-reveal{transform-box:fill-box;transform-origin:50% 50%;animation:snkIn 1s ease-out}
+.snk-reveal{transform-box:fill-box;transform-origin:50% 85%;animation:snkIn .8s ease-out}
 @keyframes snkIn{0%{opacity:0;transform:scale(.3)}55%{opacity:1;transform:scale(1.1)}100%{opacity:1;transform:scale(1)}}
 .ltok.pair{outline:2px dashed #fff;outline-offset:2px}
 #lWrap{container-type:inline-size}
@@ -634,6 +634,71 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
 #dice[data-sk="d_neon"] .df b.on,#lDice[data-sk="d_neon"] .df b.on,#dice[data-sk="d_neon"] .df b.on.r,#lDice[data-sk="d_neon"] .df b.on.r{background:#22e6ff;box-shadow:0 0 6px 2px #22e6ffcc}
 #dice[data-sk="d_ice"] .df,#lDice[data-sk="d_ice"] .df{background:linear-gradient(145deg,#f4fcff,#a6e0ff 65%,#6cb7e8);box-shadow:inset 0 0 0 1.5px rgba(40,110,170,.45),inset 0 -4px 8px rgba(30,90,150,.25),inset 0 3px 4px #fff}
 #dice[data-sk="d_ice"] .df b.on,#lDice[data-sk="d_ice"] .df b.on,#dice[data-sk="d_ice"] .df b.on.r,#lDice[data-sk="d_ice"] .df b.on.r{background:radial-gradient(circle at 35% 30%,#2b6a9c,#0b3a5c 70%)}
+
+/* ===== مود الأفعى المختبئة: أجواء الغابة ===== */
+body.jungle{background:radial-gradient(700px 260px at 50% -4%,#9bdcff 0%,rgba(155,220,255,0) 70%),linear-gradient(180deg,#5fb0e8 0%,#a6dc7c 24%,#4a9a3c 55%,#1f5a2a 100%)!important;--ca:#f3e2b3;--cb:#8fcb4f;--cend:#ffd54f;--frame:#7a4a1f;--num:#1d3a12;--grid:rgba(60,90,30,.35);--panel:#6b4220;--panel2:#8a5a2c;--muted:#f3e2b3;--gold:#ffd54f}
+body.jungle::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 800%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Cdefs%3E%3ClinearGradient id=%22sky%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%235fb8ee%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23a9e0fb%22/%3E%3Cstop offset=%221%22 stop-color=%22%23e6f7ff%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22grd%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%238fd05a%22/%3E%3Cstop offset=%22.25%22 stop-color=%22%234a9a3c%22/%3E%3Cstop offset=%221%22 stop-color=%22%231c5226%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22wf%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%3Cstop offset=%221%22 stop-color=%22%239fdcff%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22sun%22 cx=%22.5%22 cy=%22.5%22 r=%22.5%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff9c4%22 stop-opacity=%22.9%22/%3E%3Cstop offset=%221%22 stop-color=%22%23fff9c4%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width=%22400%22 height=%22800%22 fill=%22url%28%23grd%29%22/%3E%3Crect width=%22400%22 height=%22288%22 fill=%22url%28%23sky%29%22/%3E%3Ccircle cx=%2288%22 cy=%2256%22 r=%2288%22 fill=%22url%28%23sun%29%22/%3E%3Cg fill=%22%23fff%22 opacity=%22.85%22%3E%3Cellipse cx=%2272%22 cy=%2248%22 rx=%2236%22 ry=%2213%22/%3E%3Cellipse cx=%2292%22 cy=%2240%22 rx=%2224%22 ry=%2213%22/%3E%3C/g%3E%3Cg fill=%22%23fff%22 opacity=%22.85%22%3E%3Cellipse cx=%22248%22 cy=%2228%22 rx=%2229%22 ry=%2210%22/%3E%3Cellipse cx=%22264%22 cy=%2220%22 rx=%2219%22 ry=%2210%22/%3E%3C/g%3E%3Cg fill=%22%23fff%22 opacity=%22.85%22%3E%3Cellipse cx=%22344%22 cy=%2272%22 rx=%2225%22 ry=%229%22/%3E%3Cellipse cx=%22358%22 cy=%2264%22 rx=%2217%22 ry=%229%22/%3E%3C/g%3E%3Cpolygon points=%2210,272 120,176 230,272%22 fill=%22%238fb4d4%22/%3E%3Cpolygon points=%22100,195 120,176 140,195 127,189 116,197%22 fill=%22%23fff%22 opacity=%22.9%22/%3E%3Cpolygon points=%22168,272 288,160 408,272%22 fill=%22%237fa6c8%22/%3E%3Cpolygon points=%22266,182 288,160 310,182 295,176 283,185%22 fill=%22%23fff%22 opacity=%22.9%22/%3E%3Cpolygon points=%22110,276 200,204 290,276%22 fill=%22%23a3c4de%22/%3E%3Cellipse cx=%22200%22 cy=%22280%22 rx=%22320%22 ry=%2232%22 fill=%22%236dbb4a%22/%3E%3Cpolygon points=%22-25,304 40,304 8,271%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22-19,286 34,286 8,254%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22-12,269 27,269 8,237%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22-5,252 21,252 8,220%22 fill=%22%232f7d3a%22/%3E%3Crect x=%225%22 y=%22304%22 width=%226%22 height=%229%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%2225,301 93,301 59,267%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%2232,283 87,283 59,249%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%2239,265 80,265 59,231%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%2246,247 73,247 59,213%22 fill=%22%232f7d3a%22/%3E%3Crect x=%2256%22 y=%22301%22 width=%226%22 height=%2210%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%2243,302 118,302 80,265%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%2250,283 110,283 80,245%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%2258,263 103,263 80,226%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%2265,243 95,243 80,206%22 fill=%22%232f7d3a%22/%3E%3Crect x=%2277%22 y=%22302%22 width=%227%22 height=%2211%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%2287,305 168,305 127,264%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%2295,283 160,283 127,243%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22103,262 152,262 127,222%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22111,241 144,241 127,201%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22124%22 y=%22305%22 width=%228%22 height=%2211%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22155,306 218,306 187,275%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22162,290 212,290 187,258%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22168,273 206,273 187,242%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22174,257 199,257 187,225%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22184%22 y=%22306%22 width=%226%22 height=%229%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22171,308 239,308 205,274%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22177,290 232,290 205,256%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22184,273 225,273 205,238%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22191,255 218,255 205,220%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22202%22 y=%22308%22 width=%227%22 height=%2210%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22221,306 293,306 257,270%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22228,288 286,288 257,252%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22235,269 278,269 257,233%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22242,250 271,250 257,214%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22253%22 y=%22306%22 width=%227%22 height=%2210%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22246,306 318,306 282,269%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22253,287 311,287 282,250%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22260,268 304,268 282,231%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22268,249 297,249 282,212%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22279%22 y=%22306%22 width=%227%22 height=%2210%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22306,308 354,308 330,284%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22310,296 349,296 330,272%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22315,283 344,283 330,259%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22320,271 339,271 330,246%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22327%22 y=%22308%22 width=%225%22 height=%227%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22340,308 411,308 375,273%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22347,290 404,290 375,254%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22354,271 396,271 375,236%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22361,252 389,252 375,217%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22372%22 y=%22308%22 width=%227%22 height=%2210%22 fill=%22%235a3516%22/%3E%3Crect x=%22315%22 y=%22184%22 width=%2262%22 height=%22160%22 fill=%22%237d8b8f%22 rx=%226%22/%3E%3Crect x=%22320%22 y=%22192%22 width=%2252%22 height=%22160%22 fill=%22url%28%23wf%29%22/%3E%3Cline x1=%22324%22 y1=%22200%22 x2=%22325%22 y2=%22344%22 stroke=%22%23fff%22 stroke-width=%222%22 opacity=%22.7%22/%3E%3Cline x1=%22331%22 y1=%22200%22 x2=%22334%22 y2=%22344%22 stroke=%22%23fff%22 stroke-width=%222%22 opacity=%22.7%22/%3E%3Cline x1=%22339%22 y1=%22200%22 x2=%22338%22 y2=%22344%22 stroke=%22%23fff%22 stroke-width=%222%22 opacity=%22.7%22/%3E%3Cline x1=%22346%22 y1=%22200%22 x2=%22348%22 y2=%22344%22 stroke=%22%23fff%22 stroke-width=%222%22 opacity=%22.7%22/%3E%3Cline x1=%22353%22 y1=%22200%22 x2=%22353%22 y2=%22344%22 stroke=%22%23fff%22 stroke-width=%222%22 opacity=%22.7%22/%3E%3Cline x1=%22361%22 y1=%22200%22 x2=%22363%22 y2=%22344%22 stroke=%22%23fff%22 stroke-width=%222%22 opacity=%22.7%22/%3E%3Cline x1=%22368%22 y1=%22200%22 x2=%22371%22 y2=%22344%22 stroke=%22%23fff%22 stroke-width=%222%22 opacity=%22.7%22/%3E%3Cellipse cx=%22346%22 cy=%22352%22 rx=%2247%22 ry=%2216%22 fill=%22%23fff%22 opacity=%22.8%22/%3E%3Cg transform=%22translate%280 0%29 rotate%2830%29%22%3E%3Cpath d=%22M0,0 C40.5,-43.4 104.2,-36.9 144.8,0 C104.2,36.9 40.5,43.4 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L123,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 0%29 rotate%2851%29%22%3E%3Cpath d=%22M0,0 C40.1,-43.0 103.2,-36.5 143.3,0 C103.2,36.5 40.1,43.0 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L122,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 0%29 rotate%2844%29%22%3E%3Cpath d=%22M0,0 C66.5,-71.3 171.1,-60.6 237.6,0 C171.1,60.6 66.5,71.3 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L202,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 0%29 rotate%2829%29%22%3E%3Cpath d=%22M0,0 C54.4,-58.3 139.8,-49.5 194.2,0 C139.8,49.5 54.4,58.3 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L165,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 0%29 rotate%2876%29%22%3E%3Cpath d=%22M0,0 C63.6,-68.2 163.6,-58.0 227.3,0 C163.6,58.0 63.6,68.2 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L193,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 0%29 rotate%2828%29%22%3E%3Cpath d=%22M0,0 C66.8,-71.6 171.9,-60.9 238.7,0 C171.9,60.9 66.8,71.6 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L203,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 0%29 rotate%2878%29%22%3E%3Cpath d=%22M0,0 C43.4,-46.5 111.6,-39.5 155.1,0 C111.6,39.5 43.4,46.5 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L132,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 0%29 rotate%2835%29%22%3E%3Cpath d=%22M0,0 C64.9,-69.6 166.9,-59.1 231.9,0 C166.9,59.1 64.9,69.6 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L197,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 0%29 rotate%2817%29%22%3E%3Cpath d=%22M0,0 C56.6,-60.6 145.5,-51.5 202.1,0 C145.5,51.5 56.6,60.6 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L172,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 0%29 rotate%28128%29%22%3E%3Cpath d=%22M0,0 C42.9,-46.0 110.4,-39.1 153.3,0 C110.4,39.1 42.9,46.0 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L130,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 0%29 rotate%28109%29%22%3E%3Cpath d=%22M0,0 C67.4,-72.2 173.3,-61.4 240.7,0 C173.3,61.4 67.4,72.2 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L205,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 0%29 rotate%2886%29%22%3E%3Cpath d=%22M0,0 C46.6,-49.9 119.7,-42.4 166.3,0 C119.7,42.4 46.6,49.9 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L141,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 0%29 rotate%28157%29%22%3E%3Cpath d=%22M0,0 C53.5,-57.3 137.5,-48.7 191.0,0 C137.5,48.7 53.5,57.3 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L162,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 0%29 rotate%28121%29%22%3E%3Cpath d=%22M0,0 C46.4,-49.8 119.4,-42.3 165.9,0 C119.4,42.3 46.4,49.8 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L141,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 0%29 rotate%2899%29%22%3E%3Cpath d=%22M0,0 C47.0,-50.3 120.8,-42.8 167.8,0 C120.8,42.8 47.0,50.3 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L143,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 0%29 rotate%2892%29%22%3E%3Cpath d=%22M0,0 C52.0,-55.7 133.7,-47.4 185.7,0 C133.7,47.4 52.0,55.7 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L158,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 0%29 rotate%28129%29%22%3E%3Cpath d=%22M0,0 C57.9,-62.1 148.9,-52.8 206.9,0 C148.9,52.8 57.9,62.1 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L176,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 0%29 rotate%2897%29%22%3E%3Cpath d=%22M0,0 C58.7,-62.9 151.1,-53.5 209.8,0 C151.1,53.5 58.7,62.9 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L178,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-67%29%22%3E%3Cpath d=%22M0,0 C46.0,-49.3 118.3,-41.9 164.3,0 C118.3,41.9 46.0,49.3 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L140,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-78%29%22%3E%3Cpath d=%22M0,0 C51.2,-54.8 131.5,-46.6 182.7,0 C131.5,46.6 51.2,54.8 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L155,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-49%29%22%3E%3Cpath d=%22M0,0 C45.9,-49.2 118.0,-41.8 163.8,0 C118.0,41.8 45.9,49.2 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L139,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-92%29%22%3E%3Cpath d=%22M0,0 C41.3,-44.2 106.1,-37.6 147.4,0 C106.1,37.6 41.3,44.2 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L125,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-78%29%22%3E%3Cpath d=%22M0,0 C58.8,-63.0 151.1,-53.5 209.9,0 C151.1,53.5 58.8,63.0 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L178,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-90%29%22%3E%3Cpath d=%22M0,0 C70.6,-75.6 181.5,-64.3 252.1,0 C181.5,64.3 70.6,75.6 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L214,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-63%29%22%3E%3Cpath d=%22M0,0 C40.6,-43.5 104.5,-37.0 145.1,0 C104.5,37.0 40.6,43.5 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L123,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-28%29%22%3E%3Cpath d=%22M0,0 C71.3,-76.4 183.3,-64.9 254.6,0 C183.3,64.9 71.3,76.4 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L216,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-99%29%22%3E%3Cpath d=%22M0,0 C48.9,-52.4 125.8,-44.5 174.7,0 C125.8,44.5 48.9,52.4 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L148,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 800%29 rotate%28-103%29%22%3E%3Cpath d=%22M0,0 C55.6,-59.6 143.1,-50.7 198.7,0 C143.1,50.7 55.6,59.6 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L169,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 800%29 rotate%28-142%29%22%3E%3Cpath d=%22M0,0 C47.9,-51.3 123.2,-43.6 171.1,0 C123.2,43.6 47.9,51.3 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L145,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 800%29 rotate%28-142%29%22%3E%3Cpath d=%22M0,0 C50.0,-53.6 128.5,-45.5 178.5,0 C128.5,45.5 50.0,53.6 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L152,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 800%29 rotate%28-138%29%22%3E%3Cpath d=%22M0,0 C41.5,-44.5 106.7,-37.8 148.2,0 C106.7,37.8 41.5,44.5 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L126,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 800%29 rotate%28-129%29%22%3E%3Cpath d=%22M0,0 C54.0,-57.9 139.0,-49.2 193.0,0 C139.0,49.2 54.0,57.9 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L164,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 800%29 rotate%28-85%29%22%3E%3Cpath d=%22M0,0 C61.3,-65.7 157.7,-55.8 219.0,0 C157.7,55.8 61.3,65.7 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L186,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 800%29 rotate%28-86%29%22%3E%3Cpath d=%22M0,0 C56.1,-60.1 144.3,-51.1 200.4,0 C144.3,51.1 56.1,60.1 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L170,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 800%29 rotate%28-156%29%22%3E%3Cpath d=%22M0,0 C43.4,-46.5 111.5,-39.5 154.8,0 C111.5,39.5 43.4,46.5 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L132,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28400 800%29 rotate%28-117%29%22%3E%3Cpath d=%22M0,0 C75.4,-80.8 193.9,-68.7 269.3,0 C193.9,68.7 75.4,80.8 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L229,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28-10 400%29 rotate%28-1%29%22%3E%3Cpath d=%22M0,0 C32.3,-34.6 83.1,-29.4 115.5,0 C83.1,29.4 32.3,34.6 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L98,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28-10 400%29 rotate%2840%29%22%3E%3Cpath d=%22M0,0 C23.8,-25.5 61.3,-21.7 85.1,0 C61.3,21.7 23.8,25.5 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L72,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28-10 400%29 rotate%2820%29%22%3E%3Cpath d=%22M0,0 C29.1,-31.2 74.9,-26.5 104.0,0 C74.9,26.5 29.1,31.2 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L88,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28-10 400%29 rotate%28-7%29%22%3E%3Cpath d=%22M0,0 C26.0,-27.9 66.9,-23.7 93.0,0 C66.9,23.7 26.0,27.9 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L79,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28-10 400%29 rotate%28-6%29%22%3E%3Cpath d=%22M0,0 C25.6,-27.4 65.8,-23.3 91.5,0 C65.8,23.3 25.6,27.4 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L78,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28410 400%29 rotate%28157%29%22%3E%3Cpath d=%22M0,0 C38.0,-40.7 97.7,-34.6 135.7,0 C97.7,34.6 38.0,40.7 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L115,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28410 400%29 rotate%28180%29%22%3E%3Cpath d=%22M0,0 C22.1,-23.7 56.9,-20.2 79.1,0 C56.9,20.2 22.1,23.7 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L67,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28410 400%29 rotate%28158%29%22%3E%3Cpath d=%22M0,0 C31.3,-33.5 80.4,-28.5 111.7,0 C80.4,28.5 31.3,33.5 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L95,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28410 400%29 rotate%28173%29%22%3E%3Cpath d=%22M0,0 C26.4,-28.3 67.9,-24.0 94.3,0 C67.9,24.0 26.4,28.3 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L80,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28410 400%29 rotate%28140%29%22%3E%3Cpath d=%22M0,0 C38.7,-41.5 99.5,-35.3 138.3,0 C99.5,35.3 38.7,41.5 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L118,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Ccircle cx=%2257%22 cy=%2270%22 r=%228%22 fill=%22%23f06292%22/%3E%3Ccircle cx=%2251%22 cy=%2278%22 r=%228%22 fill=%22%23f06292%22/%3E%3Ccircle cx=%2243%22 cy=%2275%22 r=%228%22 fill=%22%23f06292%22/%3E%3Ccircle cx=%2243%22 cy=%2265%22 r=%228%22 fill=%22%23f06292%22/%3E%3Ccircle cx=%2251%22 cy=%2262%22 r=%228%22 fill=%22%23f06292%22/%3E%3Ccircle cx=%2249%22 cy=%2270%22 r=%226%22 fill=%22%23ffeb3b%22/%3E%3Ccircle cx=%22368%22 cy=%2295%22 r=%228%22 fill=%22%23ffb74d%22/%3E%3Ccircle cx=%22362%22 cy=%22103%22 r=%228%22 fill=%22%23ffb74d%22/%3E%3Ccircle cx=%22354%22 cy=%22100%22 r=%228%22 fill=%22%23ffb74d%22/%3E%3Ccircle cx=%22354%22 cy=%2290%22 r=%228%22 fill=%22%23ffb74d%22/%3E%3Ccircle cx=%22362%22 cy=%2287%22 r=%228%22 fill=%22%23ffb74d%22/%3E%3Ccircle cx=%22360%22 cy=%2295%22 r=%226%22 fill=%22%23ffeb3b%22/%3E%3Ccircle cx=%2268%22 cy=%22730%22 r=%228%22 fill=%22%23ba68c8%22/%3E%3Ccircle cx=%2262%22 cy=%22738%22 r=%228%22 fill=%22%23ba68c8%22/%3E%3Ccircle cx=%2254%22 cy=%22735%22 r=%228%22 fill=%22%23ba68c8%22/%3E%3Ccircle cx=%2254%22 cy=%22725%22 r=%228%22 fill=%22%23ba68c8%22/%3E%3Ccircle cx=%2262%22 cy=%22722%22 r=%228%22 fill=%22%23ba68c8%22/%3E%3Ccircle cx=%2260%22 cy=%22730%22 r=%226%22 fill=%22%23ffeb3b%22/%3E%3Ccircle cx=%22358%22 cy=%22720%22 r=%228%22 fill=%22%23fff176%22/%3E%3Ccircle cx=%22352%22 cy=%22728%22 r=%228%22 fill=%22%23fff176%22/%3E%3Ccircle cx=%22344%22 cy=%22725%22 r=%228%22 fill=%22%23fff176%22/%3E%3Ccircle cx=%22344%22 cy=%22715%22 r=%228%22 fill=%22%23fff176%22/%3E%3Ccircle cx=%22352%22 cy=%22712%22 r=%228%22 fill=%22%23fff176%22/%3E%3Ccircle cx=%22350%22 cy=%22720%22 r=%226%22 fill=%22%23ffeb3b%22/%3E%3Ccircle cx=%2232%22 cy=%22420%22 r=%227%22 fill=%22%23f06292%22/%3E%3Ccircle cx=%2227%22 cy=%22427%22 r=%227%22 fill=%22%23f06292%22/%3E%3Ccircle cx=%2219%22 cy=%22424%22 r=%227%22 fill=%22%23f06292%22/%3E%3Ccircle cx=%2219%22 cy=%22416%22 r=%227%22 fill=%22%23f06292%22/%3E%3Ccircle cx=%2227%22 cy=%22413%22 r=%227%22 fill=%22%23f06292%22/%3E%3Ccircle cx=%2225%22 cy=%22420%22 r=%225%22 fill=%22%23ffeb3b%22/%3E%3Ccircle cx=%22392%22 cy=%22410%22 r=%227%22 fill=%22%23ffb74d%22/%3E%3Ccircle cx=%22387%22 cy=%22417%22 r=%227%22 fill=%22%23ffb74d%22/%3E%3Ccircle cx=%22379%22 cy=%22414%22 r=%227%22 fill=%22%23ffb74d%22/%3E%3Ccircle cx=%22379%22 cy=%22406%22 r=%227%22 fill=%22%23ffb74d%22/%3E%3Ccircle cx=%22387%22 cy=%22403%22 r=%227%22 fill=%22%23ffb74d%22/%3E%3Ccircle cx=%22385%22 cy=%22410%22 r=%225%22 fill=%22%23ffeb3b%22/%3E%3C/svg%3E") center/cover no-repeat}
+@media (min-aspect-ratio:5/4){body.jungle::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 800%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Cdefs%3E%3ClinearGradient id=%22sky%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%235fb8ee%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23a9e0fb%22/%3E%3Cstop offset=%221%22 stop-color=%22%23e6f7ff%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22grd%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%238fd05a%22/%3E%3Cstop offset=%22.25%22 stop-color=%22%234a9a3c%22/%3E%3Cstop offset=%221%22 stop-color=%22%231c5226%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22wf%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%3Cstop offset=%221%22 stop-color=%22%239fdcff%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22sun%22 cx=%22.5%22 cy=%22.5%22 r=%22.5%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff9c4%22 stop-opacity=%22.9%22/%3E%3Cstop offset=%221%22 stop-color=%22%23fff9c4%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width=%221200%22 height=%22800%22 fill=%22url%28%23grd%29%22/%3E%3Crect width=%221200%22 height=%22288%22 fill=%22url%28%23sky%29%22/%3E%3Ccircle cx=%22264%22 cy=%2256%22 r=%22264%22 fill=%22url%28%23sun%29%22/%3E%3Cg fill=%22%23fff%22 opacity=%22.85%22%3E%3Cellipse cx=%22216%22 cy=%2248%22 rx=%22108%22 ry=%2213%22/%3E%3Cellipse cx=%22276%22 cy=%2240%22 rx=%2272%22 ry=%2213%22/%3E%3C/g%3E%3Cg fill=%22%23fff%22 opacity=%22.85%22%3E%3Cellipse cx=%22744%22 cy=%2228%22 rx=%2286%22 ry=%2210%22/%3E%3Cellipse cx=%22792%22 cy=%2220%22 rx=%2258%22 ry=%2210%22/%3E%3C/g%3E%3Cg fill=%22%23fff%22 opacity=%22.85%22%3E%3Cellipse cx=%221032%22 cy=%2272%22 rx=%2276%22 ry=%229%22/%3E%3Cellipse cx=%221074%22 cy=%2264%22 rx=%2250%22 ry=%229%22/%3E%3C/g%3E%3Cpolygon points=%2230,272 360,176 690,272%22 fill=%22%238fb4d4%22/%3E%3Cpolygon points=%22301,195 360,176 419,195 380,189 347,197%22 fill=%22%23fff%22 opacity=%22.9%22/%3E%3Cpolygon points=%22504,272 864,160 1224,272%22 fill=%22%237fa6c8%22/%3E%3Cpolygon points=%22799,182 864,160 929,182 886,176 850,185%22 fill=%22%23fff%22 opacity=%22.9%22/%3E%3Cpolygon points=%22330,276 600,204 870,276%22 fill=%22%23a3c4de%22/%3E%3Cellipse cx=%22600%22 cy=%22280%22 rx=%22960%22 ry=%2232%22 fill=%22%236dbb4a%22/%3E%3Cpolygon points=%22-17,308 55,308 19,272%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22-9,289 48,289 19,253%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22-2,270 41,270 19,234%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%225,251 34,251 19,215%22 fill=%22%232f7d3a%22/%3E%3Crect x=%2216%22 y=%22308%22 width=%227%22 height=%2210%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%2232,309 104,309 68,273%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%2239,290 97,290 68,254%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%2246,271 89,271 68,235%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%2254,252 82,252 68,216%22 fill=%22%232f7d3a%22/%3E%3Crect x=%2264%22 y=%22309%22 width=%227%22 height=%2210%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%2247,309 110,309 78,278%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%2253,293 103,293 78,261%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%2260,276 97,276 78,245%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%2266,260 91,260 78,228%22 fill=%22%232f7d3a%22/%3E%3Crect x=%2275%22 y=%22309%22 width=%226%22 height=%229%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%2298,301 175,301 136,262%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22105,281 167,281 136,242%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22113,261 159,261 136,222%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22121,240 152,240 136,202%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22133%22 y=%22301%22 width=%227%22 height=%2211%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22142,305 197,305 169,278%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22147,291 191,291 169,263%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22153,276 186,276 169,249%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22158,262 180,262 169,234%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22167%22 y=%22305%22 width=%225%22 height=%228%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22188,302 235,302 211,278%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22192,290 230,290 211,266%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22197,277 226,277 211,253%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22202,265 221,265 211,241%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22209%22 y=%22302%22 width=%225%22 height=%227%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22202,307 280,307 241,268%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22210,287 272,287 241,248%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22218,267 264,267 241,228%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22225,246 256,246 241,207%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22237%22 y=%22307%22 width=%227%22 height=%2211%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22239,301 313,301 276,264%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22246,282 305,282 276,245%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22254,263 298,263 276,226%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22261,243 291,243 276,206%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22272%22 y=%22301%22 width=%227%22 height=%2211%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22303,300 354,300 329,274%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22308,287 349,287 329,261%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22313,273 344,273 329,247%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22319,260 339,260 329,234%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22326%22 y=%22300%22 width=%225%22 height=%227%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22348,302 402,302 375,275%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22354,288 397,288 375,261%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22359,274 392,274 375,247%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22365,260 386,260 375,233%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22373%22 y=%22302%22 width=%225%22 height=%228%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22379,303 456,303 418,265%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22387,283 448,283 418,245%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22395,263 440,263 418,225%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22402,243 433,243 418,205%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22414%22 y=%22303%22 width=%227%22 height=%2211%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22423,307 488,307 456,274%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22430,289 482,289 456,257%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22436,272 475,272 456,240%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22443,255 469,255 456,223%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22452%22 y=%22307%22 width=%226%22 height=%229%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22432,307 510,307 471,267%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22439,286 502,286 471,247%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22447,265 494,265 471,226%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22455,245 487,245 471,205%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22467%22 y=%22307%22 width=%227%22 height=%2211%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22495,303 572,303 533,264%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22502,283 564,283 533,244%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22510,262 556,262 533,224%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22518,242 549,242 533,204%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22529%22 y=%22303%22 width=%227%22 height=%2211%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22527,301 579,301 553,275%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22532,288 574,288 553,261%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22537,274 569,274 553,248%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22543,260 564,260 553,234%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22551%22 y=%22301%22 width=%225%22 height=%228%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22554,306 611,306 583,277%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22560,291 606,291 583,262%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22566,276 600,276 583,247%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22571,261 594,261 583,232%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22580%22 y=%22306%22 width=%225%22 height=%228%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22585,303 654,303 619,268%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22592,285 647,285 619,250%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22599,267 640,267 619,232%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22605,248 633,248 619,213%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22616%22 y=%22303%22 width=%227%22 height=%2210%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22630,305 705,305 668,267%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22638,285 697,285 668,248%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22645,266 690,266 668,228%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22653,246 683,246 668,209%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22664%22 y=%22305%22 width=%227%22 height=%2211%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22675,307 738,307 707,275%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22681,290 732,290 707,259%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22688,274 726,274 707,242%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22694,257 719,257 707,225%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22704%22 y=%22307%22 width=%226%22 height=%229%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22697,300 777,300 737,260%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22705,279 769,279 737,239%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22713,258 761,258 737,219%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22721,238 753,238 737,198%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22733%22 y=%22300%22 width=%228%22 height=%2211%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22760,300 835,300 797,262%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22767,280 828,280 797,243%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22775,261 820,261 797,223%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22782,241 812,241 797,203%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22794%22 y=%22300%22 width=%227%22 height=%2211%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22808,306 867,306 837,276%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22814,290 861,290 837,260%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22819,274 855,274 837,245%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22825,259 849,259 837,229%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22834%22 y=%22306%22 width=%226%22 height=%228%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22828,302 876,302 852,277%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22832,289 871,289 852,265%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22837,276 866,276 852,252%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22842,264 862,264 852,239%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22850%22 y=%22302%22 width=%225%22 height=%227%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22893,307 947,307 920,280%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22898,293 941,293 920,266%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22904,279 936,279 920,252%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22909,265 931,265 920,238%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22917%22 y=%22307%22 width=%225%22 height=%228%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22918,303 997,303 958,264%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22926,283 989,283 958,243%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22934,262 981,262 958,223%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22942,241 974,241 958,202%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22954%22 y=%22303%22 width=%227%22 height=%2211%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22946,307 1011,307 979,275%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22953,291 1005,291 979,258%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22959,274 998,274 979,241%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22966,257 992,257 979,224%22 fill=%22%232f7d3a%22/%3E%3Crect x=%22976%22 y=%22307%22 width=%226%22 height=%229%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%22974,308 1046,308 1010,272%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22981,289 1039,289 1010,253%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%22988,270 1031,270 1010,234%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%22995,251 1024,251 1010,215%22 fill=%22%232f7d3a%22/%3E%3Crect x=%221006%22 y=%22308%22 width=%227%22 height=%2210%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%221048,309 1096,309 1072,285%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%221052,296 1091,296 1072,272%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%221057,284 1086,284 1072,260%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%221062,271 1081,271 1072,247%22 fill=%22%232f7d3a%22/%3E%3Crect x=%221069%22 y=%22309%22 width=%225%22 height=%227%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%221057,306 1116,306 1087,277%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%221063,291 1110,291 1087,261%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%221069,275 1104,275 1087,246%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%221075,260 1098,260 1087,231%22 fill=%22%232f7d3a%22/%3E%3Crect x=%221084%22 y=%22306%22 width=%226%22 height=%228%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%221122,309 1180,309 1151,280%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%221128,294 1174,294 1151,264%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%221133,278 1169,278 1151,249%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%221139,263 1163,263 1151,234%22 fill=%22%232f7d3a%22/%3E%3Crect x=%221148%22 y=%22309%22 width=%226%22 height=%228%22 fill=%22%235a3516%22/%3E%3Cpolygon points=%221149,303 1207,303 1178,274%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%221155,288 1201,288 1178,259%22 fill=%22%232f7d3a%22/%3E%3Cpolygon points=%221161,273 1195,273 1178,244%22 fill=%22%23256a2f%22/%3E%3Cpolygon points=%221167,258 1190,258 1178,229%22 fill=%22%232f7d3a%22/%3E%3Crect x=%221175%22 y=%22303%22 width=%225%22 height=%228%22 fill=%22%235a3516%22/%3E%3Crect x=%221024%22 y=%22184%22 width=%22101%22 height=%22160%22 fill=%22%237d8b8f%22 rx=%226%22/%3E%3Crect x=%221032%22 y=%22192%22 width=%2284%22 height=%22160%22 fill=%22url%28%23wf%29%22/%3E%3Cline x1=%221038%22 y1=%22200%22 x2=%221036%22 y2=%22344%22 stroke=%22%23fff%22 stroke-width=%222%22 opacity=%22.7%22/%3E%3Cline x1=%221050%22 y1=%22200%22 x2=%221047%22 y2=%22344%22 stroke=%22%23fff%22 stroke-width=%222%22 opacity=%22.7%22/%3E%3Cline x1=%221062%22 y1=%22200%22 x2=%221060%22 y2=%22344%22 stroke=%22%23fff%22 stroke-width=%222%22 opacity=%22.7%22/%3E%3Cline x1=%221074%22 y1=%22200%22 x2=%221075%22 y2=%22344%22 stroke=%22%23fff%22 stroke-width=%222%22 opacity=%22.7%22/%3E%3Cline x1=%221086%22 y1=%22200%22 x2=%221089%22 y2=%22344%22 stroke=%22%23fff%22 stroke-width=%222%22 opacity=%22.7%22/%3E%3Cline x1=%221098%22 y1=%22200%22 x2=%221096%22 y2=%22344%22 stroke=%22%23fff%22 stroke-width=%222%22 opacity=%22.7%22/%3E%3Cline x1=%221110%22 y1=%22200%22 x2=%221107%22 y2=%22344%22 stroke=%22%23fff%22 stroke-width=%222%22 opacity=%22.7%22/%3E%3Cellipse cx=%221074%22 cy=%22352%22 rx=%2276%22 ry=%2216%22 fill=%22%23fff%22 opacity=%22.8%22/%3E%3Cg transform=%22translate%280 0%29 rotate%2865%29%22%3E%3Cpath d=%22M0,0 C86.9,-93.1 223.4,-79.1 310.2,0 C223.4,79.1 86.9,93.1 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L264,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 0%29 rotate%2862%29%22%3E%3Cpath d=%22M0,0 C52.6,-56.3 135.2,-47.9 187.7,0 C135.2,47.9 52.6,56.3 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L160,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 0%29 rotate%2855%29%22%3E%3Cpath d=%22M0,0 C71.5,-76.6 183.9,-65.1 255.4,0 C183.9,65.1 71.5,76.6 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L217,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 0%29 rotate%2829%29%22%3E%3Cpath d=%22M0,0 C51.9,-55.6 133.5,-47.3 185.4,0 C133.5,47.3 51.9,55.6 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L158,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 0%29 rotate%2865%29%22%3E%3Cpath d=%22M0,0 C82.8,-88.8 213.0,-75.4 295.9,0 C213.0,75.4 82.8,88.8 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L251,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 0%29 rotate%2873%29%22%3E%3Cpath d=%22M0,0 C74.5,-79.8 191.6,-67.9 266.1,0 C191.6,67.9 74.5,79.8 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L226,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 0%29 rotate%2819%29%22%3E%3Cpath d=%22M0,0 C75.1,-80.5 193.2,-68.4 268.4,0 C193.2,68.4 75.1,80.5 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L228,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 0%29 rotate%2855%29%22%3E%3Cpath d=%22M0,0 C77.6,-83.2 199.6,-70.7 277.2,0 C199.6,70.7 77.6,83.2 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L236,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 0%29 rotate%2868%29%22%3E%3Cpath d=%22M0,0 C65.6,-70.3 168.7,-59.8 234.4,0 C168.7,59.8 65.6,70.3 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L199,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 0%29 rotate%28127%29%22%3E%3Cpath d=%22M0,0 C68.9,-73.8 177.1,-62.7 246.0,0 C177.1,62.7 68.9,73.8 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L209,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 0%29 rotate%28133%29%22%3E%3Cpath d=%22M0,0 C55.1,-59.0 141.6,-50.1 196.6,0 C141.6,50.1 55.1,59.0 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L167,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 0%29 rotate%28153%29%22%3E%3Cpath d=%22M0,0 C85.7,-91.9 220.5,-78.1 306.2,0 C220.5,78.1 85.7,91.9 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L260,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 0%29 rotate%28171%29%22%3E%3Cpath d=%22M0,0 C76.7,-82.1 197.1,-69.8 273.8,0 C197.1,69.8 76.7,82.1 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L233,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 0%29 rotate%28162%29%22%3E%3Cpath d=%22M0,0 C90.8,-97.3 233.6,-82.7 324.4,0 C233.6,82.7 90.8,97.3 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L276,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 0%29 rotate%28170%29%22%3E%3Cpath d=%22M0,0 C90.7,-97.2 233.2,-82.6 323.9,0 C233.2,82.6 90.7,97.2 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L275,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 0%29 rotate%28148%29%22%3E%3Cpath d=%22M0,0 C61.7,-66.1 158.5,-56.2 220.2,0 C158.5,56.2 61.7,66.1 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L187,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 0%29 rotate%28123%29%22%3E%3Cpath d=%22M0,0 C76.7,-82.2 197.2,-69.8 273.9,0 C197.2,69.8 76.7,82.2 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L233,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 0%29 rotate%28138%29%22%3E%3Cpath d=%22M0,0 C80.6,-86.4 207.3,-73.4 287.9,0 C207.3,73.4 80.6,86.4 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L245,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-85%29%22%3E%3Cpath d=%22M0,0 C86.1,-92.2 221.3,-78.4 307.3,0 C221.3,78.4 86.1,92.2 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L261,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-34%29%22%3E%3Cpath d=%22M0,0 C72.7,-77.9 187.1,-66.3 259.8,0 C187.1,66.3 72.7,77.9 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L221,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-83%29%22%3E%3Cpath d=%22M0,0 C64.8,-69.4 166.5,-59.0 231.3,0 C166.5,59.0 64.8,69.4 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L197,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-79%29%22%3E%3Cpath d=%22M0,0 C62.8,-67.3 161.6,-57.2 224.4,0 C161.6,57.2 62.8,67.3 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L191,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-48%29%22%3E%3Cpath d=%22M0,0 C86.5,-92.6 222.3,-78.7 308.8,0 C222.3,78.7 86.5,92.6 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L262,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-63%29%22%3E%3Cpath d=%22M0,0 C79.7,-85.4 204.9,-72.6 284.6,0 C204.9,72.6 79.7,85.4 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L242,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-84%29%22%3E%3Cpath d=%22M0,0 C101.9,-109.2 262.1,-92.8 364.0,0 C262.1,92.8 101.9,109.2 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L309,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-79%29%22%3E%3Cpath d=%22M0,0 C82.8,-88.7 213.0,-75.4 295.8,0 C213.0,75.4 82.8,88.7 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L251,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-87%29%22%3E%3Cpath d=%22M0,0 C75.6,-81.0 194.5,-68.9 270.1,0 C194.5,68.9 75.6,81.0 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L230,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%280 800%29 rotate%28-19%29%22%3E%3Cpath d=%22M0,0 C86.4,-92.6 222.2,-78.7 308.6,0 C222.2,78.7 86.4,92.6 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L262,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 800%29 rotate%28-132%29%22%3E%3Cpath d=%22M0,0 C94.0,-100.7 241.7,-85.6 335.7,0 C241.7,85.6 94.0,100.7 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L285,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 800%29 rotate%28-126%29%22%3E%3Cpath d=%22M0,0 C77.0,-82.5 198.1,-70.2 275.1,0 C198.1,70.2 77.0,82.5 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L234,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 800%29 rotate%28-90%29%22%3E%3Cpath d=%22M0,0 C63.9,-68.5 164.4,-58.2 228.3,0 C164.4,58.2 63.9,68.5 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L194,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 800%29 rotate%28-132%29%22%3E%3Cpath d=%22M0,0 C88.9,-95.2 228.5,-80.9 317.4,0 C228.5,80.9 88.9,95.2 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L270,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 800%29 rotate%28-168%29%22%3E%3Cpath d=%22M0,0 C80.2,-85.9 206.2,-73.0 286.4,0 C206.2,73.0 80.2,85.9 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L243,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 800%29 rotate%28-120%29%22%3E%3Cpath d=%22M0,0 C71.9,-77.0 184.8,-65.4 256.7,0 C184.8,65.4 71.9,77.0 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L218,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 800%29 rotate%28-127%29%22%3E%3Cpath d=%22M0,0 C70.4,-75.4 181.0,-64.1 251.3,0 C181.0,64.1 70.4,75.4 0,0Z%22 fill=%22%2366bb6a%22 stroke=%22%23388e3c%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L214,0%22 stroke=%22%23388e3c%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 800%29 rotate%28-87%29%22%3E%3Cpath d=%22M0,0 C98.5,-105.5 253.2,-89.7 351.7,0 C253.2,89.7 98.5,105.5 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L299,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 800%29 rotate%28-118%29%22%3E%3Cpath d=%22M0,0 C67.5,-72.3 173.5,-61.5 241.0,0 C173.5,61.5 67.5,72.3 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L205,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281200 800%29 rotate%28-114%29%22%3E%3Cpath d=%22M0,0 C78.0,-83.6 200.6,-71.1 278.7,0 C200.6,71.1 78.0,83.6 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L237,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28-10 400%29 rotate%28-0%29%22%3E%3Cpath d=%22M0,0 C45.4,-48.6 116.7,-41.3 162.1,0 C116.7,41.3 45.4,48.6 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L138,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28-10 400%29 rotate%28-16%29%22%3E%3Cpath d=%22M0,0 C46.0,-49.3 118.3,-41.9 164.3,0 C118.3,41.9 46.0,49.3 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L140,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28-10 400%29 rotate%2818%29%22%3E%3Cpath d=%22M0,0 C36.1,-38.7 92.8,-32.9 128.9,0 C92.8,32.9 36.1,38.7 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L110,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28-10 400%29 rotate%2843%29%22%3E%3Cpath d=%22M0,0 C47.8,-51.2 122.9,-43.5 170.6,0 C122.9,43.5 47.8,51.2 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L145,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%28-10 400%29 rotate%2839%29%22%3E%3Cpath d=%22M0,0 C36.7,-39.4 94.4,-33.4 131.2,0 C94.4,33.4 36.7,39.4 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L111,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281210 400%29 rotate%28191%29%22%3E%3Cpath d=%22M0,0 C53.7,-57.5 138.1,-48.9 191.8,0 C138.1,48.9 53.7,57.5 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L163,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281210 400%29 rotate%28138%29%22%3E%3Cpath d=%22M0,0 C48.9,-52.4 125.7,-44.5 174.6,0 C125.7,44.5 48.9,52.4 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L148,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281210 400%29 rotate%28196%29%22%3E%3Cpath d=%22M0,0 C38.7,-41.5 99.6,-35.3 138.4,0 C99.6,35.3 38.7,41.5 0,0Z%22 fill=%22%231f6b2a%22 stroke=%22%2312441b%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L118,0%22 stroke=%22%2312441b%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281210 400%29 rotate%28212%29%22%3E%3Cpath d=%22M0,0 C31.0,-33.2 79.6,-28.2 110.6,0 C79.6,28.2 31.0,33.2 0,0Z%22 fill=%22%2343a047%22 stroke=%22%232e7d32%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L94,0%22 stroke=%22%232e7d32%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Cg transform=%22translate%281210 400%29 rotate%28149%29%22%3E%3Cpath d=%22M0,0 C36.2,-38.8 93.0,-33.0 129.2,0 C93.0,33.0 36.2,38.8 0,0Z%22 fill=%22%232e7d32%22 stroke=%22%231b5e20%22 stroke-width=%222%22/%3E%3Cpath d=%22M4,0 L110,0%22 stroke=%22%231b5e20%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E%3C/g%3E%3Ccircle cx=%2280%22 cy=%22120%22 r=%2210%22 fill=%22%23f06292%22/%3E%3Ccircle cx=%2273%22 cy=%22130%22 r=%2210%22 fill=%22%23f06292%22/%3E%3Ccircle cx=%2262%22 cy=%22126%22 r=%2210%22 fill=%22%23f06292%22/%3E%3Ccircle cx=%2262%22 cy=%22114%22 r=%2210%22 fill=%22%23f06292%22/%3E%3Ccircle cx=%2273%22 cy=%22110%22 r=%2210%22 fill=%22%23f06292%22/%3E%3Ccircle cx=%2270%22 cy=%22120%22 r=%227%22 fill=%22%23ffeb3b%22/%3E%3Ccircle cx=%221140%22 cy=%22160%22 r=%2210%22 fill=%22%23ffb74d%22/%3E%3Ccircle cx=%221133%22 cy=%22170%22 r=%2210%22 fill=%22%23ffb74d%22/%3E%3Ccircle cx=%221122%22 cy=%22166%22 r=%2210%22 fill=%22%23ffb74d%22/%3E%3Ccircle cx=%221122%22 cy=%22154%22 r=%2210%22 fill=%22%23ffb74d%22/%3E%3Ccircle cx=%221133%22 cy=%22150%22 r=%2210%22 fill=%22%23ffb74d%22/%3E%3Ccircle cx=%221130%22 cy=%22160%22 r=%227%22 fill=%22%23ffeb3b%22/%3E%3Ccircle cx=%22100%22 cy=%22720%22 r=%2210%22 fill=%22%23ba68c8%22/%3E%3Ccircle cx=%2293%22 cy=%22730%22 r=%2210%22 fill=%22%23ba68c8%22/%3E%3Ccircle cx=%2282%22 cy=%22726%22 r=%2210%22 fill=%22%23ba68c8%22/%3E%3Ccircle cx=%2282%22 cy=%22714%22 r=%2210%22 fill=%22%23ba68c8%22/%3E%3Ccircle cx=%2293%22 cy=%22710%22 r=%2210%22 fill=%22%23ba68c8%22/%3E%3Ccircle cx=%2290%22 cy=%22720%22 r=%227%22 fill=%22%23ffeb3b%22/%3E%3Ccircle cx=%221130%22 cy=%22700%22 r=%2210%22 fill=%22%23fff176%22/%3E%3Ccircle cx=%221123%22 cy=%22710%22 r=%2210%22 fill=%22%23fff176%22/%3E%3Ccircle cx=%221112%22 cy=%22706%22 r=%2210%22 fill=%22%23fff176%22/%3E%3Ccircle cx=%221112%22 cy=%22694%22 r=%2210%22 fill=%22%23fff176%22/%3E%3Ccircle cx=%221123%22 cy=%22690%22 r=%2210%22 fill=%22%23fff176%22/%3E%3Ccircle cx=%221120%22 cy=%22700%22 r=%227%22 fill=%22%23ffeb3b%22/%3E%3C/svg%3E")}}
+body.jungle #boardWrap{border:9px solid #7a4a1f;border-radius:16px;box-shadow:inset 0 0 0 2px #c98f52,0 0 0 2px #4a2c10,0 8px 20px rgba(0,0,0,.5);background:#5b8a2e}
+body.jungle .cell{font-weight:800;text-shadow:0 1px 0 rgba(255,255,255,.45);box-shadow:inset 0 0 0 .8px rgba(60,90,30,.4),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.09)}
+body.jungle .cell.end{color:#5a3300}
+body.jungle .chip{background:linear-gradient(#9a6732,#6b4220);border:2px solid #4a2c10;color:#fff3d1}
+body.jungle .chip.turn{border-color:#ffd54f;box-shadow:0 0 10px rgba(255,213,79,.7)}
+body.jungle #top [data-leave]{background:linear-gradient(#9a6732,#6b4220)!important;border:2px solid #4a2c10;color:#ffd0c8!important}
+body.jungle #top,body.jungle #sStat{color:#fff8e1;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+/* ===== الغابة: حركات الأفعى المختبئة ===== */
+body.jungle #lines{overflow:visible}
+#lines g.bush{transform-box:fill-box;transform-origin:50% 92%}
+.bush.near{animation:bushNear 1.3s ease-in-out infinite}
+@keyframes bushNear{0%,100%{transform:rotate(0)}30%{transform:rotate(-1.5deg)}60%{transform:rotate(1.5deg)}}
+.bush.rustle{animation:bushRustle .42s ease-in-out 2}
+.bush.rustle.soft{animation-iteration-count:1}
+@keyframes bushRustle{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-3.4deg) scale(1.05)}40%{transform:rotate(3.4deg) scale(1.07)}60%{transform:rotate(-2.4deg) scale(1.05)}80%{transform:rotate(2.4deg) scale(1.02)}}
+.snk-body{transform-box:fill-box;transform-origin:50% 100%}
+.snk-rise{animation:snkRise .8s cubic-bezier(.2,.9,.3,1.15) backwards}
+@keyframes snkRise{0%{transform:translateY(9px) scale(.5,.3);opacity:0}30%{opacity:1}65%{transform:translateY(-1.8px) scale(1.12,1.2)}100%{transform:none;opacity:1}}
+.snk-lunge{animation:snkLunge .62s ease-in-out}
+@keyframes snkLunge{0%{transform:none}38%{transform:translateY(6px) scale(1.22) rotate(-3deg)}62%{transform:translateY(5.4px) scale(1.24,1.1)}100%{transform:none}}
+.snk-gulp{animation:snkGulp .7s ease-in-out}
+@keyframes snkGulp{0%{transform:none}25%{transform:scale(1.1,.92)}55%{transform:scale(.95,1.1)}100%{transform:none}}
+.snk-bulge{opacity:0}
+.snk-gulp .snk-bulge{animation:snkBulge .7s ease-in}
+@keyframes snkBulge{0%{opacity:1;transform:translateY(-2px)}100%{opacity:0;transform:translateY(7px)}}
+.snk-tongue{animation:tng .9s steps(1) infinite}
+@keyframes tng{0%{opacity:1}60%{opacity:.15}80%{opacity:1}}
+.bang{transform-box:fill-box;transform-origin:50% 50%;animation:bangP 1s ease-in-out infinite}
+@keyframes bangP{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+.arrow-wait{opacity:0}
+.arrow-wait.arrow-go{animation:arrowIn .7s ease-out forwards}
+@keyframes arrowIn{from{opacity:0}to{opacity:1}}
+.tok.gulp{transition:opacity .45s,scale .45s;opacity:0;scale:.2}
+/* ===== الغابة: بلاط وإطار وأزرار خشبية مثل التصميم ===== */
+body.jungle #boardWrap{border:11px solid #8a5a2b;border-radius:18px;background:#8a5a2b;box-shadow:inset 0 0 0 2px #e0ac6e,inset 0 0 0 4px #5a3516,0 0 0 2px #3b220b,0 12px 24px rgba(0,0,0,.55)}
+body.jungle #board{background:#3a6420;box-shadow:inset 0 0 12px rgba(0,0,0,.55);border-radius:6px}
+body.jungle .cell{border:.32cqw solid transparent;background-clip:padding-box;border-radius:1.3cqw;color:#1f4412;font-weight:800;text-shadow:0 1px 0 rgba(255,255,255,.65);padding:.2cqw .7cqw;box-shadow:inset 0 .3cqw 0 rgba(255,255,255,.55),inset 0 -.45cqw 0 rgba(0,0,0,.13)}
+body.jungle .cell.a{background-image:linear-gradient(155deg,#fdf1cf,#e9d09a)}
+body.jungle .cell.b{background-image:linear-gradient(155deg,#b9e65f,#6bb13a)}
+body.jungle .cell.end{background-image:linear-gradient(155deg,#ffe58a,#ffbf3a);color:#5a3300}
+#boardWrap::before,#boardWrap::after{display:none}
+body.jungle #boardWrap:not(.war)::before{display:block;content:"";position:absolute;inset:-26px;z-index:8;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cg%3E%3Cpath d='M10,95 C0,60 10,30 40,20 C35,50 40,75 10,95Z' fill='%232e8b3a' stroke='%230f4a1c' stroke-width='2'/%3E%3Cpath d='M30,98 C25,60 50,35 85,40 C65,60 62,80 30,98Z' fill='%2352b84f' stroke='%231a6b2a' stroke-width='2'/%3E%3Cpath d='M55,99 C60,75 85,60 115,70 C95,85 85,95 55,99Z' fill='%2379cf5a' stroke='%232e7d1f' stroke-width='2'/%3E%3Ccircle cx='24' cy='62' r='7' fill='%23ff5a8a'/%3E%3Ccircle cx='24' cy='62' r='3' fill='%23ffd23f'/%3E%3Ccircle cx='70' cy='78' r='5' fill='%23ffd23f'/%3E%3C/g%3E%3C/svg%3E") left bottom/84px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cg transform='rotate(180 60 50)'%3E%3Cpath d='M10,95 C0,60 10,30 40,20 C35,50 40,75 10,95Z' fill='%232e8b3a' stroke='%230f4a1c' stroke-width='2'/%3E%3Cpath d='M30,98 C25,60 50,35 85,40 C65,60 62,80 30,98Z' fill='%2352b84f' stroke='%231a6b2a' stroke-width='2'/%3E%3Cpath d='M55,99 C60,75 85,60 115,70 C95,85 85,95 55,99Z' fill='%2379cf5a' stroke='%232e7d1f' stroke-width='2'/%3E%3Ccircle cx='96' cy='38' r='6' fill='%23ffb74d'/%3E%3Ccircle cx='96' cy='38' r='2.6' fill='%23ffeb3b'/%3E%3C/g%3E%3C/svg%3E") right top/70px no-repeat}
+#rollBtn{display:none}
+body.jungle #rollBtn{display:flex;align-items:center;justify-content:center;flex:none;min-width:104px;height:54px;padding:0 16px;border:3px solid #4a2c10;border-radius:15px;background:linear-gradient(#c68646,#8f5d2c 55%,#6b4220);color:#f3e2b3;font:inherit;font-size:19px;font-weight:800;text-shadow:0 2px 0 #3b220b;box-shadow:inset 0 2px 0 #e8b97d,0 4px 0 #3b220b,0 7px 10px rgba(0,0,0,.4);cursor:pointer;transition:transform .08s,opacity .2s}
+body.jungle #rollBtn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #e8b97d,0 1px 0 #3b220b}
+body.jungle #rollBtn:not(.go){opacity:.62;filter:saturate(.55);cursor:default}
+body.jungle #rollBtn.go{color:#fff;background:linear-gradient(#ffd75e,#e8a021 55%,#b8741a);text-shadow:0 2px 0 #7a4a0a;animation:rollGlow 1s ease-in-out infinite}
+@keyframes rollGlow{0%,100%{box-shadow:inset 0 2px 0 #fff3b0,0 4px 0 #3b220b,0 0 0 rgba(255,213,79,0)}50%{box-shadow:inset 0 2px 0 #fff3b0,0 4px 0 #3b220b,0 0 18px 5px rgba(255,213,79,.8)}}
+body.jungle #dice::before{content:"";position:absolute;inset:-7px;border-radius:50%;z-index:-1;background:radial-gradient(circle at 35% 28%,#d49a58,#8a5a2b 55%,#4a2c10);box-shadow:inset 0 0 0 3px #e0ac6e,inset 0 -5px 8px rgba(0,0,0,.35),0 0 0 3px #3b220b,0 6px 10px rgba(0,0,0,.45)}
+body.jungle #dice::after{content:"";position:absolute;inset:3px;border-radius:50%;z-index:-1;background:radial-gradient(circle at 50% 40%,#5f8f2e,#3a6420);box-shadow:inset 0 3px 8px rgba(0,0,0,.5)}
+body.jungle #ctrl{flex-wrap:wrap;justify-content:center;align-items:center;height:auto;min-height:104px;gap:2px 20px;padding:0 10px 6px}
+body.jungle #sSide{order:-2;flex:1 1 100%;height:auto;min-height:0;gap:2px}
+body.jungle #rollBtn{order:-1}
+body.jungle #dice{margin:9px}
+body.jungle #sStat{text-align:center;line-height:1.35}
+@media (prefers-reduced-motion:reduce){.bush.near,.bang,.snk-tongue,body.jungle #rollBtn.go{animation:none}}
+.eyes-pulse{animation:eyeP 1.1s ease-in-out infinite}
+@keyframes eyeP{0%,100%{opacity:.7}50%{opacity:1}}
+.snk-bite{transform-box:fill-box;transform-origin:50% 90%;animation:snkBite .7s ease-in-out}
+@keyframes snkBite{0%{transform:scale(1)}35%{transform:scale(1.3) translateY(-1px)}55%{transform:scale(.95)}100%{transform:scale(1)}}
 </style>
 <script src="/chars.js?v=8"></script>
 <script src="/three.min.js" async onload="try{l3ready()}catch(e){}try{s3ready()}catch(e){}"></script>
@@ -665,7 +730,7 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
       <button class="mbtn on" data-mode="classic">🏁 كلاسيك<small>٤ قطع للبيت</small></button>
       <button class="mbtn" data-mode="quick">⚡ سريع<small>قطعتان فقط</small></button>
       <button class="mbtn" data-mode="battle">⚔️ معركة<small>جنود وقدرات</small></button>
-    <button class="mbtn" data-mode="hidden">🕵️ مختبئة<small>أفاعي سرية</small></button>
+    <button class="mbtn" data-mode="hidden">🌿 مختبئة<small>أفاعي بالحشائش</small></button>
     </div>
     <div id="sbPick"></div>
     <div class="tiles">
@@ -751,6 +816,7 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
     <div id="ctrl">
       <button id="dice" type="button" aria-label="ارمِ النرد">⚀</button>
       <div id="sSide"><div id="sStat"></div><div id="sbAct"></div></div>
+      <button id="rollBtn" type="button">رمي النرد</button>
     </div>
   </section>
 </div>
@@ -844,7 +910,7 @@ const LADDERS={1:38,4:14,9:31,21:42,28:84,36:44,51:67,71:91,80:100};
 const HID={};let snkKey='c',revealHead=null;
 function snk(){return room&&(room.game||'snakes')==='snakes'&&room.mode==='hidden'?HID:SNAKES}
 function syncSnakes(newHead){
-  const hid=snk()===HID,key=hid?'h'+Object.keys(HID).sort().join(','):'c';
+  const hid=snk()===HID,key=hid?'h'+Object.keys(HID).sort().join(',')+'|'+BUSH.join(','):'c';
   if(key!==snkKey){snkKey=key;revealHead=newHead||null;drawArt()}
 }
 const EMOJIS=['😂','😡','👏','😭','🔥','👍','😎','🙈'];
@@ -959,6 +1025,11 @@ Object.assign(sfx,{   // أصوات المافيا
   vote(){tone(520,.07,'square',.08);tone(390,.1,'square',.06,.07)},
   reveal(){tone(220,.5,'sawtooth',.06,0,440);tone(330,.5,'triangle',.08,.15)}
 });
+Object.assign(sfx,{   // أصوات الأفعى المختبئة
+  hiss(){noise(.8,.3,0,5200);tone(1700,.6,'sawtooth',.02,0,800)},
+  lunge(){noise(.25,.5,0,1800);tone(190,.25,'sawtooth',.12,0,430)},
+  gulp(){tone(170,.22,'sine',.4,0,55);tone(120,.3,'sine',.3,.18,45);noise(.12,.3,.05,500)}
+});
 document.addEventListener('pointerdown',()=>audio());
 
 // تصنيف الأصوات: كل صوت يروح لقناته (النرد / حركة القطع / تنبيهات / مؤثرات)
@@ -1059,11 +1130,176 @@ function xy(n){const r=Math.floor((n-1)/10);let c=(n-1)%10;if(r%2)c=9-c;return{x
     d.style.left=(p.x-5)+'%';d.style.top=(p.y-5)+'%';d.textContent=n;b.appendChild(d);
   }
 })();
+// ---------- مود الأفعى المختبئة: أجواء الغابة (شجيرات تخبّي الأفاعي) ----------
+let BUSH=[],EYES=[];
+const jr=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const jf=v=>(+v).toFixed(2);
+// تدرجات الأوراق والأفعى (تنرسم مرة بكل drawArt)
+function jungDefs(svg){
+  svg.insertAdjacentHTML('beforeend','<defs>'
+   +'<linearGradient id="gLfD" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1d6b2a"/><stop offset="1" stop-color="#0f4a1c"/></linearGradient>'
+   +'<linearGradient id="gLfA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4db84f"/><stop offset="1" stop-color="#1f7d33"/></linearGradient>'
+   +'<linearGradient id="gLfB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b6ec5f"/><stop offset="1" stop-color="#58b23c"/></linearGradient>'
+   +'<linearGradient id="gSnk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b57"/><stop offset=".55" stop-color="#e0262f"/><stop offset="1" stop-color="#a3121d"/></linearGradient>'
+   +'<linearGradient id="gHood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c81d28"/><stop offset="1" stop-color="#7d0f1a"/></linearGradient>'
+   +'<radialGradient id="gMouth" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#7a0f1c"/><stop offset="1" stop-color="#2a0307"/></radialGradient>'
+   +'<radialGradient id="gGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff59d" stop-opacity=".95"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>'
+   +'</defs>');
+}
+// ورقة مدببة بعرق وسطي: (x,y) نقطة النبت، len الطول، wid نصف العرض، rot الزاوية بالدرجات
+function jLf(el,par,x,y,len,wid,rot,fill,stroke,vein){
+  const d='M0,0 C'+jf(len*.28)+','+jf(-wid)+' '+jf(len*.72)+','+jf(-wid*.85)+' '+jf(len)+',0 C'+jf(len*.72)+','+jf(wid*.85)+' '+jf(len*.28)+','+jf(wid)+' 0,0Z';
+  const g=el('g',{transform:'translate('+jf(x)+' '+jf(y)+') rotate('+rot.toFixed(0)+')'},par);
+  el('path',{d,fill,stroke,'stroke-width':.22,'stroke-linejoin':'round'},g);
+  if(vein)el('path',{d:'M.5,0 L'+jf(len*.84)+',0',fill:'none',stroke:vein,'stroke-width':.2,'stroke-linecap':'round','stroke-opacity':.6},g);
+}
+// حلقة أوراق تتفرّع من نقطة: n ورقة بزوايا من a0 إلى a1
+function jRing(el,par,ox,oy,n,a0,a1,len,wid,fill,stroke,vein,sd){
+  for(let i=0;i<n;i++){
+    const a=a0+(a1-a0)*(n>1?i/(n-1):.5)+(jr(sd+i*3)-.5)*14,l=len*(.82+jr(sd+i*5)*.36);
+    jLf(el,par,ox+(jr(sd+i)-.5)*1.4,oy,l,wid*(.85+jr(sd+i*7)*.3),a,fill,stroke,vein);
+  }
+}
+// الشجيرة الخلفية: ظل + أوراق غامقة + أوراق وسطى (الأفعى تطلع من بينها وبين الأمامية)
+function jBack(el,par,cx,cy,sd){
+  el('ellipse',{cx,cy:cy+3.9,rx:7.4,ry:1.7,fill:'#000','fill-opacity':.3},par);
+  jRing(el,par,cx,cy+1.6,13,-196,16,6.6,2.1,'url(#gLfD)','#0c3d17',null,sd);
+  jRing(el,par,cx,cy+1.9,11,-182,2,5.6,1.95,'url(#gLfA)','#14582a','#b9f6a0',sd+20);
+}
+// الشجيرة الأمامية: أوراق فاتحة تغطّي قاعدة الأفعى + زهور/توت
+function jFront(el,par,cx,cy,sd){
+  jRing(el,par,cx,cy+2.7,10,-168,-12,4.5,1.75,'url(#gLfB)','#2e7d1f','#e8ffc2',sd+40);
+  jRing(el,par,cx,cy+3.1,5,-215,35,3.1,1.3,'url(#gLfB)','#2e7d1f',null,sd+70);
+  if(jr(sd)>.35)for(let i=0;i<4;i++){
+    const x=cx-3.3+i*2.2+jr(sd+i)*.8,y=cy-.2+jr(sd+i*2)*3.4,col=['#ff5a8a','#ffd23f','#ff8a3d','#ffffff'][(i+(sd|0))%4];
+    for(let k=0;k<5;k++){const a=k*1.2566;el('circle',{cx:jf(x+Math.cos(a)*.5),cy:jf(y+Math.sin(a)*.5),r:.38,fill:col},par)}
+    el('circle',{cx:jf(x),cy:jf(y),r:.3,fill:'#ffe066'},par);
+  }
+}
+function jBadge(el,par,x,y){
+  const g=el('g',{class:'bang'},par);
+  el('circle',{cx:x,cy:y,r:3.2,fill:'url(#gGlow)'},g);
+  el('circle',{cx:x,cy:y,r:1.95,fill:'#e53935',stroke:'#fff','stroke-width':.4},g);
+  el('rect',{x:x-.3,y:y-1.15,width:.6,height:1.5,rx:.25,fill:'#fff'},g);
+  el('circle',{cx:x,cy:y+.92,r:.36,fill:'#fff'},g);
+}
+// عشب ورد وأحجار على المربعات (ديكور فقط)
+function jungDecor(el){
+  for(let n=1;n<=100;n++){
+    const p=xy(n),r1=jr(n*7.3),x=p.x-3.6+jr(n*1.7)*7.2,y=p.y+2.2+jr(n*2.3)*2;
+    if(r1<.34){
+      for(let b=-1;b<=1;b++)el('polygon',{points:(x+b*.7-.35).toFixed(2)+','+y.toFixed(2)+' '+(x+b*.7+.35).toFixed(2)+','+y.toFixed(2)+' '+(x+b*1.1).toFixed(2)+','+(y-1.9-jr(n+b)*.8).toFixed(2),fill:b?'#4caf50':'#2e7d32'});
+    }else if(r1<.44){
+      const col=['#f06292','#ffb74d','#ba68c8','#fff176'][n%4];
+      for(let k=0;k<5;k++){const a=k*1.2566;el('circle',{cx:(x+Math.cos(a)*.55).toFixed(2),cy:(y-1+Math.sin(a)*.55).toFixed(2),r:.42,fill:col})}
+      el('circle',{cx:x.toFixed(2),cy:(y-1).toFixed(2),r:.32,fill:'#ffeb3b'});
+    }else if(r1<.52){
+      el('ellipse',{cx:x.toFixed(2),cy:y.toFixed(2),rx:1.2,ry:.8,fill:'#9e9e9e',stroke:'#616161','stroke-width':.15});
+      el('ellipse',{cx:(x-.3).toFixed(2),cy:(y-.25).toFixed(2),rx:.5,ry:.25,fill:'#e0e0e0','fill-opacity':.7});
+    }
+  }
+}
+// كل الشجيرات (فيها شجيرات فاضية للتمويه): كل وحدة مجموعة مستقلة تهتز لما تقترب منها أفعى مختبئة
+function jungBushes(el){
+  BUSH.forEach(n=>{
+    if(HID[n]!=null)return;
+    const p=xy(n),g=el('g',{class:'bush','data-n':n});
+    jBack(el,g,p.x,p.y+.3,n*11);jFront(el,g,p.x,p.y+.3,n*11);
+  });
+}
+// السهم الأحمر المنحني (مثل الصورة): جزء سميك أبيض/أحمر من الشجيرة، وبعده مسار منقّط لين الذيل مع علامة هبوط
+function jArrow(el,par,x,y,tp){
+  const sx=x+1.2,sy=y+3.4,dx=tp.x-sx,dy=tp.y-sy,ln=Math.hypot(dx,dy)||1,
+    qx=(sx+tp.x)/2-dy/ln*ln*.22,qy=(sy+tp.y)/2+dx/ln*ln*.22;
+  const B=t=>{const u=1-t;return[u*u*sx+2*u*t*qx+t*t*tp.x,u*u*sy+2*u*t*qy+t*t*tp.y]};
+  const full=[];for(let k=0;k<=30;k++)full.push(B(k/30));
+  const fp=full.map(a=>jf(a[0])+','+jf(a[1])).join(' ');
+  const g=el('g',{class:'snk-arrow'},par);
+  el('polyline',{points:fp,fill:'none',stroke:'#fff','stroke-opacity':.4,'stroke-width':1.1,'stroke-linecap':'round','stroke-linejoin':'round'},g);
+  el('polyline',{points:fp,fill:'none',stroke:'#e53935','stroke-opacity':.85,'stroke-width':.55,'stroke-dasharray':'1.3 1.1','stroke-linecap':'round','stroke-linejoin':'round'},g);
+  // علامة الهبوط عند الذيل
+  el('circle',{cx:tp.x,cy:tp.y,r:3.3,fill:'rgba(229,57,53,.18)',stroke:'#e53935','stroke-width':.5,'stroke-dasharray':'1 .8'},g);
+  // الجزء السميك قرب الشجيرة
+  const t1=Math.min(1,15/ln),seg=[];for(let k=0;k<=14;k++)seg.push(B(t1*k/14));
+  const e=seg[seg.length-1],q=seg[seg.length-3],ang=Math.atan2(e[1]-q[1],e[0]-q[0]),hx=Math.cos(ang),hy=Math.sin(ang),px=-hy,py=hx;
+  const body=seg.slice(0,-2).map(a=>jf(a[0])+','+jf(a[1])).join(' ');
+  const hd=jf(e[0]+hx*2.6)+','+jf(e[1]+hy*2.6)+' '+jf(e[0]-hx*.2+px*2.3)+','+jf(e[1]-hy*.2+py*2.3)+' '+jf(e[0]-hx*.2-px*2.3)+','+jf(e[1]-hy*.2-py*2.3);
+  const th=el('g',{class:'snk-arrow-fat'},g);
+  el('polyline',{points:body,fill:'none',stroke:'#fff','stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round'},th);
+  el('polygon',{points:hd,fill:'#fff',stroke:'#fff','stroke-width':.9,'stroke-linejoin':'round'},th);
+  el('polyline',{points:body,fill:'none',stroke:'#e11d2e','stroke-width':1.6,'stroke-linecap':'round','stroke-linejoin':'round'},th);
+  el('polygon',{points:hd,fill:'#e11d2e','stroke-linejoin':'round'},th);
+  el('polyline',{points:body,fill:'none',stroke:'#ff7a85','stroke-width':.4,'stroke-linecap':'round','stroke-opacity':.8,transform:'translate(-.25 -.3)'},th);
+  return g;
+}
+// أفعى كوبرا طلعت من الشجيرة: رقبة بحراشف + قلنسوة + رأس بفم مفتوح وأنياب ولسان + "!"
+// الأجزاء: back (شجيرة خلفية) ← snk-body (الأفعى، تتحرك) ← front (أوراق أمامية تغطّي القاعدة)
+function jungSnake(el,head,fresh){
+  const p=xy(head),x=p.x,y=p.y+.3,tp=xy(HID[head]);
+  const root=el('g',{class:'snk'+(fresh?' snk-fresh':''),'data-h':head});
+  const arrow=jArrow(el,root,x,y,tp);
+  if(fresh){arrow.setAttribute('class','snk-arrow arrow-wait');setTimeout(()=>arrow.classList.add('arrow-go'),3600)}
+  const lair=el('g',{class:'lair',transform:'translate('+jf(x)+' '+jf(y)+')'},root);
+  jBack(el,lair,0,0,head*11);
+  const b=el('g',{class:'snk-body'+(fresh?' snk-rise':'')},lair);
+  // رقبة
+  const neck='M0.3,3 C-3.4,.4 3.6,-2.2 0,-5.4';
+  el('path',{d:neck,fill:'none',stroke:'#5a0a14','stroke-width':5.4,'stroke-linecap':'round'},b);
+  el('path',{d:neck,fill:'none',stroke:'url(#gSnk)','stroke-width':4.4,'stroke-linecap':'round'},b);
+  el('path',{d:neck,fill:'none',stroke:'#ffb703','stroke-width':3.2,'stroke-linecap':'round','stroke-dasharray':'.05 1.35','stroke-opacity':.9},b);
+  el('path',{d:neck,fill:'none',stroke:'#ff9d8f','stroke-width':.7,'stroke-linecap':'round','stroke-opacity':.7,transform:'translate(-1.1 0)'},b);
+  el('ellipse',{class:'snk-bulge',cx:0,cy:-5.6,rx:1.6,ry:1.9,fill:'#5a0a14','fill-opacity':.85},b);
+  // قلنسوة
+  el('path',{d:'M-5.2,-7.6 C-5.6,-12.4 5.6,-12.4 5.2,-7.6 C4.9,-4.8 2.6,-3.6 0,-3.4 C-2.6,-3.6 -4.9,-4.8 -5.2,-7.6Z',fill:'url(#gHood)',stroke:'#4a0710','stroke-width':.35,'stroke-linejoin':'round'},b);
+  el('path',{d:'M-3.6,-6.2 C-2.4,-4.8 2.4,-4.8 3.6,-6.2',fill:'none',stroke:'#ffb703','stroke-width':.5,'stroke-linecap':'round','stroke-opacity':.85},b);
+  // الفك السفلي + داخل الفم + اللسان
+  el('path',{d:'M-3.5,-6.6 C-3.4,-4 3.4,-4 3.5,-6.6 C2.4,-5.7 -2.4,-5.7 -3.5,-6.6Z',fill:'#b3141f',stroke:'#4a0710','stroke-width':.3,'stroke-linejoin':'round'},b);
+  el('ellipse',{cx:0,cy:-7,rx:3.1,ry:2.1,fill:'url(#gMouth)',stroke:'#3a060c','stroke-width':.25},b);
+  el('path',{d:'M-1.1,-5.6 C-1.1,-4.5 1.1,-4.5 1.1,-5.6 C.5,-6.2 -.5,-6.2 -1.1,-5.6Z',fill:'#ff6b81'},b);
+  el('path',{class:'snk-tongue',d:'M0,-5.3 L0,-3.3 M0,-3.3 l-.8,.9 M0,-3.3 l.8,.9',fill:'none',stroke:'#ff2e63','stroke-width':.38,'stroke-linecap':'round'},b);
+  // الجمجمة العلوية
+  el('path',{d:'M-4.1,-8.9 C-4.3,-12.6 4.3,-12.6 4.1,-8.9 C4,-8 3,-7.6 2.2,-7.9 C1,-8.3 -1,-8.3 -2.2,-7.9 C-3,-7.6 -4,-8 -4.1,-8.9Z',fill:'url(#gSnk)',stroke:'#5a0a14','stroke-width':.4,'stroke-linejoin':'round'},b);
+  el('ellipse',{cx:-.2,cy:-11.1,rx:2.2,ry:.85,fill:'#fff','fill-opacity':.28},b);
+  // أنياب
+  for(const sg of [-1,1])el('path',{d:'M'+jf(sg*2.2-.5)+',-8 Q'+jf(sg*2.35)+',-6.2 '+jf(sg*2.05)+',-5.2 Q'+jf(sg*1.95)+',-6.4 '+jf(sg*1.7)+',-8Z',fill:'#fff',stroke:'#e8dcc8','stroke-width':.12},b);
+  // عيون غاضبة
+  for(const sg of [-1,1]){
+    el('ellipse',{cx:sg*2.1,cy:-9.7,rx:1.05,ry:.78,fill:'#ffd23f',stroke:'#e65100','stroke-width':.16},b);
+    el('ellipse',{cx:sg*2.1,cy:-9.7,rx:.2,ry:.66,fill:'#111'},b);
+    el('line',{x1:sg*.6,y1:-10.9,x2:sg*3.2,y2:-10.2,stroke:'#4a0710','stroke-width':.5,'stroke-linecap':'round'},b);
+  }
+  for(const sg of [-1,1])el('circle',{cx:sg*.7,cy:-8.4,r:.2,fill:'#3a060c'},b);
+  jFront(el,lair,0,0,head*11);
+  jBadge(el,root,x+5.6,y-9.4);
+  return root;
+}
+// عيون تلمع من فتحة بالشجيرة لما تكون أفعى مختبئة قريبة من اللاعب (تلميح فقط) + الشجيرة تهتز
+function renderEyes(){
+  const svg=$('lines'),old=svg.querySelector('#eyesG');if(old)old.remove();
+  const hid=snk()===HID,on=hid&&room&&room.state==='play';
+  svg.querySelectorAll('g.bush').forEach(g=>g.classList.toggle('near',on&&EYES.includes(+g.dataset.n)));
+  if(!on||!EYES.length)return;
+  const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');g.setAttribute('id','eyesG');svg.appendChild(g);
+  const el=(t,a,par)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(par||g).appendChild(e);return e};
+  EYES.forEach(n=>{
+    if(HID[n]!=null)return;const p=xy(n),x=p.x,y=p.y+.3;
+    const gg=el('g',{class:'eyes-pulse'});
+    el('ellipse',{cx:x,cy:y-.4,rx:4.3,ry:2.5,fill:'#07200a','fill-opacity':.94},gg);
+    for(const sg of [-1,1]){
+      el('circle',{cx:x+sg*1.7,cy:y-.7,r:2.1,fill:'url(#gGlow)'},gg);
+      el('ellipse',{cx:x+sg*1.7,cy:y-.7,rx:1.05,ry:.72,fill:'#ffd23f',stroke:'#f57f17','stroke-width':.14},gg);
+      el('ellipse',{cx:x+sg*1.7,cy:y-.7,rx:.18,ry:.62,fill:'#111'},gg);
+      el('line',{x1:x+sg*.5,y1:y-1.9,x2:x+sg*2.9,y2:y-1.2,stroke:'#041406','stroke-width':.5,'stroke-linecap':'round'},gg);
+    }
+    jRing(el,gg,x,y+2.6,7,-160,-20,3.3,1.35,'url(#gLfB)','#2e7d1f',null,n*13);
+  });
+}
 function drawArt(){
   const T=THEMES[effKey||themeKey],NS='http://www.w3.org/2000/svg',svg=$('lines');svg.innerHTML='';
-  let cur=null;const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(cur||svg).appendChild(e);return e};
+  let cur=null;const el=(t,a,par)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(par||cur||svg).appendChild(e);return e};
   const pts=a=>a.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ');
 
+  const jung=snk()===HID;if(jung){jungDefs(svg);jungDecor(el)}
   // ---- السلالم: خشب بقوائم وعوارض وظل ----
   for(const s in LADDERS){
     const a=xy(+s),z=xy(LADDERS[s]),dx=z.x-a.x,dy=z.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,px=-uy*1.6,py=ux*1.6;
@@ -1086,7 +1322,8 @@ function drawArt(){
   const PAL=T.snakes;
   let k=0;const SK=snk();
   for(const s in SK){
-    {const g=document.createElementNS(NS,'g');if(+s===revealHead)g.setAttribute('class','snk-reveal');svg.appendChild(g);cur=g}
+    if(jung){jungSnake(el,+s,+s===revealHead);continue}
+    {const g=document.createElementNS(NS,'g');if(+s===revealHead)g.setAttribute('class','snk-reveal');g.setAttribute('data-h',s);svg.appendChild(g);cur=g}
     const a=xy(+s),z=xy(SK[s]),dx=z.x-a.x,dy=z.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
     const pal=PAL[k++%PAL.length],N=52,waves=Math.max(1.5,len/15),amp=Math.min(3.4,len*.17);
     const P=[];
@@ -1124,6 +1361,7 @@ function drawArt(){
       el('circle',{cx:ex+fx*.15,cy:ey+fy*.15,r:.28,fill:'#111'});
     }
   }
+  cur=null;if(jung)jungBushes(el);renderEyes();
 }
 
 
@@ -1184,6 +1422,7 @@ function updateFl(){
   if(fl&&!was)c.classList.add('min');
   if(!fl&&was&&chatPref!=='1')c.classList.remove('min')}
 function show(id){chatAutoMin(id);
+  document.body.classList.toggle('jungle',id==='game'&&!!room&&(room.game||'snakes')==='snakes'&&room.mode==='hidden');
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
   document.documentElement.classList.toggle('lock',id==='game');if(id==='game')window.scrollTo(0,0);
   if(id!=='game'&&id!=='ludo'){$('chat').style.height='';$('chat').style.minHeight=''}else fitBoard();
@@ -1201,7 +1440,8 @@ async function handle(m){
     room=m;wantRoom=m.code;curGame=m.game||curGame;
     for(const k in HID)delete HID[k];
     if(m.mode==='hidden'&&(m.game||'snakes')==='snakes')(m.hs||[]).forEach(a=>{HID[a[0]]=a[1]});
-    syncSnakes();
+    BUSH=(m.mode==='hidden'&&(m.game||'snakes')==='snakes')?(m.bush||[]):[];EYES=m.eyes||[];
+    syncSnakes();renderEyes();
     if(m.state!=='done')$('winCoins').classList.remove('on');
     disp=m.players.map(p=>p.pos);
     ldisp=m.players.map(p=>p.tokens?p.tokens.slice():[-1,-1,-1,-1]);
@@ -1224,15 +1464,17 @@ async function handle(m){
     const i=m.i;
     if(m.land===m.from){toast('تحتاج الرقم المضبوط للوصول إلى 100');sfx.bad();await sleep(500)}
     else{for(let s=m.from+1;s<=m.land;s++){disp[i]=s;placeToks();hop(i);sfx.step(s-m.from);await sleep(190)}}
+    if(room&&room.mode==='hidden'&&!m.sn&&m.land!==m.from&&m.to===m.land&&BUSH.includes(m.land)){rustleBush(m.land,false);toast('🌿 شجيرة فاضية، نجوت!');await sleep(500)}
     for(const h of (m.hits||[]))await warHit(h);
     if(m.hits&&m.hits.length&&isWar()){sZoomReset();await sleep(450)}
     if(m.to!==m.land){
       const down=m.to<m.land,died=(m.hits||[]).some(h=>h.i===i&&h.killed);
       let rv=false;
-      if(m.sn&&room&&room.mode==='hidden'&&HID[m.sn[0]]==null){HID[m.sn[0]]=m.sn[1];syncSnakes(m.sn[0]);rv=true}
-      if(!died){toast(down?(rv?'🕵️🐍 أفعى مختبئة انكشفت ولدغت '+(room.players[i]?room.players[i].name:''):'🐍 لدغتك حية!'):'🪜 صعدت درج!');
+      if(m.sn&&room&&room.mode==='hidden'&&HID[m.sn[0]]==null){await rustleBush(m.sn[0],true);HID[m.sn[0]]=m.sn[1];syncSnakes(m.sn[0]);rv=true}
+      const hb=!!(m.sn&&room&&room.mode==='hidden'),nm=room.players[i]?room.players[i].name:'';
+      if(!died){toast(hb?(rv?'🐍 طلعت أفعى من الشجيرة وابتلعت '+nm+'!':'🐍 الأفعى ابتلعت '+nm+'!'):down?'🐍 لدغتك حية!':'🪜 صعدت درج!');
       if(down)sfx.snake();else sfx.ladder()}
-      await sleep(rv?1100:350);await slide(i,m.to);
+      if(hb){await sleep(rv?850:250);await swallow(i,m.to,m.sn[0])}else{await sleep(350);await slide(i,m.to)}
     }
     extraFor=m.extra?m.i:-1;
     animating=false;render();
@@ -1319,6 +1561,61 @@ async function handle(m){
 
 // ---------- الرسم ----------
 function hop(i){try{s3hop(i)}catch(e){}const t=$('toks').children[i];if(!t)return;t.classList.remove('hop');void t.offsetWidth;t.classList.add('hop')}
+function pawnVis(i,v){
+  const t=$('toks').children[i];if(t)t.style.opacity=v?'':'0';
+  const p=S3.pawns&&S3.pawns[i];if(p&&p.root)p.root.visible=v;
+  try{s3kick()}catch(e){}
+}
+// الشجيرة تهتز (والأفعى جواها)، وبعدها تنكشف
+async function rustleBush(n,full){
+  const g=document.querySelector('#lines g.bush[data-n="'+n+'"]');
+  if(full)try{sfx.hiss()}catch(e){}
+  if(g){g.classList.remove('near','rustle','soft');void g.getBoundingClientRect();g.classList.add('rustle');if(!full)g.classList.add('soft');setTimeout(()=>g.classList.remove('rustle','soft'),900)}
+  if(full)await sleep(900);
+}
+// البيدق ينسحب لفم الأفعى ويصغر
+function pawnGulp(i,head){
+  const hp=xy(head),p=S3.pawns&&S3.pawns[i];
+  if(p&&p.root&&S3.ok&&$('boardWrap').classList.contains('s3')){p.sw={t0:performance.now(),dur:460,fx:p.cx,fz:p.cz,hx:hp.x/10,hz:hp.y/10-.3,lift:.75};s3kick()}
+  else{const t=$('toks').children[i];if(t)t.classList.add('gulp')}
+}
+// أثناء الابتلاع: نسخة من الأفعى (رأس + أوراق أمامية) فوق طبقة البيدق، حتى يدخل البيدق فعلاً بالفم
+function swOverlay(head,on){
+  const old=$('swOv'),g=document.querySelector('#lines g.snk[data-h="'+head+'"] .lair');
+  if(old)old.remove();
+  if(!on){if(g)g.style.visibility='';return null}
+  if(!g)return null;
+  const NS='http://www.w3.org/2000/svg',ov=document.createElementNS(NS,'svg');
+  ov.id='swOv';ov.setAttribute('viewBox','0 0 100 100');ov.setAttribute('preserveAspectRatio','none');
+  ov.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;overflow:visible';
+  const c=g.cloneNode(true);c.querySelectorAll('.snk-rise').forEach(e=>e.classList.remove('snk-rise'));
+  ov.appendChild(c);$('boardWrap').appendChild(ov);g.style.visibility='hidden';
+  return c.querySelector('.snk-body');
+}
+// الأفعى تنقضّ على البيدق وتبتلعه، ثم السهم يبيّن وين نزل، ويطلع عند ذيلها
+async function swallow(i,to,head){
+  const g=document.querySelector('#lines g.snk[data-h="'+head+'"]'),ar=g&&g.querySelector('.snk-arrow'),b=swOverlay(head,true);
+  const act=c=>{if(!b)return;b.classList.remove('snk-rise','snk-lunge','snk-gulp');void b.getBoundingClientRect();b.classList.add(c)};
+  act('snk-lunge');try{sfx.lunge()}catch(e){}
+  await sleep(230);pawnGulp(i,head);
+  await sleep(450);pawnVis(i,false);
+  const sp=S3.pawns&&S3.pawns[i];if(sp)sp.sw=null;
+  const tk=$('toks').children[i];if(tk)tk.classList.remove('gulp');
+  act('snk-gulp');try{sfx.gulp()}catch(e){}
+  await sleep(650);
+  if(ar)ar.classList.add('arrow-go');
+  swOverlay(head,false);
+  await sleep(500);
+  disp[i]=to;placeToks();
+  const p=S3.pawns&&S3.pawns[i];
+  if(p){p.cx=p.tx;p.cz=p.tz;p.sc=0}
+  const t=$('toks').children[i];
+  if(t){t.style.transition='none';void t.offsetWidth;t.style.transition=''}
+  pawnVis(i,true);
+  try{sBurst(sPct(to),'amb')}catch(e){}
+  for(let k=0;k<4;k++){try{s3kick()}catch(e){}await sleep(60)}
+  await sleep(150);
+}
 async function slide(i,pos){
   if(S3.ok&&$('boardWrap').classList.contains('s3')&&S3.pawns[i]){
     const from=disp[i],d=s3slide(i,from,pos);
@@ -1506,7 +1803,7 @@ function s3tick(now){
   const winner=room&&room.state==='done'?room.winner:-1;
   S3.pawns.forEach((p,i)=>{
     if(!p)return;
-    let pose='idle',ph=0,y=0,hd=null;
+    let pose='idle',ph=0,y=0,hd=null,swk=1;
     if(p.sl){
       const s=p.sl,t=Math.min(1,(now-s.t0)/s.dur),e=s.kind==='slide'?t*t*(3-2*t):t,d=e*s.len;
       let k=1;while(k<s.cum.length-1&&s.cum[k]<d)k++;
@@ -1514,6 +1811,9 @@ function s3tick(now){
       p.cx=a[0]+(b[0]-a[0])*u;p.cz=a[1]+(b[1]-a[1])*u;
       hd=Math.atan2(b[0]-a[0],b[1]-a[1]);pose=s.kind;ph=d*7;busy=true;p.cd=d;p.ct=t;
       if(t>=1)p.sl=null;
+    }else if(p.sw){
+      const s=p.sw,t=Math.min(1,(now-s.t0)/s.dur),e=t*t*(3-2*t);
+      p.cx=s.fx+(s.hx-s.fx)*e;p.cz=s.fz+(s.hz-s.fz)*e;y=e*s.lift;swk=1-e*.92;busy=true;
     }else{
       const dx=p.tx-p.cx,dz=p.tz-p.cz,dist=Math.hypot(dx,dz);
       if(dist>.004){
@@ -1544,7 +1844,7 @@ function s3tick(now){
     }
     s3frame(p,row,col);
     p.mesh.rotation.z=tilt;p.body.position.y=y+bob;
-    p.sc+=(p.sct-p.sc)*Math.min(1,dt*10);p.root.scale.setScalar(p.sc*.92);
+    p.sc+=(p.sct-p.sc)*Math.min(1,dt*10);p.root.scale.setScalar(p.sc*.92*swk);
     p.root.position.set(p.cx,0,p.cz);
     p.mesh.renderOrder=Math.max(0,Math.round(p.cz*100))*4;
     p.sh.scale.setScalar(Math.max(.4,1-y*1.5));
@@ -1635,11 +1935,11 @@ function render(){
   renderSbAct();placeToks();fitBoard();
   const act=room.state==='play'&&room.phase==='act';
   const mine=room.state==='play'&&room.turn===room.you&&!animating&&!act;
-  const db=$('dice');db.classList.toggle('go',mine);db.classList.toggle('off',!mine);db.setAttribute('aria-disabled',mine?'false':'true');
+  const db=$('dice');db.classList.toggle('go',mine);$('rollBtn').classList.toggle('go',mine);db.classList.toggle('off',!mine);db.setAttribute('aria-disabled',mine?'false':'true');
   let st=room.state!=='play'?'انتهت اللعبة':mine?'دورك، اضغط النرد 🎲':animating?'...':act&&room.turn===room.you?'⚔️ استعمل قدرتك':'دور '+room.players[room.turn].name;
   if(mine&&extraFor===room.you){st='🎲 رمية إضافية! اضغط النرد';$('ctrl').classList.add('extra')}else $('ctrl').classList.remove('extra');
   $('sStat').textContent=st;
-  if(room.mode==='hidden'&&room.state==='play'&&room.hn!=null){const hi=document.createElement('small');hi.style.cssText='display:block;font-size:13px;opacity:.9;margin-top:2px';hi.textContent='🕵️ أفاعي مختبئة: انكشف '+(room.hs?room.hs.length:0)+' من '+room.hn+(mine&&room.hiss?' — 👂 تسمع فحيحاً قريباً!':'');$('sStat').appendChild(hi)}
+  if(room.mode==='hidden'&&room.state==='play'&&room.hn!=null){const hi=document.createElement('small');hi.style.cssText='display:block;font-size:13px;opacity:.9;margin-top:2px';hi.textContent='🌿 أفاعي مختبئة: انكشف '+(room.hs?room.hs.length:0)+' من '+room.hn+(mine&&room.hiss?' — 👀 عيون تلمع بالحشائش قدامك!':'');$('sStat').appendChild(hi)}
   if(!animating&&room.dice>0)setDie('dice',room.dice,false);
   updateEnd();
 }
@@ -2733,6 +3033,7 @@ $('invYes').onclick=()=>{
 };
 $('startBtn').onclick=()=>tx({t:'start'});
 $('dice').onclick=()=>{if($('dice').classList.contains('go')){extraFor=-1;tx({t:'roll'})}};
+$('rollBtn').onclick=()=>$('dice').click();
 $('againBtn').onclick=()=>tx({t:'again'});
 document.querySelectorAll('[data-leave]').forEach(b=>b.onclick=()=>{if(room&&room.state==='play'&&!confirm('الخروج يعني انسحابك من اللعبة. متأكد؟'))return;tx({t:'leave'});wantRoom=null;room=null;inviteQueue=[];$('log').innerHTML='';$('win').classList.remove('on');openMenu(curGame)});
 // ---------- كتم لاعب ----------
