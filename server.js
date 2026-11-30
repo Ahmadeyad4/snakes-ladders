@@ -357,13 +357,13 @@ function infoPage(title, ar, en) {
 }
 const PRIVACY_HTML = infoPage('سياسة الخصوصية - كعدة بلي',
   '<h1>سياسة الخصوصية - كعدة بلي</h1>' +
-  '<h2>شنو نخزّن</h2><ul><li>اسم اللاعب اللي تكتبه، ورقم لاعب من 6 أرقام، ورمز عشوائي لجهازك.</li><li>قائمة أصدقائك وطلبات الصداقة.</li><li>العملات والأغراض اللي اشتريتها بالمتجر.</li><li>إذا ربطت حسابك بـ Google أو Facebook: معرّف حسابك عند المزوّد واسم العرض فقط. ما ناخذ إيميلك ولا صورتك ولا قائمة أصدقائك من فيسبوك أو جوجل.</li></ul>' +
+  '<h2>شنو نخزّن</h2><ul><li>اسم اللاعب اللي تكتبه، ورقم لاعب من 6 أرقام، ورمز عشوائي لجهازك.</li><li>قائمة أصدقائك وطلبات الصداقة.</li><li>العملات والأغراض اللي اشتريتها بالمتجر.</li><li>إذا ربطت حسابك بـ Google أو Facebook أو Telegram: معرّف حسابك عند المزوّد واسم العرض فقط. ما ناخذ إيميلك ولا صورتك ولا قائمة أصدقائك من فيسبوك أو جوجل.</li></ul>' +
   '<h2>ليش</h2><p>حتى تنحفظ بياناتك وترجع لك إذا حذفت التطبيق أو غيرت جهازك، وحتى تشتغل الألعاب الأونلاين والأصدقاء.</p>' +
   '<h2>المشاركة</h2><p>ما نبيع بياناتك ولا نشاركها للإعلانات. تُخزّن عند مزوّدي الاستضافة وقاعدة البيانات اللي تشغّل اللعبة (Render وSupabase). اسمك ورقمك يظهران للاعبين اللي تلعب معهم.</p>' +
   '<h2>الاحتفاظ والحذف</h2><p>نحتفظ ببياناتك لين تحذف حسابك. تقدر تحذفه بنفسك من اللعبة: أيقونة ☁️ ثم «حذف حسابي نهائياً». التفاصيل بصفحة <a href="/data-deletion">حذف البيانات</a>.</p>' +
   '<h2>التواصل</h2><p>لأي سؤال أو طلب حذف: ' + contactAr + '.</p>',
   '<h1>Privacy Policy - Ka\'da Play</h1>' +
-  '<h2>What we store</h2><ul><li>The player name you enter, a 6-digit player number, and a random device token.</li><li>Your friends list and friend requests.</li><li>Your in-game coins and shop items.</li><li>If you link Google or Facebook: only your account identifier at that provider and your display name. We do not collect your email, photo or friends list.</li></ul>' +
+  '<h2>What we store</h2><ul><li>The player name you enter, a 6-digit player number, and a random device token.</li><li>Your friends list and friend requests.</li><li>Your in-game coins and shop items.</li><li>If you link Google, Facebook or Telegram: only your account identifier at that provider and your display name. We do not collect your email, photo or friends list.</li></ul>' +
   '<h2>Why</h2><p>To keep your data if you reinstall the app or change device, and to run online games and friends.</p>' +
   '<h2>Sharing</h2><p>We do not sell your data or use it for advertising. It is stored with the hosting and database providers that run the game (Render and Supabase). Your name and player number are visible to players you play with.</p>' +
   '<h2>Retention and deletion</h2><p>We keep your data until you delete your account. You can delete it yourself in the game: ☁️ icon, then "Delete my account". See <a href="/data-deletion">Data deletion</a>.</p>' +
@@ -421,7 +421,11 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=604800' });
       res.end(data);
     });
-  } else if (/^\/auth\/(google|facebook)\/callback(\?|$)/.test(req.url)) {
+  } else if (/^\/auth\/telegram\/start(\?|$)/.test(req.url)) {
+    const html = auth.telegramPage(new URL(req.url, 'http://x').searchParams.get('state'));
+    res.writeHead(html ? 200 : 400, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+    res.end(html || 'انتهت صلاحية العملية، ارجع للعبة وجرّب مرة ثانية');
+  } else if (/^\/auth\/(google|facebook|telegram)\/callback(\?|$)/.test(req.url)) {
     const prov = req.url.split('?')[0].split('/')[2];
     const params = new URL(req.url, 'http://x').searchParams;
     auth.callback(prov, auth.baseUrl(req), params, resolveAuth).then(r => {
