@@ -2512,7 +2512,7 @@ function openPick(){renderPick();$('pick').classList.add('on')}
 function copyId(){const v=$('myIdVal').textContent;
   if(navigator.clipboard)navigator.clipboard.writeText(v).then(()=>toast('تم نسخ رقمك'),()=>toast('رقمك: '+v));else toast('رقمك: '+v)}
 // ---------- حفظ الحساب (Google / Facebook) ----------
-const PLAB={google:'Google',facebook:'Facebook'},PICO={google:'🔵',facebook:'📘'};
+const PLAB={google:'Google',facebook:'Facebook',telegram:'Telegram'},PICO={google:'🔵',facebook:'📘',telegram:'✈️'};
 let authTimer=null,authUntil=0,authWin=null;
 function authProv(){return(social&&social.auth&&social.auth.providers)||[]}
 function authLinked(){return(social&&social.auth&&social.auth.linked)||{}}
