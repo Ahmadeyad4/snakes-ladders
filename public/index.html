@@ -194,6 +194,10 @@ body{background:radial-gradient(900px 520px at 50% -5%,#323b9a 0%,transparent 70
 .pbtn small{font-size:11px;font-weight:600;opacity:.85}
 .pbtn small.pf{font-size:10px;font-weight:700;color:var(--gold);opacity:1;line-height:1.2;text-align:center}
 .pbtn.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.pk.chs{gap:8px}.cbtn{flex:1 1 28%;min-width:84px;padding:6px 4px}
+.chd{width:56px;height:56px;border-radius:50%;background:var(--panel);object-fit:cover}
+.chd.rnd{display:flex;align-items:center;justify-content:center;font-size:28px}
+.cbtn.taken{opacity:.4}
 #ctrl{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;height:96px;margin:4px 0}
 #sSide{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden}
 #sStat{font-size:16px;font-weight:800;text-align:center;line-height:1.3}
@@ -1085,7 +1089,7 @@ let wallet=null,CAT={},wOff=0,shopTab='perm',walletAsked=false;
 function connect(){
   const proto=location.protocol==='https:'?'wss':'ws';
   ws=new WebSocket(proto+'://'+location.host);
-  ws.onopen=()=>{ $('net').classList.remove('on'); tx({t:'hello',name:$('nameIn').value.trim()}); if(wantRoom) tx({t:'join',code:wantRoom,name:myName()});  authResume(); };
+  ws.onopen=()=>{ $('net').classList.remove('on'); tx({t:'hello',name:$('nameIn').value.trim()}); if(wantRoom) tx({t:'join',code:wantRoom,char:myChar,name:myName()});  authResume(); };
   ws.onmessage=e=>{const m=JSON.parse(e.data);queue=queue.then(()=>handle(m)).catch(err=>{console.error(err);animating=false;try{render()}catch(_){}})};
   ws.onclose=()=>{$('net').classList.add('on');clearTimeout(retry);retry=setTimeout(connect,1500)};
 }
@@ -1275,7 +1279,7 @@ function s3rgb(h,s,l){const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h*6)%2-1)),
 function s3load(){
   if(S3C.loaded||!window.CHARS)return;S3C.loaded=true;
   window.CHARS.forEach((c,i)=>{
-    const im=new Image(),done=a=>{S3C.atl[i]=a;S3C.av={};try{if(room&&(room.game||'snakes')==='snakes'&&room.state!=='lobby')render()}catch(e){console.error(e)}};
+    const im=new Image(),done=a=>{S3C.atl[i]=a;S3C.av={};try{renderCharPickers()}catch(e){}try{if(room&&(room.game||'snakes')==='snakes'&&room.state!=='lobby')render()}catch(e){console.error(e)}};
     im.onload=()=>{
       if(!c.climb){done(im);return}
       // صفحة صعود السلم تنلصق تحت الأطلس بنفس الكانفاس، فيشتغل عليها نفس تلوين لون اللاعب
@@ -1313,8 +1317,15 @@ function s3atlas(ty,col){
   return S3C.tex[k]={tex,cv};
 }
 // صورة مصغّرة للوجه بجانب اسم اللاعب
+// الشخصية الفعلية لكل لاعب: اللي اختارها، ومن ما اختار ياخذ أول شخصية فاضية (بدون تكرار)
+function charOf(i){
+  const N=window.CHARS?window.CHARS.length:0;if(!N)return 0;if(!room)return i%N;
+  const pl=room.players,res=[],used=new Set();
+  pl.forEach((q,j)=>{if(q.char!=null&&q.char<N){res[j]=q.char;used.add(q.char)}});
+  pl.forEach((q,j)=>{if(res[j]!=null)return;let c=j%N,g=0;while(used.has(c)&&g++<N)c=(c+1)%N;res[j]=c;used.add(c)});
+  return res[i]!=null?res[i]:i%N}
 function s3avEl(i,p){
-  if(!window.CHARS||!window.CHARS.length)return null;const ty=i%window.CHARS.length,e=s3atlas(ty,p.color);if(!e)return null;
+  if(!window.CHARS||!window.CHARS.length)return null;const ty=charOf(i),e=s3atlas(ty,p.color);if(!e)return null;e=s3atlas(ty,p.color);if(!e)return null;
   const k='av'+ty+p.color;
   if(!S3C.av[k]){const c=window.CHARS[ty],cv=document.createElement('canvas');cv.width=cv.height=64;
     const hb=c.head||[64,16,128,80];cv.getContext('2d').drawImage(e.cv,hb[0],hb[1],hb[2]-hb[0],hb[3]-hb[1],0,0,64,64);S3C.av[k]=cv.toDataURL('image/png')}
@@ -1395,7 +1406,7 @@ function s3sync(){
   const pl=room.players,box=$('toks');
   while(S3.pawns.length>pl.length)s3free(S3.pawns.pop());
   pl.forEach((pl_,i)=>{
-    let p=S3.pawns[i];const ty=i%window.CHARS.length;
+    let p=S3.pawns[i];const ty=charOf(i);
     if(!p||p.type!==ty||p.col!==pl_.color||p.styled!==!!S3C.atl[ty]){s3free(p);p=S3.pawns[i]=s3build(ty,pl_.color)}
     const t=box.children[i],n=disp[i]||0;
     if(n&&t){
@@ -1574,6 +1585,31 @@ function hitMsg(h){const n=room&&room.players[h.i]?room.players[h.i].name:'';
   if(h.dmg===0)return '🛡️ '+n+' صدّ الضربة';
   return (h.kind==='trap'?'🪤 فخ! ':h.kind==='snipe'?'🎯 قنص! ':'⚔️ ')+n+(h.killed?' ☠️ رجع لآخر ملجأ':' −'+h.dmg+'♥ (باقي '+h.hp+')')}
 var myCls=null,pickSent='';
+// ---------- اختيار الشخصية ----------
+var myChar=null,charSent='';
+try{const v=localStorage.getItem('sl_char');if(v!==null&&v!==''&&Number.isInteger(+v))myChar=+v}catch(e){}
+function setMyChar(v){myChar=v;try{if(v==null)localStorage.removeItem('sl_char');else localStorage.setItem('sl_char',String(v))}catch(e){}}
+function charHead(ty){
+  const c=window.CHARS[ty],a=S3C.atl[ty],cv=document.createElement('canvas');cv.width=cv.height=56;cv.className='chd';
+  if(a){const hb=c.head||[64,16,128,80];try{cv.getContext('2d').drawImage(a,hb[0],hb[1],hb[2]-hb[0],hb[3]-hb[1],0,0,56,56)}catch(e){}}
+  return cv}
+function charPicker(box,cur,takenBy,fn){
+  if(!window.CHARS||!window.CHARS.length)return;s3load();
+  const h=document.createElement('div');h.className='pkt';h.textContent='🧑 اختر شخصيتك';box.appendChild(h);
+  const r=document.createElement('div');r.className='pk chs';
+  const opts=[[null]].concat(window.CHARS.map((c,i)=>[i,c.name]));
+  opts.forEach(o=>{
+    const b=document.createElement('button');b.type='button';const taken=o[0]!=null&&takenBy&&takenBy(o[0]);
+    b.className='pbtn cbtn'+(o[0]===cur?' on':'')+(taken?' taken':'');b.disabled=!!taken;
+    if(o[0]==null){const d=document.createElement('span');d.className='chd rnd';d.textContent='🎲';b.appendChild(d);const s=document.createElement('small');s.textContent='عشوائي';b.appendChild(s)}
+    else{b.appendChild(charHead(o[0]));const s=document.createElement('small');s.textContent=taken?'محجوزة':o[1];b.appendChild(s)}
+    b.onclick=()=>fn(o[0]);r.appendChild(b)});
+  box.appendChild(r)}
+function renderCharPickers(){
+  const m=$('menu'),l=$('lobby');
+  if(m&&m.classList.contains('on'))renderMenuPick();
+  if(l&&l.classList.contains('on'))renderLobPick();
+}
 const CLS_OPTS=[[null,'🎲','عشوائي','نوع مفاجئ'],[0,'🗡️','مندفع','ضربة ×2'],[1,'🛡️','مدرع','درع + 3♥'],[2,'🎯','قناص','يقنص بعيد'],[3,'🪤','مهندس','فخ مخفي']];
 function pickRow(box,title,opts,cur,fn){
   const h=document.createElement('div');h.className='pkt';h.textContent=title;box.appendChild(h);
@@ -1600,11 +1636,17 @@ function renderMenuPick(){
   const box=$('sbPick');if(!box)return;box.innerHTML='';
   if(curGame!=='snakes')return;
   if(curMode==='battle')pickDrop(box,'⚔️ اختر نوع جنديك',CLS_OPTS,myCls,v=>{myCls=v;renderMenuPick()});
+  else charPicker(box,myChar,null,v=>{setMyChar(v);renderMenuPick()});
 }
 function renderLobPick(){
   const box=$('lobPick');if(!box)return;box.innerHTML='';
   if(!room||(room.game||'snakes')!=='snakes'||room.state!=='lobby')return;
   const me=room.players[room.you],cur=me&&me.pick!=null?me.pick:null;
+  if(room.mode!=='battle'){
+    const mc=me&&me.char!=null?me.char:null;
+    if(me&&mc!==myChar&&charSent!==room.code+':'+myChar){charSent=room.code+':'+myChar;tx({t:'pchar',char:myChar})}
+    charPicker(box,mc,i=>room.players.some((q,qi)=>qi!==room.you&&q.char===i),v=>{setMyChar(v);charSent=room.code+':'+v;tx({t:'pchar',char:v})});
+  }
   if(room.mode==='battle'){
     if(me&&cur!==myCls&&pickSent!==room.code+':'+myCls){pickSent=room.code+':'+myCls;tx({t:'pick',cls:myCls})}
     pickDrop(box,'⚔️ اختر نوع جنديك',CLS_OPTS,myCls,v=>{myCls=v;pickSent=room.code+':'+v;tx({t:'pick',cls:v});renderLobPick()})}
@@ -2493,7 +2535,7 @@ function inviteFriend(f){
   sentAt[f.id]=Date.now();
   setTimeout(()=>{if($('pick').classList.contains('on'))renderPick()},15100);
   if(room&&room.state==='lobby'){tx({t:'invite',id:f.id});renderPick()}
-  else{inviteQueue=[f.id];$('pick').classList.remove('on');tx({t:'create',game:curGame,mode:curMode,cls:myCls,max:curGame==='ludo'?4:6,name:myName()})}
+  else{inviteQueue=[f.id];$('pick').classList.remove('on');tx({t:'create',game:curGame,mode:curMode,cls:myCls,char:myChar,max:curGame==='ludo'?4:6,name:myName()})}
 }
 function setMode(m){curMode=m;document.querySelectorAll('.mbtn').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));renderMenuPick()}
 document.querySelectorAll('.mbtn').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
@@ -2502,7 +2544,7 @@ function openBots(){
   const box=$('botBtns');box.innerHTML='';
   (curGame==='ludo'?[1,2,3]:curGame==='mafia'?[3,5,7,9]:curGame==='mheibes'?[1,2,3]:[1,3,5]).forEach(n=>{
     const b=document.createElement('button');b.className='btn';b.textContent=curGame==='mheibes'?(n===1?'ضد جهاز واحد (1 ضد 1)':n===2?'مع جهازين (2 ضد 1)':'مع 3 أجهزة (2 ضد 2)'):curGame==='mafia'?'مع '+n+' أجهزة ('+(n+1)+' لاعبين)':(n===1?'ضد جهاز واحد':'ضد '+n+' أجهزة');
-    b.onclick=()=>{$('botp').classList.remove('on');tx({t:'create',game:curGame,mode:curMode,cls:myCls,max:curGame==='ludo'?4:6,bots:n,name:myName()})};
+    b.onclick=()=>{$('botp').classList.remove('on');tx({t:'create',game:curGame,mode:curMode,cls:myCls,char:myChar,max:curGame==='ludo'?4:6,bots:n,name:myName()})};
     box.appendChild(b);
   });
   $('botp').classList.add('on');
@@ -2574,7 +2616,7 @@ if(window.ResizeObserver){const ro=new ResizeObserver(()=>fitBoard());[$('top'),
 $('tInvite').onclick=openPick;
 $('hAccount').onclick=()=>{renderAcc();$('accp').classList.add('on')};
 $('tAdd').onclick=openAdd;
-$('tRandom').onclick=()=>tx({t:'random',game:curGame,mode:curMode,cls:myCls,name:myName()});
+$('tRandom').onclick=()=>tx({t:'random',game:curGame,mode:curMode,cls:myCls,char:myChar,name:myName()});
 $('tBot').onclick=openBots;
 $('inviteBtn').onclick=openPick;
 document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>openMenu(b.dataset.game));
@@ -2620,7 +2662,7 @@ $('invYes').onclick=()=>{
   const inv=pendingInvite;pendingInvite=null;$('inv').classList.remove('on');if(!inv)return;
   document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on'));
   tx({t:'leave'});room=null;inviteQueue=[];$('log').innerHTML='';$('win').classList.remove('on');
-  wantRoom=inv.code;tx({t:'join',code:inv.code,name:myName()});
+  wantRoom=inv.code;tx({t:'join',code:inv.code,char:myChar,name:myName()});
 };
 $('startBtn').onclick=()=>tx({t:'start'});
 $('dice').onclick=()=>{if($('dice').classList.contains('go')){extraFor=-1;tx({t:'roll'})}};
