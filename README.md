@@ -31,6 +31,12 @@ New > Web Service > اختر المستودع
 2. Facebook Login > Settings > Valid OAuth Redirect URIs: `https://snakes-ladders-mwqy.onrender.com/auth/facebook/callback`
 3. App settings > Basic: انسخ App ID و App Secret، وحوّل التطبيق إلى **Live**.
 
+**Telegram** (الأسهل، بدون مراجعة ولا نشر):
+1. افتح @BotFather بتلغرام ← `/newbot` ← اختر اسم ويوزر ينتهي بـ `bot` ← انسخ التوكن.
+2. أرسل `/setdomain` ← اختر البوت ← اكتب دومين السيرفر بدون https، مثل `snakes-ladders-mwqy.onrender.com`.
+3. بـ Render > Environment: `TELEGRAM_BOT_TOKEN` (التوكن) و `TELEGRAM_BOT_USERNAME` (اليوزر بدون @).
+4. أعد تشغيل السيرفر، وراح يظهر زر ✈️ Telegram بشاشة "حفظ حسابي".
+
 **Render > Environment:**
 - `GOOGLE_CLIENT_ID` و `GOOGLE_CLIENT_SECRET`
 - `FACEBOOK_APP_ID` و `FACEBOOK_APP_SECRET`
