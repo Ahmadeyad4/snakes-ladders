@@ -1325,7 +1325,7 @@ function charOf(i){
   pl.forEach((q,j)=>{if(res[j]!=null)return;let c=j%N,g=0;while(used.has(c)&&g++<N)c=(c+1)%N;res[j]=c;used.add(c)});
   return res[i]!=null?res[i]:i%N}
 function s3avEl(i,p){
-  if(!window.CHARS||!window.CHARS.length)return null;const ty=charOf(i),e=s3atlas(ty,p.color);if(!e)return null;e=s3atlas(ty,p.color);if(!e)return null;
+  if(!window.CHARS||!window.CHARS.length)return null;const ty=charOf(i),e=s3atlas(ty,p.color);if(!e)return null;
   const k='av'+ty+p.color;
   if(!S3C.av[k]){const c=window.CHARS[ty],cv=document.createElement('canvas');cv.width=cv.height=64;
     const hb=c.head||[64,16,128,80];cv.getContext('2d').drawImage(e.cv,hb[0],hb[1],hb[2]-hb[0],hb[3]-hb[1],0,0,64,64);S3C.av[k]=cv.toDataURL('image/png')}
