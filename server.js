@@ -503,7 +503,7 @@ function sendRoom(room) {
       rollsLeft: room.rollsLeft || 0,
       reason: room.endReason || null,
       startIn: room.startAt ? Math.max(0, room.startAt - Date.now()) : null,
-      players: room.players.map((q, qi) => ({ name: q.name, color: q.color, look: looks[qi], pos: q.pos, tokens: q.tokens || null, hp: q.hp == null ? null : q.hp, cls: q.cls == null ? null : q.cls, pick: q.pick == null ? null : q.pick, traps: qi === i ? (q.traps || []) : [], seat: q.seat == null ? null : q.seat, online: !!q.ws || !!q.bot })),
+      players: room.players.map((q, qi) => ({ name: q.name, color: q.color, look: looks[qi], pos: q.pos, tokens: q.tokens || null, hp: q.hp == null ? null : q.hp, cls: q.cls == null ? null : q.cls, pick: q.pick == null ? null : q.pick, char: q.char == null ? null : q.char, traps: qi === i ? (q.traps || []) : [], seat: q.seat == null ? null : q.seat, online: !!q.ws || !!q.bot })),
     });
   });
   if (room.state === 'done' && !room.rewarded) settleRoom(room);
@@ -608,6 +608,9 @@ function detach(ws) {
   sendRoom(room);
 }
 
+// اختيار الشخصية (0..7)؛ ما يصير نفس الشخصية للاعبين اثنين بنفس الغرفة
+const validChar = v => (Number.isInteger(v) && v >= 0 && v < 8 ? v : null);
+const setChar = (room, player, v) => { const c = validChar(v); player.char = (c != null && !room.players.some(q => q !== player && q.char === c)) ? c : null; };
 const validCls = v => (Number.isInteger(v) && v >= 0 && v <= 3 ? v : null);
 function initGame(room) {
   room.rewarded = false; room.startedAt = Date.now();   // لحساب جوائز نهاية اللعبة
@@ -874,6 +877,7 @@ wss.on('connection', (ws, req) => {
       const mode = (game === 'ludo' && (m.mode === 'quick' || m.mode === 'battle')) || (game === 'snakes' && m.mode === 'battle') ? m.mode : 'classic';
       const room = { code: makeCode(), max, game, mode, players: [], state: 'lobby', host: 0, turn: 0, winner: -1, timer: null, emptySince: null };
       const player = { token, name: ws.user ? ws.user.name : cleanName(m.name), color: COLORS[0], pos: 0, ws: null, pick: validCls(m.cls) };
+      setChar(room, player, m.char);
       room.players.push(player);
       rooms.set(room.code, room);
       let nb = Math.max(0, Math.min(max - 1, parseInt(m.bots) || 0));
@@ -917,6 +921,7 @@ wss.on('connection', (ws, req) => {
         if (room.state !== 'lobby') return send(ws, { t: 'err', msg: 'اللعبة بدأت بالفعل أو خرجت منها', fatal: true });
         if (room.players.length >= room.max) return send(ws, { t: 'err', msg: 'الغرفة ممتلئة', fatal: true });
         player = { token, name: ws.user ? ws.user.name : cleanName(m.name), color: pickColor(room), pos: 0, ws: null };
+        setChar(room, player, m.char);
         room.players.push(player);
         attach(ws, room, player);
       }
@@ -936,6 +941,7 @@ wss.on('connection', (ws, req) => {
         rooms.set(room.code, room);
       }
       const player = { token, name: ws.user.name, color: pickColor(room), pos: 0, ws: null, pick: validCls(m.cls) };
+      setChar(room, player, m.char);
       room.players.push(player);
       attach(ws, room, player);
       checkAutoStart(room);
@@ -963,6 +969,10 @@ wss.on('connection', (ws, req) => {
       const room = ws.room;
       if (!room || room.state !== 'lobby' || room.game === 'ludo' || room.game === 'mafia' || room.game === 'mheibes' || room.mode !== 'battle' || !room.players.includes(ws.player)) return;
       ws.player.pick = validCls(m.cls); sendRoom(room);
+    } else if (m.t === 'pchar') {
+      const room = ws.room;
+      if (!room || room.state !== 'lobby' || (room.game || 'snakes') !== 'snakes' || !room.players.includes(ws.player)) return;
+      setChar(room, ws.player, m.char); sendRoom(room);
     } else if (m.t === 'sshoot') {
       const room = ws.room;
       if (!room || room.game === 'ludo' || room.players[room.turn] !== ws.player) return;
