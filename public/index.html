@@ -756,6 +756,15 @@ body.homeScr{background:
 #profChars .pk{flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.hlogo .st{animation:none}}
 @media (max-height:640px){.hlogo .moon{display:none}.hlogo h1{font-size:44px}.hmid{gap:8px}.gcard.big{aspect-ratio:1.5/1}.gcard{aspect-ratio:2.1/1}}
+
+/* شخصيات الكلاسك كقطع في معركة حية ودرج */
+.tok.bt.wc{width:10.5%;height:12.5%;margin-top:-2.2%}
+.tok.wc .wch{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.55));pointer-events:none;z-index:1}
+.tok.wc .wsh{position:absolute;left:18%;right:18%;bottom:2%;height:11%;border-radius:50%;border:1.5px solid #fff;opacity:.9;z-index:0}
+.tok.wc .wcb{position:absolute;right:-6%;top:-2%;font-size:.85em;line-height:1;z-index:2;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
+.tok.bt.wc.me .wch{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #fff)}
+.tok.hurt .wch{animation:hurtk .6s ease-out}
+.tok.wc .hp{bottom:-26%;padding:0 5px;gap:0;border-radius:10px;flex-direction:row;line-height:1.3}
 </style>
 <script src="/chars.js?v=8"></script>
 <script src="/three.min.js" async onload="try{l3ready()}catch(e){}try{s3ready()}catch(e){}"></script>
@@ -1944,6 +1953,16 @@ function s3tick(now){
   if(busy)S3.raf=requestAnimationFrame(s3tick);
 }
 function s3ready(){if(room&&(room.game||'snakes')==='snakes'&&room.state!=='lobby')placeToks()}
+// شخصية الكلاسك (إطار الوقوف) مرسومة بلون اللاعب لتستخدم كقطعة في المعركة بدل الجندي
+function warChar(ty,p){
+  try{
+    if(!window.CHARS||!window.CHARS[ty])return null;
+    s3load();const e=s3atlas(ty,p.color);if(!e)return null;
+    const c=window.CHARS[ty],cw=c.cw||192,ch=c.ch||240,f=(c.ex&&c.ex.idle)||0;
+    const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;cv.className='wch';
+    cv.getContext('2d').drawImage(e.cv,f*cw,0,cw,ch,0,0,cw,ch);return cv;
+  }catch(err){return null}
+}
 function placeToks(){
   if(!room)return;
   const box=$('toks');
@@ -1967,9 +1986,16 @@ function placeToks(){
         ox=(col-(inRow-1)/2)*3.4;oy=(row-(rows-1)/2)*3.4;sz='3.5%';
       }
     }
-    if(isWar()&&p.cls!=null){const k=p.cls+p.color;if(t.dataset.k!==k){t.dataset.k=k;t.innerHTML=soldierSVG(p.cls,p.color)+'<span class="hp"></span>'}
+    if(isWar()&&p.cls!=null){const ty=charOf(i),k=p.cls+p.color+'c'+ty+(S3C.atl[ty]?1:0);
+      if(t.dataset.k!==k){t.dataset.k=k;t.innerHTML='';
+        const ch=warChar(ty,p);
+        if(ch){t.classList.add('wc');const sh=document.createElement('i');sh.className='wsh';sh.style.background=p.color;
+          const cb=document.createElement('span');cb.className='wcb';cb.textContent=SBC[p.cls];
+          t.append(sh,ch,cb)}
+        else{t.classList.remove('wc');t.innerHTML=soldierSVG(p.cls,p.color)}
+        const hp=document.createElement('span');hp.className='hp';t.appendChild(hp)}
       t.querySelector('.hp').textContent='♥'.repeat(Math.max(0,p.hp));t.classList.add('bt')}
-    else if(t.classList.contains('bt')){t.classList.remove('bt');t.innerHTML='';delete t.dataset.k}
+    else if(t.classList.contains('bt')){t.classList.remove('bt','wc');t.innerHTML='';delete t.dataset.k}
     t.style.width=t.style.height=t.classList.contains('bt')?'':sz;
     t.style.background=p.color;t.classList.toggle('me',i===room.you);
     t.style.left=(n?pt.x+ox:3+i*5)+'%';t.style.top=(n?pt.y+oy:97)+'%';
@@ -2017,7 +2043,7 @@ function render(){
   room.players.forEach((p,i)=>{
     const c=document.createElement('div');c.className='chip'+(i===room.turn&&room.state==='play'?' turn':'')+(p.online?'':' off');c.id='chip'+i;
     const d=document.createElement('span');d.className='dot';d.style.background=p.color;
-    const bt=room.mode==='battle'&&p.cls!=null?' '+SBC[p.cls]+'♥'.repeat(Math.max(0,p.hp)):'';const av=room.mode!=='battle'?s3avEl(i,p):null;c.append(d,...(av?[av]:[]),nameNode(p,(room.mode!=='battle'&&!av?S3_EMOJI[i%S3_EMOJI.length]+' ':''),bt+(p.online?'':' ⚠️')));decorChip(c,p);chips.appendChild(c);
+    const bt=room.mode==='battle'&&p.cls!=null?' '+SBC[p.cls]+'♥'.repeat(Math.max(0,p.hp)):'';const av=(room.mode!=='battle'||(room.game||'snakes')==='snakes')?s3avEl(i,p):null;c.append(d,...(av?[av]:[]),nameNode(p,(room.mode!=='battle'&&!av?S3_EMOJI[i%S3_EMOJI.length]+' ':''),bt+(p.online?'':' ⚠️')));decorChip(c,p);chips.appendChild(c);
   });
   $('boardWrap').classList.toggle('war',isWar());if(isWar())drawWarBoard();
   diceSkin('dice',room.turn);
@@ -2094,7 +2120,7 @@ function renderLobPick(){
   const box=$('lobPick');if(!box)return;box.innerHTML='';
   if(!room||(room.game||'snakes')!=='snakes'||room.state!=='lobby')return;
   const me=room.players[room.you],cur=me&&me.pick!=null?me.pick:null;
-  if(room.mode!=='battle'){
+  {
     const mc=me&&me.char!=null?me.char:null;
     if(me&&mc!==myChar&&charSent!==room.code+':'+myChar){charSent=room.code+':'+myChar;tx({t:'pchar',char:myChar})}
     charPicker(box,mc,i=>room.players.some((q,qi)=>qi!==room.you&&q.char===i),v=>{setMyChar(v);charSent=room.code+':'+v;tx({t:'pchar',char:v})});
@@ -2995,7 +3021,7 @@ document.querySelectorAll('.mbtn').forEach(b=>b.onclick=()=>setMode(b.dataset.mo
 function openMenu(g){curGame=g;$('menuTitle').textContent=g==='ludo'?'🎲 لودو':g==='mafia'?'🕵️ مافيا':g==='mheibes'?'💍 محيبس':'🐍 حية ودرج';$('modeRow').classList.toggle('on',g!=='mafia'&&g!=='mheibes');$('mfRulesBtn').style.display=g==='mafia'?'':'none';$('mhRulesBtn').style.display=g==='mheibes'?'':'none';if(g==='mafia'||g==='mheibes')setMode('classic');document.querySelector('.mbtn[data-mode="quick"]').style.display=g==='ludo'?'':'none';if(g!=='ludo'&&curMode==='quick')setMode('classic');document.querySelector('.mbtn[data-mode="hidden"]').style.display=(g==='ludo'||g==='mafia'||g==='mheibes')?'none':'';if((g==='ludo'||g==='mafia'||g==='mheibes')&&curMode==='hidden')setMode('classic');renderMenuPick();show('menu')}
 function renderBotChar(){
   const bc=$('botChar');if(!bc)return;bc.innerHTML='';
-  if(curGame==='snakes'&&curMode!=='battle')charPicker(bc,myChar,null,v=>{setMyChar(v);renderBotChar()})}
+  if(curGame==='snakes')charPicker(bc,myChar,null,v=>{setMyChar(v);renderBotChar()})}
 function openBots(){
   renderBotChar();
   const box=$('botBtns');box.innerHTML='';
