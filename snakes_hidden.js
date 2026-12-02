@@ -37,4 +37,23 @@ function view(room) {
   return heads.map(h => [h, room.hid[h]]);
 }
 
-module.exports = { COUNT, gen, hiss, view };
+// بعد ما الأفعى تلدغ أحد، ترجع تختبئ بمكان جديد (رأس وذيل جديدين) وما تبقى منكشفة
+function relocate(room, LADDERS, oldHead) {
+  if (!room.hid || room.hid[oldHead] == null) return;
+  delete room.hid[oldHead];
+  room.rev = (room.rev || []).filter(h => h !== oldHead);
+  const used = new Set();
+  Object.keys(LADDERS).forEach(k => { used.add(+k); used.add(LADDERS[k]); });
+  Object.keys(room.hid).forEach(k => { used.add(+k); used.add(room.hid[k]); });
+  room.players.forEach(p => used.add(p.pos));
+  used.add(oldHead);                                   // لا ترجع لنفس المكان
+  for (let tries = 0; tries < 2000; tries++) {
+    const h = 12 + Math.floor(Math.random() * 88);
+    const t = h - (8 + Math.floor(Math.random() * 48));
+    if (t < 2 || used.has(h) || used.has(t)) continue;
+    room.hid[h] = t;
+    return;
+  }
+}
+
+module.exports = { COUNT, gen, hiss, view, relocate };

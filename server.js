@@ -832,7 +832,8 @@ function doRoll(room) {
   else if (room.mode === 'hidden') {              // مود الأفعى المختبئة: الأفاعي سرية، تنكشف لما أحد يوقف عليها
     if (room.hid && room.hid[land] != null) {
       to = room.hid[land]; sn = [land, to];
-      if (!room.rev.includes(land)) room.rev.push(land);
+      // الأفعى ما تبقى منكشفة: بعد اللدغة تنتقل لمكان مخفي جديد (تُرسل للواجهة بس بحركة اللدغ)
+      hd.relocate(room, LADDERS, land);
     } else if (LADDERS[land]) to = LADDERS[land];
   }
   else if (SNAKES[land]) to = SNAKES[land];
