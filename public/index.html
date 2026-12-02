@@ -1303,38 +1303,11 @@ function jungBushes(el){
     jBack(el,g,p.x,p.y+.3,n*11);jFront(el,g,p.x,p.y+.3,n*11);
   });
 }
-// السهم الأحمر المنحني (مثل الصورة): جزء سميك أبيض/أحمر من الشجيرة، وبعده مسار منقّط لين الذيل مع علامة هبوط
-function jArrow(el,par,x,y,tp){
-  const sx=x+1.2,sy=y+3.4,dx=tp.x-sx,dy=tp.y-sy,ln=Math.hypot(dx,dy)||1,
-    qx=(sx+tp.x)/2-dy/ln*ln*.22,qy=(sy+tp.y)/2+dx/ln*ln*.22;
-  const B=t=>{const u=1-t;return[u*u*sx+2*u*t*qx+t*t*tp.x,u*u*sy+2*u*t*qy+t*t*tp.y]};
-  const full=[];for(let k=0;k<=30;k++)full.push(B(k/30));
-  const fp=full.map(a=>jf(a[0])+','+jf(a[1])).join(' ');
-  const g=el('g',{class:'snk-arrow'},par);
-  el('polyline',{points:fp,fill:'none',stroke:'#fff','stroke-opacity':.4,'stroke-width':1.1,'stroke-linecap':'round','stroke-linejoin':'round'},g);
-  el('polyline',{points:fp,fill:'none',stroke:'#e53935','stroke-opacity':.85,'stroke-width':.55,'stroke-dasharray':'1.3 1.1','stroke-linecap':'round','stroke-linejoin':'round'},g);
-  // علامة الهبوط عند الذيل
-  el('circle',{cx:tp.x,cy:tp.y,r:3.3,fill:'rgba(229,57,53,.18)',stroke:'#e53935','stroke-width':.5,'stroke-dasharray':'1 .8'},g);
-  // الجزء السميك قرب الشجيرة
-  const t1=Math.min(1,15/ln),seg=[];for(let k=0;k<=14;k++)seg.push(B(t1*k/14));
-  const e=seg[seg.length-1],q=seg[seg.length-3],ang=Math.atan2(e[1]-q[1],e[0]-q[0]),hx=Math.cos(ang),hy=Math.sin(ang),px=-hy,py=hx;
-  const body=seg.slice(0,-2).map(a=>jf(a[0])+','+jf(a[1])).join(' ');
-  const hd=jf(e[0]+hx*2.6)+','+jf(e[1]+hy*2.6)+' '+jf(e[0]-hx*.2+px*2.3)+','+jf(e[1]-hy*.2+py*2.3)+' '+jf(e[0]-hx*.2-px*2.3)+','+jf(e[1]-hy*.2-py*2.3);
-  const th=el('g',{class:'snk-arrow-fat'},g);
-  el('polyline',{points:body,fill:'none',stroke:'#fff','stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round'},th);
-  el('polygon',{points:hd,fill:'#fff',stroke:'#fff','stroke-width':.9,'stroke-linejoin':'round'},th);
-  el('polyline',{points:body,fill:'none',stroke:'#e11d2e','stroke-width':1.6,'stroke-linecap':'round','stroke-linejoin':'round'},th);
-  el('polygon',{points:hd,fill:'#e11d2e','stroke-linejoin':'round'},th);
-  el('polyline',{points:body,fill:'none',stroke:'#ff7a85','stroke-width':.4,'stroke-linecap':'round','stroke-opacity':.8,transform:'translate(-.25 -.3)'},th);
-  return g;
-}
 // أفعى كوبرا طلعت من الشجيرة: رقبة بحراشف + قلنسوة + رأس بفم مفتوح وأنياب ولسان + "!"
 // الأجزاء: back (شجيرة خلفية) ← snk-body (الأفعى، تتحرك) ← front (أوراق أمامية تغطّي القاعدة)
 function jungSnake(el,head,fresh){
-  const p=xy(head),x=p.x,y=p.y+.3,tp=xy(HID[head]);
+  const p=xy(head),x=p.x,y=p.y+.3;
   const root=el('g',{class:'snk'+(fresh?' snk-fresh':''),'data-h':head});
-  const arrow=jArrow(el,root,x,y,tp);
-  if(fresh){arrow.setAttribute('class','snk-arrow arrow-wait');setTimeout(()=>arrow.classList.add('arrow-go'),3600)}
   const lair=el('g',{class:'lair',transform:'translate('+jf(x)+' '+jf(y)+')'},root);
   jBack(el,lair,0,0,head*11);
   const b=el('g',{class:'snk-body'+(fresh?' snk-rise':'')},lair);
@@ -1571,7 +1544,7 @@ async function handle(m){
       const hb=!!(m.sn&&room&&room.mode==='hidden'),nm=room.players[i]?room.players[i].name:'';
       if(!died){toast(hb?(rv?'🐍 طلعت أفعى من الشجيرة وابتلعت '+nm+'!':'🐍 الأفعى ابتلعت '+nm+'!'):down?'🐍 لدغتك حية!':'🪜 صعدت درج!');
       if(down)sfx.snake();else sfx.ladder()}
-      if(hb){await sleep(rv?850:250);await swallow(i,m.to,m.sn[0])}else{await sleep(350);await slide(i,m.to)}
+      if(hb){await sleep(rv?850:250);await swallow(i,m.to,m.sn[0]);delete HID[m.sn[0]];syncSnakes()}else{await sleep(350);await slide(i,m.to)}
     }
     extraFor=m.extra?m.i:-1;
     animating=false;render();
@@ -1692,7 +1665,7 @@ function swOverlay(head,on){
 }
 // الأفعى تنقضّ على البيدق وتبتلعه، ثم السهم يبيّن وين نزل، ويطلع عند ذيلها
 async function swallow(i,to,head){
-  const g=document.querySelector('#lines g.snk[data-h="'+head+'"]'),ar=g&&g.querySelector('.snk-arrow'),b=swOverlay(head,true);
+  const b=swOverlay(head,true);
   const act=c=>{if(!b)return;b.classList.remove('snk-rise','snk-lunge','snk-gulp');void b.getBoundingClientRect();b.classList.add(c)};
   act('snk-lunge');try{sfx.lunge()}catch(e){}
   await sleep(230);pawnGulp(i,head);
@@ -1701,7 +1674,6 @@ async function swallow(i,to,head){
   const tk=$('toks').children[i];if(tk)tk.classList.remove('gulp');
   act('snk-gulp');try{sfx.gulp()}catch(e){}
   await sleep(650);
-  if(ar)ar.classList.add('arrow-go');
   swOverlay(head,false);
   await sleep(500);
   disp[i]=to;placeToks();
@@ -2054,7 +2026,7 @@ function render(){
   let st=room.state!=='play'?'انتهت اللعبة':mine?'دورك، اضغط النرد 🎲':animating?'...':act&&room.turn===room.you?'⚔️ استعمل قدرتك':'دور '+room.players[room.turn].name;
   if(mine&&extraFor===room.you){st='🎲 رمية إضافية! اضغط النرد';$('ctrl').classList.add('extra')}else $('ctrl').classList.remove('extra');
   $('sStat').textContent=st;
-  if(room.mode==='hidden'&&room.state==='play'&&room.hn!=null){const hi=document.createElement('small');hi.style.cssText='display:block;font-size:13px;opacity:.9;margin-top:2px';hi.textContent='🌿 أفاعي مختبئة: انكشف '+(room.hs?room.hs.length:0)+' من '+room.hn+(mine&&room.hiss?' — 👀 عيون تلمع بالحشائش قدامك!':'');$('sStat').appendChild(hi)}
+  if(room.mode==='hidden'&&room.state==='play'&&room.hn!=null){const hi=document.createElement('small');hi.style.cssText='display:block;font-size:13px;opacity:.9;margin-top:2px';hi.textContent='🌿 أفاعي مختبئة بالحشائش: '+room.hn+(mine&&room.hiss?' — 👀 عيون تلمع بالحشائش قدامك!':'');$('sStat').appendChild(hi)}
   if(!animating&&room.dice>0)setDie('dice',room.dice,false);
   updateEnd();
 }
