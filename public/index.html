@@ -74,7 +74,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
   font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 #toast.on{opacity:1}
 /* شريط نهاية اللعبة: صغير بأعلى الشاشة، ما يغطي اللوحة ولا الدردشة ولا يعتّم الشاشة */
-#win{position:fixed;top:calc(4px + env(safe-area-inset-top));left:0;right:0;display:none;justify-content:center;padding:0 6px;z-index:10;pointer-events:none}
+#win{position:fixed;top:calc(4px + env(safe-area-inset-top));left:0;right:0;display:none;justify-content:center;padding:0 6px;z-index:40;pointer-events:none}
 #win.on{display:flex}
 #win>div{pointer-events:auto;background:var(--panel);border:1px solid #ffffff22;box-shadow:0 6px 18px #0008;border-radius:16px;padding:8px 12px;text-align:center;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;min-width:0;max-width:min(96vw,460px)}
 #win h2{margin:0;font-size:18px}
