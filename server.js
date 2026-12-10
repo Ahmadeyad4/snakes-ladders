@@ -1092,3 +1092,13 @@ setInterval(() => {
 }, 60 * 1000);
 
 loadData().then(() => server.listen(PORT, () => console.log('Ka\'da Play server on port ' + PORT)));
+
+// ---------- منع نوم السيرفر على Render المجاني ----------
+// Render ينيّم الخدمة بعد 15 دقيقة بدون طلبات HTTP خارجية. نطلب /health من رابطنا العام كل 10 دقايق.
+// RENDER_EXTERNAL_URL يضيفه Render تلقائياً. محلياً ما يشتغل.
+const SELF_URL = process.env.RENDER_EXTERNAL_URL || process.env.KEEPALIVE_URL;
+if (SELF_URL) {
+  setInterval(() => {
+    fetch(SELF_URL.replace(/\/$/, '') + '/health').catch(e => console.log('keepalive failed:', e.message));
+  }, 10 * 60 * 1000);
+}
