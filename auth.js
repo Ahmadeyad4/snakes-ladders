@@ -99,7 +99,10 @@ function telegramProfile(params) {
   const id = String(params.get('id') || '');
   if (!/^\d{1,20}$/.test(id)) throw new Error('telegram bad id');
   const name = [params.get('first_name'), params.get('last_name')].filter(Boolean).join(' ') || params.get('username') || '';
-  return { sub: id, name: String(name) };
+  // الصورة: نقبل فقط روابط تلغرام الرسمية (ضمن الحقول الموقّعة بالـ hash)
+  let photo = String(params.get('photo_url') || '');
+  if (!/^https:\/\/(t\.me\/i\/userpic\/|[a-z0-9.-]+\.telegram-cdn\.org\/|cdn[0-9]*\.cdn-telegram\.org\/)[A-Za-z0-9_\-\/.]+$/.test(photo) || photo.length > 300) photo = '';
+  return { sub: id, name: String(name), photo };
 }
 
 // صفحة تحتوي زر Telegram (تنفتح بالمتصفح الخارجي). ترجع null إذا العملية غير صالحة
@@ -125,7 +128,7 @@ async function callback(provider, base, params, resolve) {
   try {
     const prof = provider === 'telegram' ? telegramProfile(params)
       : provider === 'google' ? await googleProfile(params.get('code'), base) : await facebookProfile(params.get('code'), base);
-    p.result = resolve(p, prof.sub, prof.name);
+    p.result = resolve(p, prof.sub, prof.name, prof.photo || '');
     return p.result.err ? { err: p.result.err } : { ok: true };
   } catch (e) {
     console.error('auth callback failed:', e.message);

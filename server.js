@@ -163,10 +163,10 @@ function socialFor(u) {
   const pub = id => byId.get(id);
   return {
     t: 'social',
-    me: { id: u.id, name: u.name },
+    me: { id: u.id, name: u.name, photo: u.photo || '', tgp: !!u.tgp },
     auth: { providers: auth.providers(), linked: Object.fromEntries(Object.entries(u.auth || {}).map(([pv, v]) => [pv, (v && v.name) || ''])) },
-    friends: u.friends.map(pub).filter(Boolean).map(f => ({ id: f.id, name: f.name, online: isOnline(f.id) })),
-    requests: u.requests.map(pub).filter(Boolean).map(f => ({ id: f.id, name: f.name })),
+    friends: u.friends.map(pub).filter(Boolean).map(f => ({ id: f.id, name: f.name, photo: f.photo || '', online: isOnline(f.id) })),
+    requests: u.requests.map(pub).filter(Boolean).map(f => ({ id: f.id, name: f.name, photo: f.photo || '' })),
   };
 }
 function pushSocial(u) {
@@ -209,11 +209,24 @@ function makeFriends(a, b) {
   pushSocial(a); pushSocial(b);
 }
 // نتيجة تسجيل الدخول: إما نربط Google/Facebook بحساب اللاعب الحالي، أو نحوّله لحساب مربوط من قبل (جهاز جديد / بعد حذف التطبيق)
-function resolveAuth(p, sub, name) {
+function resolveAuth(p, sub, name, photo) {
   const key = p.provider + ':' + sub;
+  const tg = p.provider === 'telegram';
+  // تلغرام: الاسم والصورة يصيرون من حساب تلغرام (يتحدّثون كل مرة يسجّل أو يضغط تحديث)
+  const applyTg = u => {
+    if (!tg) return;
+    const nm = String(name || '').trim().slice(0, 14);
+    if (nm) u.name = nm;
+    u.photo = photo || '';
+    u.tgp = true;
+  };
   const other = authIdx.get(key);
   if (other && users[other]) {
-    if (other === p.token) return { provider: p.provider, switched: false, linked: false };
+    if (other === p.token) {
+      applyTg(users[other]); saveData(); pushSocial(users[other]); notifyFriends(users[other]);
+      return { provider: p.provider, switched: false, linked: false, refreshed: tg };
+    }
+    applyTg(users[other]); saveData();
     return { provider: p.provider, switched: true, token: other, id: users[other].id, name: users[other].name };
   }
   const u = users[p.token];
@@ -223,8 +236,10 @@ function resolveAuth(p, sub, name) {
   if (cur && cur.sub !== sub) return { err: 'حسابك مربوط مسبقاً بحساب ' + auth.label(p.provider) + ' ثاني' };
   u.auth[p.provider] = { sub, name: String(name || '').slice(0, 40) };
   authIdx.set(key, p.token);
+  applyTg(u);
   saveData();
   pushSocial(u);
+  notifyFriends(u);
   return { provider: p.provider, switched: false, linked: true };
 }
 // حذف الحساب نهائياً (من اللعبة): يمسح اللاعب وربط Google/Facebook وكل ذكر له بقوائم الأصدقاء
@@ -253,7 +268,7 @@ function handleSocial(ws, m, token) {
     if (!u) {
       u = { id: newId(), name: nm || 'لاعب', friends: [], requests: [] };
       users[token] = u; byId.set(u.id, u); saveData();
-    } else if (nm && nm !== u.name) { u.name = nm; saveData(); }
+    } else if (nm && nm !== u.name && !u.tgp) { u.name = nm; saveData(); }
     if (ws.user !== u) {
       goOffline(ws);
       ws.user = u;
@@ -358,13 +373,13 @@ function infoPage(title, ar, en) {
 }
 const PRIVACY_HTML = infoPage('سياسة الخصوصية - كعدة بلي',
   '<h1>سياسة الخصوصية - كعدة بلي</h1>' +
-  '<h2>شنو نخزّن</h2><ul><li>اسم اللاعب اللي تكتبه، ورقم لاعب من 6 أرقام، ورمز عشوائي لجهازك.</li><li>قائمة أصدقائك وطلبات الصداقة.</li><li>العملات والأغراض اللي اشتريتها بالمتجر.</li><li>إذا ربطت حسابك بـ Google أو Facebook أو Telegram: معرّف حسابك عند المزوّد واسم العرض فقط. ما ناخذ إيميلك ولا صورتك ولا قائمة أصدقائك من فيسبوك أو جوجل.</li></ul>' +
+  '<h2>شنو نخزّن</h2><ul><li>اسم اللاعب اللي تكتبه، ورقم لاعب من 6 أرقام، ورمز عشوائي لجهازك.</li><li>قائمة أصدقائك وطلبات الصداقة.</li><li>العملات والأغراض اللي اشتريتها بالمتجر.</li><li>إذا ربطت حسابك بـ Google أو Facebook أو Telegram: معرّف حسابك عند المزوّد واسم العرض فقط. ما ناخذ إيميلك ولا قائمة أصدقائك. إذا سجّلت بـ Telegram نحفظ أيضاً رابط صورة حسابك واسمك لنعرضهم كملفك الشخصي للاعبين الذين تلعب معهم.</li></ul>' +
   '<h2>ليش</h2><p>حتى تنحفظ بياناتك وترجع لك إذا حذفت التطبيق أو غيرت جهازك، وحتى تشتغل الألعاب الأونلاين والأصدقاء.</p>' +
   '<h2>المشاركة</h2><p>ما نبيع بياناتك ولا نشاركها للإعلانات. تُخزّن عند مزوّدي الاستضافة وقاعدة البيانات اللي تشغّل اللعبة (Render وSupabase). اسمك ورقمك يظهران للاعبين اللي تلعب معهم.</p>' +
   '<h2>الاحتفاظ والحذف</h2><p>نحتفظ ببياناتك لين تحذف حسابك. تقدر تحذفه بنفسك من اللعبة: أيقونة ☁️ ثم «حذف حسابي نهائياً». التفاصيل بصفحة <a href="/data-deletion">حذف البيانات</a>.</p>' +
   '<h2>التواصل</h2><p>لأي سؤال أو طلب حذف: ' + contactAr + '.</p>',
   '<h1>Privacy Policy - Ka\'da Play</h1>' +
-  '<h2>What we store</h2><ul><li>The player name you enter, a 6-digit player number, and a random device token.</li><li>Your friends list and friend requests.</li><li>Your in-game coins and shop items.</li><li>If you link Google, Facebook or Telegram: only your account identifier at that provider and your display name. We do not collect your email, photo or friends list.</li></ul>' +
+  '<h2>What we store</h2><ul><li>The player name you enter, a 6-digit player number, and a random device token.</li><li>Your friends list and friend requests.</li><li>Your in-game coins and shop items.</li><li>If you link Google, Facebook or Telegram: your account identifier at that provider and your display name. We do not collect your email or friends list. If you sign in with Telegram we also store the link to your Telegram profile photo and your name, to show them as your profile to players you play with.</li></ul>' +
   '<h2>Why</h2><p>To keep your data if you reinstall the app or change device, and to run online games and friends.</p>' +
   '<h2>Sharing</h2><p>We do not sell your data or use it for advertising. It is stored with the hosting and database providers that run the game (Render and Supabase). Your name and player number are visible to players you play with.</p>' +
   '<h2>Retention and deletion</h2><p>We keep your data until you delete your account. You can delete it yourself in the game: ☁️ icon, then "Delete my account". See <a href="/data-deletion">Data deletion</a>.</p>' +
@@ -507,7 +522,7 @@ function sendRoom(room) {
       rollsLeft: room.rollsLeft || 0,
       reason: room.endReason || null,
       startIn: room.startAt ? Math.max(0, room.startAt - Date.now()) : null,
-      players: room.players.map((q, qi) => ({ name: q.name, color: q.color, look: looks[qi], pos: q.pos, tokens: q.tokens || null, hp: q.hp == null ? null : q.hp, cls: q.cls == null ? null : q.cls, pick: q.pick == null ? null : q.pick, char: q.char == null ? null : q.char, traps: qi === i ? (q.traps || []) : [], seat: q.seat == null ? null : q.seat, online: !!q.ws || !!q.bot })),
+      players: room.players.map((q, qi) => ({ name: q.name, color: q.color, look: looks[qi], photo: (q.token && !q.bot && users[q.token] && users[q.token].photo) || null, pos: q.pos, tokens: q.tokens || null, hp: q.hp == null ? null : q.hp, cls: q.cls == null ? null : q.cls, pick: q.pick == null ? null : q.pick, char: q.char == null ? null : q.char, traps: qi === i ? (q.traps || []) : [], seat: q.seat == null ? null : q.seat, online: !!q.ws || !!q.bot })),
     });
   });
   if (room.state === 'done' && !room.rewarded) settleRoom(room);

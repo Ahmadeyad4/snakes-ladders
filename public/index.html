@@ -721,6 +721,9 @@ body.homeScr{background:
 .hprof{margin-left:auto;flex:none;width:60px;display:flex;flex-direction:column;align-items:center;gap:1px;background:none}
 .hava{width:46px;height:46px;border-radius:50%;overflow:hidden;flex:none;background:linear-gradient(#d4ecdd,#8fc1a8);border:3px solid #e8c25a;box-shadow:0 3px 6px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1}
 .hava .chd{width:100%;height:100%;border-radius:0;background:transparent}
+.hava img.tgp{width:100%;height:100%;object-fit:cover;display:block}
+#nameIn[readonly]{opacity:.85}
+.tgnote{font-size:12px;color:var(--muted);margin-top:4px}
 .hname{-webkit-font-smoothing:antialiased;font-size:11px;font-weight:700;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px #000b}
 .hmid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;width:100%;max-width:460px;margin:0 auto;padding:6px 6px}
 .hlogo{position:relative;text-align:center;padding:10px 0 2px}
@@ -1586,7 +1589,9 @@ async function handle(m){
     const prev=social?social.requests.length:0;
     social=m;
     $('myIdVal').textContent=m.me.id;
-    if(!$('nameIn').value.trim())$('nameIn').value=m.me.name;
+    if(m.me.tgp){$('nameIn').value=m.me.name;$('nameIn').readOnly=true;try{localStorage.setItem('sl_name',m.me.name)}catch(e){}}
+    else{$('nameIn').readOnly=false;if(!$('nameIn').value.trim())$('nameIn').value=m.me.name}
+    {let tn=$('tgNote');if(m.me.tgp&&!tn){tn=document.createElement('div');tn.id='tgNote';tn.className='tgnote';tn.textContent='✈️ الاسم والصورة من حسابك بتلغرام';$('nameIn').parentNode.insertBefore(tn,$('copyId'))}else if(!m.me.tgp&&tn)tn.remove()}
     $('badge').textContent=m.requests.length||'';
     $('badgeH').textContent=m.requests.length||'';
     $('onlineN').textContent=m.friends.filter(f=>f.online).length||'';
@@ -2020,7 +2025,7 @@ function render(){
   room.players.forEach((p,i)=>{
     const c=document.createElement('div');c.className='chip'+(i===room.turn&&room.state==='play'?' turn':'')+(p.online?'':' off');c.id='chip'+i;
     const d=document.createElement('span');d.className='dot';d.style.background=p.color;
-    const bt=room.mode==='battle'&&p.cls!=null?' '+SBC[p.cls]+'♥'.repeat(Math.max(0,p.hp)):'';const av=(room.mode!=='battle'||(room.game||'snakes')==='snakes')?s3avEl(i,p):null;c.append(d,...(av?[av]:[]),nameNode(p,(room.mode!=='battle'&&!av?S3_EMOJI[i%S3_EMOJI.length]+' ':''),bt+(p.online?'':' ⚠️')));decorChip(c,p);chips.appendChild(c);
+    const bt=room.mode==='battle'&&p.cls!=null?' '+SBC[p.cls]+'♥'.repeat(Math.max(0,p.hp)):'';const av=tgPhotoEl(p.photo,'av')||((room.mode!=='battle'||(room.game||'snakes')==='snakes')?s3avEl(i,p):null);c.append(d,...(av?[(av.style&&p.photo&&(av.style.borderColor=p.color),av)]:[]),nameNode(p,(room.mode!=='battle'&&!av?S3_EMOJI[i%S3_EMOJI.length]+' ':''),bt+(p.online?'':' ⚠️')));decorChip(c,p);chips.appendChild(c);
   });
   $('boardWrap').classList.toggle('war',isWar());if(isWar())drawWarBoard();
   diceSkin('dice',room.turn);
@@ -2870,7 +2875,8 @@ function renderLudo(){
   room.players.forEach((p,i)=>{
     const c=document.createElement('div');c.className='chip'+(i===room.turn&&room.state==='play'?' turn':'')+(p.online?'':' off');c.id='lchip'+i;
     const d=document.createElement('span');d.className='dot';d.style.background=p.color;
-    c.append(d,nameNode(p,'',(p.online?'':' ⚠️')));decorChip(c,p);chips.appendChild(c);
+    const pav=tgPhotoEl(p.photo,'av');if(pav)pav.style.borderColor=p.color;
+    c.append(d,...(pav?[pav]:[]),nameNode(p,'',(p.online?'':' ⚠️')));decorChip(c,p);chips.appendChild(c);
   });
   placeLudo();fitBoard();diceSkin('lDice',room.turn);
   const mine=room.state==='play'&&room.turn===room.you&&!animating;
@@ -2951,7 +2957,7 @@ function frow(f,acts){
   dot.style.background=f.online===undefined?'#7d86c9':(f.online?'#3ddc97':'#555a80');
   const nm=document.createElement('div');nm.className='nm';nm.textContent=f.name;
   const id=document.createElement('small');id.textContent=f.id;nm.appendChild(id);
-  d.append(dot,nm);
+  const fph=tgPhotoEl(f.photo,'av');d.append(dot,...(fph?[fph]:[]),nm);
   acts.forEach(a=>{const b=document.createElement('button');b.className='btn mini'+(a.primary?'':' alt');
     b.textContent=a.label;b.disabled=!!a.dis;b.onclick=a.fn;d.appendChild(b)});
   return d;
@@ -3027,7 +3033,7 @@ function renderAcc(){
   pv.forEach(p=>{
     const b=document.createElement('button');b.className='btn'+(lk[p]!==undefined?' alt':'');
     b.textContent=lk[p]!==undefined?PICO[p]+' '+PLAB[p]+' ✅ '+(lk[p]||''):PICO[p]+' '+(has?'ربط ':'تسجيل الدخول بـ ')+PLAB[p];
-    b.disabled=lk[p]!==undefined;b.onclick=()=>startAuth(p);box.appendChild(b);
+    if(p==='telegram'&&lk[p]!==undefined){b.className='btn';b.textContent='🔄 تحديث الاسم والصورة من Telegram';b.disabled=false}else b.disabled=lk[p]!==undefined;b.onclick=()=>startAuth(p);box.appendChild(b);
   });
   const dl=document.createElement('button');dl.className='btn alt';dl.textContent='🗑️ حذف حسابي نهائياً';
   dl.onclick=()=>{if(confirm('تحذف حسابك نهائياً؟ تنحذف عملاتك وأغراضك وأصدقاؤك وربط الحساب، وما ترجع.')&&confirm('متأكد؟ هذا الحذف ما له رجعة.'))tx({t:'account_delete'})};
@@ -3062,7 +3068,7 @@ function authStop(){clearInterval(authTimer);authTimer=null;try{localStorage.rem
 function authResume(){let n=null;try{n=localStorage.getItem('sl_auth')}catch(e){}if(n&&!authTimer)authBegin()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)authResume()});
 function onAuthDone(m){
-  if(!m.switched){toast(m.linked?'تم ربط حسابك ✅ بياناتك محفوظة':'حسابك مربوط من قبل ✅');return}
+  if(!m.switched){toast(m.refreshed?'تم تحديث اسمك وصورتك من Telegram ✅':m.linked?'تم ربط حسابك ✅ بياناتك محفوظة':'حسابك مربوط من قبل ✅');return}
   const cur=social?social.me.id:'';
   if(!confirm('هذا الحساب ('+PLAB[m.provider]+') مربوط بلاعب رقم '+m.id+' ('+m.name+').\nإذا كملت راح تدخل عليه.\nحسابك الحالي بهذا الجهاز (رقم '+cur+') ما تقدر ترجعله إلا إذا كنت رابطه بحساب ثاني. تكمل؟'))return;
   try{localStorage.setItem('sl_token',m.token);localStorage.setItem('sl_name',m.name)}catch(e){}
@@ -3263,8 +3269,14 @@ $('hShop').onclick=openShop;
 $('coinPill').onclick=openShop;
 
 // ---------- الشاشة الرئيسية: إعدادات / بروفايل / جواهر ----------
+function tgPhotoEl(url,cls){
+  if(!url||!/^https:\/\//.test(url))return null;
+  const im=document.createElement('img');im.className=cls||'av';im.alt='';im.referrerPolicy='no-referrer';im.loading='lazy';im.src=url;
+  im.onerror=()=>{im.remove()};return im}
 function fillAvatar(box){
   box.textContent='';let el=null;
+  const ph=social&&social.me&&social.me.photo;
+  if(ph){el=tgPhotoEl(ph,'tgp');if(el){box.appendChild(el);return}}
   if(myChar!=null&&window.CHARS&&window.CHARS[myChar]){try{s3load();el=charHead(myChar)}catch(e){}}
   if(!el)el=document.createTextNode('🙂');
   box.appendChild(el)}
