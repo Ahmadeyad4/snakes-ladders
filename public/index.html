@@ -140,6 +140,8 @@ body.flc #game #ctrl{padding-left:56px}
 .modal.on{display:flex}
 .card{background:var(--panel);border-radius:20px;padding:18px;width:min(100%,380px);max-height:85dvh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 .card h3{margin:0;font-size:20px}
+.xbtn{position:sticky;top:0;align-self:flex-end;flex:none;width:34px;height:34px;margin:-4px 0 -38px;border-radius:50%;border:0;background:#0006;color:#fff;font-size:18px;line-height:1;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center;padding:0}
+.xbtn:active{background:#000a}
 .sub{color:var(--muted);font-size:13px;margin-top:4px}
 .frow{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:12px;padding:8px 10px}
 .frow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3112,6 +3114,12 @@ ldieBuild();dieBuild('dice');
 $('lDice').onclick=()=>{if(ludoCanRoll)tx({t:'lroll'})};
 $('pickAdd').onclick=()=>{$('pick').classList.remove('on');openAdd()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('on'));
+// زر ✕ بأعلى كل قائمة (يبقى ظاهر حتى لو نزلت بالقائمة)
+document.querySelectorAll('.modal').forEach(m=>{
+  if(m.id==='inv')return;const card=m.querySelector('.card');if(!card)return;
+  const x=document.createElement('button');x.type='button';x.className='xbtn';x.textContent='✕';x.setAttribute('aria-label','إغلاق');
+  x.onclick=()=>{const c=card.querySelector('[data-close]');if(c)c.click();else m.classList.remove('on')};
+  card.insertBefore(x,card.firstChild)});
 $('copyId').onclick=copyId;$('copyId2').onclick=copyId;
 $('mfRulesBtn').onclick=()=>$('rulesp').classList.add('on');
 $('mRules').onclick=()=>$('rulesp').classList.add('on');
@@ -3288,6 +3296,7 @@ function updProfile(){
 function renderProf(){
   fillAvatar($('pfAvatarBig'));
   const box=$('profChars');box.textContent='';
+  if(social&&social.me&&social.me.photo)return;
   if(window.CHARS&&window.CHARS.length)charPicker(box,myChar,null,v=>{setMyChar(v);renderProf();updProfile()});
   setTimeout(()=>{if($('profp').classList.contains('on'))fillAvatar($('pfAvatarBig'))},1200)}
 $('hSet').onclick=()=>$('setp').classList.add('on');
