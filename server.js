@@ -5,6 +5,7 @@ const path = require('path');
 const { WebSocketServer } = require('ws');
 const sb = require('./snakes_battle');
 const hd = require('./snakes_hidden');
+const wr = require('./snakes_war');
 const economy = require('./economy');
 const auth = require('./auth');
 let ludo = null;
@@ -514,6 +515,7 @@ function sendRoom(room) {
       hs: room.mode === 'hidden' ? hd.view(room) : null,
       hn: room.mode === 'hidden' && room.hid ? Object.keys(room.hid).length : null,
       hiss: room.mode === 'hidden' && room.state === 'play' && room.turn === i ? hd.hiss(room, i) : false,
+      war: room.mode === 'war' && room.state === 'play' && room.phase === 'aim' ? room.war : null,
       phase: room.phase || null,
       dice: room.dice || 0,
       legal: room.legal || [],
@@ -580,6 +582,9 @@ function removePlayerInGame(room, player, why) {
   if (room.turn >= room.players.length) room.turn = 0;
   if (idx < room.host) room.host--; else if (idx === room.host) room.host = 0;
   if (room.winner > idx) room.winner--; else if (room.winner === idx) room.winner = -1;
+  if (wasPlaying && room.mode === 'war' && room.phase === 'aim' && !wasTurn && room.players.length >= 2 && !wr.targets(room, room.turn).length) {
+    room.war = null; nextTurn(room); sendRoom(room); return;
+  }
   if (wasPlaying) {
     const humans = room.players.filter(p => !p.bot);
     if (room.players.length < 2 || humans.length < 1) {
@@ -638,6 +643,7 @@ function initGame(room) {
   else if (room.game === 'mheibes') mheibes.init(room);
   else if (room.mode === 'battle') sb.init(room);
   else if (room.mode === 'hidden') { room.players.forEach(p => (p.pos = 0)); room.hid = hd.gen(LADDERS); room.rev = []; }
+  else if (room.mode === 'war') wr.init(room);
   else room.players.forEach(p => (p.pos = 0));
 }
 function startGame(room) {
@@ -671,7 +677,7 @@ function armTimer(room) {
   if (room.state !== 'play') return;
   const cur = room.players[room.turn];
   const botDelay = room.game === 'ludo' && room.phase === 'move' ? Math.round(BOT_MS * 0.7) : BOT_MS;
-  room.timer = setTimeout(() => autoAct(room), cur && cur.bot ? botDelay : (room.mode === 'battle' ? 20000 : TURN_MS));
+  room.timer = setTimeout(() => autoAct(room), cur && cur.bot ? botDelay : (room.mode === 'battle' || room.phase === 'aim' ? 20000 : TURN_MS));
 }
 // حركة تلقائية: للجهاز، أو للاعب تأخّر عن وقته
 function autoAct(room) {
@@ -688,12 +694,13 @@ function autoAct(room) {
       if (c) ludoMove(room, c.tok, c.val); else { nextTurn(room); sendRoom(room); }
     } else if (room.rollsLeft > 0) ludoRoll(room);
     else { nextTurn(room); sendRoom(room); }
-  } else if (room.mode === 'battle' && room.phase === 'act') sbAuto(room);
+  } else if (room.mode === 'war' && room.phase === 'aim') warAuto(room);
+  else if (room.mode === 'battle' && room.phase === 'act') sbAuto(room);
   else doRoll(room);
 }
 
 function nextTurn(room) {
-  room.phase = 'roll'; room.sixes = 0; room.extra = false; room.legal = [];
+  room.phase = 'roll'; room.sixes = 0; room.extra = false; room.legal = []; room.war = null;
   room.legalBy = {}; room.pend = []; room.rollsLeft = 1;
   if (!room.players.some(p => p.ws)) { clearTimeout(room.timer); return; }
   const n = room.players.length;
@@ -833,6 +840,21 @@ function sbAuto(room) {
   sbEnd(room); sendRoom(room);
 }
 
+// ===== مود الحرب لحية ودرج: أبراج بدل الأفاعي =====
+function warShoot(room, qi) {
+  if (room.state !== 'play' || room.mode !== 'war' || room.phase !== 'aim') return;
+  const shot = wr.shoot(room, room.turn, qi);
+  if (!shot) return;
+  broadcast(room, Object.assign({ t: 'wshot' }, shot));
+  nextTurn(room);
+  sendRoom(room);
+}
+function warAuto(room) {                    // الجهاز، أو انتهى وقت اختيار الهدف: اضرب المتصدّر
+  const qi = wr.autoTarget(room, room.turn);
+  if (qi >= 0) { warShoot(room, qi); return; }
+  room.war = null; nextTurn(room); sendRoom(room);
+}
+
 function doRoll(room) {
   if (room.state !== 'play') return;
   const i = room.turn;
@@ -842,7 +864,7 @@ function doRoll(room) {
   const dice = 1 + Math.floor(Math.random() * 6);
   const from = p.pos;
   let land = from + dice;
-  let to = land, sn = null;
+  let to = land, sn = null, war = null;
   if (land > 100) { land = from; to = from; }
   else if (room.mode === 'hidden') {              // مود الأفعى المختبئة: الأفاعي سرية، تنكشف لما أحد يوقف عليها
     if (room.hid && room.hid[land] != null) {
@@ -851,10 +873,20 @@ function doRoll(room) {
       hd.relocate(room, LADDERS, land);
     } else if (LADDERS[land]) to = LADDERS[land];
   }
+  else if (room.mode === 'war') {              // مود الحرب: لا أفاعي، الأبراج تضرب الخصوم
+    const tw = wr.towerAt(land);
+    if (tw) war = { sq: land, icon: tw.icon, name: tw.name, power: tw.power };
+    else if (LADDERS[land]) to = LADDERS[land];
+  }
   else if (SNAKES[land]) to = SNAKES[land];
   else if (LADDERS[land]) to = LADDERS[land];
   p.pos = to;
-  broadcast(room, { t: 'move', i, dice, from, land, to, sn: sn || undefined });
+  if (war && wr.targets(room, i).length) {     // وصل برج وفيه خصم ينضرب: يختار الهدف
+    war.aim = true; room.war = war; room.phase = 'aim';
+    broadcast(room, { t: 'move', i, dice, from, land, to, war });
+    armTimer(room); sendRoom(room); return;
+  }
+  broadcast(room, { t: 'move', i, dice, from, land, to, sn: sn || undefined, war: war || undefined });
   if (to === 100) {
     room.state = 'done';
     room.winner = i;
@@ -901,7 +933,7 @@ wss.on('connection', (ws, req) => {
       if (ws.room) detach(ws);
       const game = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mafia' && mafia ? 'mafia' : (m.game === 'mheibes' && mheibes ? 'mheibes' : 'snakes'));
       const max = game === 'ludo' ? 4 : (game === 'mafia' ? mafia.MAX : (game === 'mheibes' ? mheibes.MAX : (m.max === 6 ? 6 : 4)));
-      const mode = (game === 'ludo' && (m.mode === 'quick' || m.mode === 'battle')) || (game === 'snakes' && (m.mode === 'battle' || m.mode === 'hidden')) ? m.mode : 'classic';
+      const mode = (game === 'ludo' && (m.mode === 'quick' || m.mode === 'battle')) || (game === 'snakes' && (m.mode === 'battle' || m.mode === 'hidden' || m.mode === 'war')) ? m.mode : 'classic';
       const room = { code: makeCode(), max, game, mode, players: [], state: 'lobby', host: 0, turn: 0, winner: -1, timer: null, emptySince: null };
       const player = { token, name: ws.user ? ws.user.name : cleanName(m.name), color: COLORS[0], pos: 0, ws: null, pick: validCls(m.cls) };
       setChar(room, player, m.char);
@@ -958,7 +990,7 @@ wss.on('connection', (ws, req) => {
       if (!token || !ws.user) return;
       if (ws.room) detach(ws);
       const rgame = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mafia' && mafia ? 'mafia' : (m.game === 'mheibes' && mheibes ? 'mheibes' : 'snakes'));
-      const rmode = (rgame === 'ludo' && (m.mode === 'quick' || m.mode === 'battle')) || (rgame === 'snakes' && (m.mode === 'battle' || m.mode === 'hidden')) ? m.mode : 'classic';
+      const rmode = (rgame === 'ludo' && (m.mode === 'quick' || m.mode === 'battle')) || (rgame === 'snakes' && (m.mode === 'battle' || m.mode === 'hidden' || m.mode === 'war')) ? m.mode : 'classic';
       let room = null;
       for (const r of rooms.values()) {
         if (r.pub && (r.game || 'snakes') === rgame && (r.mode || 'classic') === rmode && r.state === 'lobby' && r.players.length < r.max && !r.players.some(p => p.token === token)) { room = r; break; }
@@ -1040,9 +1072,14 @@ wss.on('connection', (ws, req) => {
       const room = ws.room;
       if (!room || room.game !== 'mheibes' || room.state !== 'play' || !ws.player) return;
       mheibes.handle(room, ws.player, m);
+    } else if (m.t === 'wshoot') {
+      const room = ws.room;
+      if (!room || room.state !== 'play' || room.mode !== 'war' || room.phase !== 'aim' || room.players[room.turn] !== ws.player) return;
+      warShoot(room, parseInt(m.i));
     } else if (m.t === 'roll') {
       const room = ws.room;
       if (!room || room.state !== 'play' || (room.game || 'snakes') !== 'snakes' || room.players[room.turn] !== ws.player) return;
+      if (room.mode === 'war' && room.phase === 'aim') return;
       doRoll(room);
     } else if (m.t === 'again') {
       const room = ws.room;
@@ -1058,6 +1095,7 @@ wss.on('connection', (ws, req) => {
         return;
       }
       room.state = 'lobby';
+      room.phase = 'roll'; room.war = null;
       room.winner = -1;
       room.players = room.players.filter(p => p.ws);
       room.players.forEach(p => (p.pos = 0));
