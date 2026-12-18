@@ -269,6 +269,13 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
 .mbtn{flex:1;border:2px solid transparent;border-radius:14px;background:var(--panel2);color:var(--text);font:inherit;font-size:17px;font-weight:800;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 .mbtn small{font-size:12px;font-weight:600;opacity:.8}
 .mbtn.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+#modeRow{flex-wrap:wrap}
+#modeRow.four .mbtn{flex:1 1 42%}
+.twr .tflag{transform-box:fill-box;transform-origin:0 50%;animation:tflag 1.6s ease-in-out infinite}
+@keyframes tflag{0%,100%{transform:skewY(0)}50%{transform:skewY(-7deg)}}
+.tok.kb{animation:kb .55s ease-out}
+@keyframes kb{0%{transform:translate(-50%,-50%) scale(1)}30%{transform:translate(-50%,-95%) scale(1.35) rotate(-14deg)}60%{transform:translate(-50%,-40%) scale(1.1) rotate(9deg)}100%{transform:translate(-50%,-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.twr .tflag,.tok.kb{animation:none}}
 .snk-reveal{transform-box:fill-box;transform-origin:50% 85%;animation:snkIn .8s ease-out}
 @keyframes snkIn{0%{opacity:0;transform:scale(.3)}55%{opacity:1;transform:scale(1.1)}100%{opacity:1;transform:scale(1)}}
 .ltok.pair{outline:2px dashed #fff;outline-offset:2px}
@@ -818,6 +825,7 @@ body.homeScr{background:
       <button class="mbtn" data-mode="quick">⚡ سريع<small>قطعتان فقط</small></button>
       <button class="mbtn" data-mode="battle">⚔️ معركة<small>جنود وقدرات</small></button>
     <button class="mbtn" data-mode="hidden">🌿 مختبئة<small>أفاعي بالحشائش</small></button>
+      <button class="mbtn" data-mode="war">🏰 حرب<small>أبراج تضرب الخصوم</small></button>
     </div>
     <div id="sbPick"></div>
     <div class="tiles">
@@ -922,7 +930,7 @@ body.homeScr{background:
   <h3>⚙️ الإعدادات</h3>
   <button class="btn alt" id="setSnd">🔊 الأصوات</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 17</div>
+  <div class="ver">الإصدار 18</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1014,9 +1022,12 @@ const SNAKES={16:6,47:26,49:11,56:53,62:19,64:60,87:24,93:73,95:75,98:78};
 const LADDERS={1:38,4:14,9:31,21:42,28:84,36:44,51:67,71:91,80:100};
 // مود الأفعى المختبئة: الأفاعي المنكشفة فقط (السيرفر يرسلها). باقي الأوضاع تستعمل SNAKES الثابتة.
 const HID={};let snkKey='c',revealHead=null;
-function snk(){return room&&(room.game||'snakes')==='snakes'&&room.mode==='hidden'?HID:SNAKES}
+// مود الحرب: أبراج بدل الأفاعي على نفس خاناتها، وكل برج سلاحه وقوة إرجاعه مختلفة (يطابق snakes_war.js بالسيرفر)
+const WAR_TOWERS={16:{icon:'🔫',name:'مسدس',power:5},47:{icon:'🎯',name:'بندقية قناص',power:8},49:{icon:'🏹',name:'قوس ناري',power:10},56:{icon:'💣',name:'قنبلة يدوية',power:12},62:{icon:'🔥',name:'قاذف لهب',power:15},64:{icon:'⚡',name:'مدفع كهربائي',power:18},87:{icon:'🚀',name:'قاذفة صواريخ',power:22},93:{icon:'☄️',name:'مدفع نيزكي',power:26},95:{icon:'🛸',name:'شعاع ليزر',power:30},98:{icon:'☢️',name:'قنبلة نووية',power:35}};
+const isTowerMode=()=>!!room&&(room.game||'snakes')==='snakes'&&room.mode==='war';
+function snk(){if(isTowerMode())return{};return room&&(room.game||'snakes')==='snakes'&&room.mode==='hidden'?HID:SNAKES}
 function syncSnakes(newHead){
-  const hid=snk()===HID,key=hid?'h'+Object.keys(HID).sort().join(',')+'|'+BUSH.join(','):'c';
+  const hid=snk()===HID,key=isTowerMode()?'w':hid?'h'+Object.keys(HID).sort().join(',')+'|'+BUSH.join(','):'c';
   if(key!==snkKey){snkKey=key;revealHead=newHead||null;drawArt()}
 }
 const EMOJIS=['😂','😡','👏','😭','🔥','👍','😎','🙈'];
@@ -1131,6 +1142,15 @@ Object.assign(sfx,{   // أصوات المافيا
   vote(){tone(520,.07,'square',.08);tone(390,.1,'square',.06,.07)},
   reveal(){tone(220,.5,'sawtooth',.06,0,440);tone(330,.5,'triangle',.08,.15)}
 });
+Object.assign(sfx,{   // أصوات مود الحرب (الأبراج)
+  tower(){tone(392,.28,'triangle',.2);tone(523,.34,'triangle',.2,.16);tone(784,.4,'triangle',.16,.32)},
+  wshot(pw){
+    if(pw>=26){noise(.9,1,0,320);tone(70,1,'sawtooth',.35,0,24);tone(45,1.1,'sine',.45,0,18);if(navigator.vibrate)navigator.vibrate([110,50,180])}
+    else if(pw>=15){noise(.55,.9,0,500);tone(95,.6,'sawtooth',.28,0,28);if(navigator.vibrate)navigator.vibrate([80,40,120])}
+    else if(pw>=10){noise(.3,.8,0,900);tone(160,.35,'square',.2,0,45)}
+    else sfx.shot();
+  }
+});
 Object.assign(sfx,{   // أصوات الأفعى المختبئة
   hiss(){noise(.8,.3,0,5200);tone(1700,.6,'sawtooth',.02,0,800)},
   lunge(){noise(.25,.5,0,1800);tone(190,.25,'sawtooth',.12,0,430)},
@@ -1198,7 +1218,7 @@ function musStop(){if(musTimer){clearInterval(musTimer);musTimer=null}if(musSrc)
 setInterval(()=>{
   const inGame=$('game').classList.contains('on')||$('ludo').classList.contains('on');
   const want=(inGame||$('sndp').classList.contains('on'))&&!muted&&!document.hidden&&VOLS.master>0&&VOLS.music>0;
-  const track=(inGame&&room&&room.mode==='battle')?'war':'calm';
+  const track=(inGame&&room&&(room.mode==='battle'||room.mode==='war'))?'war':'calm';
   if(!want){musStop();return}
   if((musTimer||musSrc)&&musTrack!==track)musStop();
   musStart(track);
@@ -1373,6 +1393,35 @@ function renderEyes(){
     jRing(el,gg,x,y+2.6,7,-160,-20,3.3,1.35,'url(#gLfB)','#2e7d1f',null,n*13);
   });
 }
+// مود الحرب: برج حجري بعلم وسلاح وشارة قوة الإرجاع على خانة كل أفعى
+function drawTowers(el){
+  const FLAG=['#42a5f5','#26a69a','#66bb6a','#ffb300','#fb8c00','#e53935','#8e24aa','#5e35b1','#00acc1','#c62828'];
+  Object.keys(WAR_TOWERS).forEach((sq,idx)=>{
+    const tw=WAR_TOWERS[sq],p=xy(+sq),x=p.x,y=p.y,dy=y<10?3.4:0;
+    const g=el('g',{class:'twr','data-sq':sq,transform:'translate(0 '+dy+')'});
+    const tt=el('title',{},g);tt.textContent='برج '+tw.name+' '+tw.icon+' — يرجّع الخصم '+tw.power+' خانة';
+    el('ellipse',{cx:x,cy:y+4.7,rx:4.7,ry:1.05,fill:'#000','fill-opacity':.28},g);
+    el('polygon',{points:(x-3.4)+','+(y+4.7)+' '+(x-2.7)+','+(y-2.7)+' '+(x+2.7)+','+(y-2.7)+' '+(x+3.4)+','+(y+4.7),
+      fill:idx%2?'#90a4ae':'#a7b6c2',stroke:'#455a64','stroke-width':.32,'stroke-linejoin':'round'},g);
+    [-.6,1.5,3.4].forEach(o=>el('line',{x1:x-3.05+Math.abs(o)*.06,y1:y+o,x2:x+3.05-Math.abs(o)*.06,y2:y+o,stroke:'#607d8b','stroke-width':.22,'stroke-opacity':.75},g));
+    el('line',{x1:x-1.5,y1:y-.6,x2:x-1.5,y2:y+1.5,stroke:'#607d8b','stroke-width':.2,'stroke-opacity':.7},g);
+    el('line',{x1:x+1.4,y1:y+1.5,x2:x+1.4,y2:y+3.4,stroke:'#607d8b','stroke-width':.2,'stroke-opacity':.7},g);
+    // منصة وسور مسنّن
+    el('rect',{x:x-3.7,y:y-4.1,width:7.4,height:1.7,rx:.35,fill:'#78909c',stroke:'#37474f','stroke-width':.3},g);
+    [-3.55,-1.25,1.05].forEach(o=>el('rect',{x:x+o,y:y-5.5,width:1.55,height:1.55,rx:.25,fill:'#78909c',stroke:'#37474f','stroke-width':.28},g));
+    // نافذة
+    el('path',{d:'M'+(x-.95)+' '+(y+1.15)+' L'+(x-.95)+' '+(y-.75)+' Q'+x+' '+(y-1.75)+' '+(x+.95)+' '+(y-.75)+' L'+(x+.95)+' '+(y+1.15)+' Z',fill:'#263238',stroke:'#37474f','stroke-width':.24},g);
+    // علم
+    el('line',{x1:x,y1:y-4.1,x2:x,y2:y-8.2,stroke:'#4e342e','stroke-width':.42,'stroke-linecap':'round'},g);
+    el('polygon',{class:'tflag',points:x+','+(y-8.2)+' '+(x+3.4)+','+(y-7.15)+' '+x+','+(y-6.1),fill:FLAG[idx%FLAG.length],stroke:'#00000033','stroke-width':.18,'stroke-linejoin':'round'},g);
+    // شارة السلاح
+    el('circle',{cx:x+3.9,cy:y-4.9,r:2.55,fill:'#fff8e1',stroke:FLAG[idx%FLAG.length],'stroke-width':.42},g);
+    const we=el('text',{x:x+3.9,y:y-4.75,'text-anchor':'middle','dominant-baseline':'central','font-size':3.1},g);we.textContent=tw.icon;
+    // شارة قوة الإرجاع
+    el('rect',{x:x-2.7,y:y+2.75,width:5.4,height:2.35,rx:1.15,fill:'#c62828',stroke:'#fff','stroke-width':.28},g);
+    const pe=el('text',{x:x,y:y+3.98,'text-anchor':'middle','dominant-baseline':'central','font-size':2.15,'font-weight':900,fill:'#fff'},g);pe.textContent='-'+tw.power;
+  });
+}
 function drawArt(){
   const T=THEMES[effKey||themeKey],NS='http://www.w3.org/2000/svg',svg=$('lines');svg.innerHTML='';
   let cur=null;const el=(t,a,par)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(par||cur||svg).appendChild(e);return e};
@@ -1440,7 +1489,7 @@ function drawArt(){
       el('circle',{cx:ex+fx*.15,cy:ey+fy*.15,r:.28,fill:'#111'});
     }
   }
-  cur=null;if(jung)jungBushes(el);renderEyes();
+  cur=null;if(isTowerMode())drawTowers(el);if(jung)jungBushes(el);renderEyes();
 }
 
 
@@ -1556,6 +1605,12 @@ async function handle(m){
       if(down)sfx.snake();else sfx.ladder()}
       if(hb){await sleep(rv?850:250);await swallow(i,m.to,m.sn[0]);delete HID[m.sn[0]];syncSnakes()}else{await sleep(350);await slide(i,m.to)}
     }
+    if(m.war){
+      const nm2=room&&room.players[i]?room.players[i].name:'';
+      sfx.tower();
+      toast(m.war.aim?(i===(room?room.you:-1)?'🏰 وصلت برج '+m.war.icon+' '+m.war.name+'! اختر من تضرب (−'+m.war.power+')':'🏰 '+nm2+' وصل برج '+m.war.icon+' '+m.war.name+' وراح يضرب أحدكم!'):'🏰 '+nm2+' وصل برج '+m.war.icon+' '+m.war.name+'، بس ما فيه خصم متقدّم ينضرب');
+      await sleep(750);
+    }
     extraFor=m.extra?m.i:-1;
     animating=false;render();
     if(m.extra&&room){toast(m.i===room.you?'🗡️ قتلت عدو! عندك رمية ثانية':'🗡️ '+(room.players[m.i]?room.players[m.i].name:'')+' قتل عدو وياخذ رمية ثانية')}
@@ -1567,6 +1622,19 @@ async function handle(m){
       sTracer(a,b);sfx.shot();await sleep(180);sBurst(b,m.hit.killed?'kill':'snipe');sHurt(m.hit.i);sQuake();sfx.hit(m.hit);
       toast(hitMsg(m.hit));await sleep(900);sZoomReset();await sleep(450);animating=false;render();
     }else{toast(hitMsg(m.hit));sfx.bad()}
+  }else if(m.t==='wshot'){
+    animating=true;render();
+    const tp=xy(m.sq),a=[tp.x,tp.y-4],b=sPct(Math.max(1,m.from));
+    const sh=room&&room.players[m.i]?room.players[m.i].name:'',tg=room&&room.players[m.target]?room.players[m.target].name:'';
+    sTracer(a,b);sfx.wshot(m.power);await sleep(260);
+    sBurst(b,m.power>=22?'mine':'hit');sHurt(m.target);
+    const tk=$('toks').children[m.target];if(tk){tk.classList.remove('kb');void tk.offsetWidth;tk.classList.add('kb');setTimeout(()=>tk.classList.remove('kb'),600)}
+    if(m.power>=15)sQuake();
+    if(room&&m.target===room.you&&navigator.vibrate)navigator.vibrate([70,40,90]);
+    toast(m.icon+' '+sh+' ضرب '+tg+' بـ'+m.name+' ورجّعه من '+m.from+' إلى '+m.to+' (−'+m.power+')');
+    await sleep(650);
+    if(m.to>0)await slide(m.target,m.to);else{disp[m.target]=0;placeToks();await sleep(800)}
+    animating=false;render();
   }else if(m.t==='lroll'){
     await ludoRollAnim(m);
   }else if(m.t==='lmove'){
@@ -1618,7 +1686,7 @@ async function handle(m){
     onReward(m);
   }else if(m.t==='invite'){
     pendingInvite=m;sfx.ding();
-    $('invText').textContent=m.from.name+' يدعوك للعب '+(m.game==='mheibes'?'محيبس 💍':m.game==='mafia'?'مافيا 🕵️':m.game==='ludo'?(m.mode==='quick'?'لودو سريع ⚡':m.mode==='battle'?'لودو معركة ⚔️':'لودو 🎲'):(m.mode==='battle'?'حية ودرج معركة ⚔️':m.mode==='hidden'?'حية ودرج أفعى مختبئة 🕵️':'حية ودرج 🐍'))+' (حتى '+m.max+' لاعبين)';
+    $('invText').textContent=m.from.name+' يدعوك للعب '+(m.game==='mheibes'?'محيبس 💍':m.game==='mafia'?'مافيا 🕵️':m.game==='ludo'?(m.mode==='quick'?'لودو سريع ⚡':m.mode==='battle'?'لودو معركة ⚔️':'لودو 🎲'):(m.mode==='battle'?'حية ودرج معركة ⚔️':m.mode==='hidden'?'حية ودرج أفعى مختبئة 🕵️':m.mode==='war'?'حية ودرج حرب الأبراج 🏰':'حية ودرج 🐍'))+' (حتى '+m.max+' لاعبين)';
     $('inv').classList.add('on');
   }else if(m.t==='mnarr'){
     mNarr=m;addSys(m.text);mfRenderNarr();
@@ -1873,7 +1941,7 @@ function s3slide(i,from,to){
   const path=snake?s3snakePath(from):[[a.x/10,a.y/10],[b.x/10,b.y/10]];
   const cum=[0];for(let k=1;k<path.length;k++)cum.push(cum[k-1]+Math.hypot(path[k][0]-path[k-1][0],path[k][1]-path[k-1][1]));
   const len=cum[cum.length-1],dur=snake?Math.min(2200,700+len*170):Math.min(2600,900+len*230);
-  p.sl={path,cum,len,t0:performance.now(),dur,kind:snake?'slide':'climb'};p.cx=path[0][0];p.cz=path[0][1];
+  p.sl={path,cum,len,t0:performance.now(),dur,kind:(snake||to<from)?'slide':'climb'};p.cx=path[0][0];p.cz=path[0][1];
   s3kick();return dur;
 }
 function s3kick(){if(S3.ok&&!S3.raf){S3.last=performance.now();S3.raf=requestAnimationFrame(s3tick)}}
@@ -2001,7 +2069,7 @@ function render(){
   if(!room)return;
   if(room.state==='lobby'){
     show('lobby');
-    $('lobTitle').textContent=(room.game==='mheibes'?'💍 محيبس':room.game==='mafia'?'🕵️ مافيا':room.game==='ludo'?(room.mode==='quick'?'🎲 لودو ⚡ سريع':room.mode==='battle'?'⚔️ لودو معركة':'🎲 لودو'):(room.mode==='battle'?'⚔️ حية ودرج معركة':room.mode==='hidden'?'🕵️ حية ودرج — الأفعى المختبئة':'🐍 حية ودرج'))+' — '+(room.pub?'لعب عشوائي':'غرفتك');
+    $('lobTitle').textContent=(room.game==='mheibes'?'💍 محيبس':room.game==='mafia'?'🕵️ مافيا':room.game==='ludo'?(room.mode==='quick'?'🎲 لودو ⚡ سريع':room.mode==='battle'?'⚔️ لودو معركة':'🎲 لودو'):(room.mode==='battle'?'⚔️ حية ودرج معركة':room.mode==='hidden'?'🕵️ حية ودرج — الأفعى المختبئة':room.mode==='war'?'🏰 حية ودرج — حرب الأبراج':'🐍 حية ودرج'))+' — '+(room.pub?'لعب عشوائي':'غرفتك');
     const s=$('slots');s.innerHTML='';
     for(let i=0;i<room.max;i++){
       const p=room.players[i],d=document.createElement('div');d.className='slot'+(p?'':' empty');
@@ -2031,11 +2099,12 @@ function render(){
   });
   $('boardWrap').classList.toggle('war',isWar());if(isWar())drawWarBoard();
   diceSkin('dice',room.turn);
-  renderSbAct();placeToks();fitBoard();
+  renderSbAct();renderWarAct();placeToks();fitBoard();
   const act=room.state==='play'&&room.phase==='act';
-  const mine=room.state==='play'&&room.turn===room.you&&!animating&&!act;
+  const aim=room.state==='play'&&room.mode==='war'&&room.phase==='aim';
+  const mine=room.state==='play'&&room.turn===room.you&&!animating&&!act&&!aim;
   const db=$('dice');db.classList.toggle('go',mine);$('rollBtn').classList.toggle('go',mine);db.classList.toggle('off',!mine);db.setAttribute('aria-disabled',mine?'false':'true');
-  let st=room.state!=='play'?'انتهت اللعبة':mine?'دورك، اضغط النرد 🎲':animating?'...':act&&room.turn===room.you?'⚔️ استعمل قدرتك':'دور '+room.players[room.turn].name;
+  let st=room.state!=='play'?'انتهت اللعبة':mine?'دورك، اضغط النرد 🎲':animating?'...':aim?(room.turn===room.you?'🏰 اختر من تضرب من البرج!':'🏰 '+room.players[room.turn].name+' يختار من يضرب...'):act&&room.turn===room.you?'⚔️ استعمل قدرتك':'دور '+room.players[room.turn].name;
   if(mine&&extraFor===room.you){st='🎲 رمية إضافية! اضغط النرد';$('ctrl').classList.add('extra')}else $('ctrl').classList.remove('extra');
   $('sStat').textContent=st;
   if(room.mode==='hidden'&&room.state==='play'&&room.hn!=null){const hi=document.createElement('small');hi.style.cssText='display:block;font-size:13px;opacity:.9;margin-top:2px';hi.textContent='🌿 أفاعي مختبئة بالحشائش: '+room.hn+(mine&&room.hiss?' — 👀 عيون تلمع بالحشائش قدامك!':'');$('sStat').appendChild(hi)}
@@ -2099,6 +2168,12 @@ function renderMenuPick(){
   const box=$('sbPick');if(!box)return;box.innerHTML='';
   if(curGame!=='snakes')return;
   if(curMode==='battle')pickDrop(box,'⚔️ اختر نوع جنديك',CLS_OPTS,myCls,v=>{myCls=v;renderMenuPick()});
+  if(curMode==='war'){
+    const h=document.createElement('div');h.className='pkt';h.textContent='🏰 حرب الأبراج: لا أفاعي! من يوصل لبرج يختار خصماً ويضربه فيرجع ليورا';box.appendChild(h);
+    const d=document.createElement('div');d.style.cssText='font-size:13px;line-height:1.9;opacity:.92';
+    d.textContent=Object.keys(WAR_TOWERS).map(sq=>sq+' '+WAR_TOWERS[sq].icon+' '+WAR_TOWERS[sq].name+' (−'+WAR_TOWERS[sq].power+')').join(' · ');
+    box.appendChild(d);
+  }
 }
 function renderLobPick(){
   const box=$('lobPick');if(!box)return;box.innerHTML='';
@@ -2167,6 +2242,22 @@ function renderSbAct(){
     if(room.acts&&room.acts.trap)mk('🪤 انصب فخ',()=>tx({t:'strap'}));
     mk('⏭ إنهاء الدور',()=>tx({t:'send'}),true);
   }
+}
+// مود الحرب: أزرار اختيار الهدف من البرج (تظهر لصاحب الدور بس)
+function renderWarAct(){
+  if(!room||room.mode!=='war'||room.state!=='play'||room.phase!=='aim'||!room.war||animating)return;
+  const sa=$('sbAct');if(!sa)return;
+  const w=room.war,head=document.createElement('span');
+  if(room.turn!==room.you){head.textContent='🏰 '+room.players[room.turn].name+' على برج '+w.icon+' '+w.name+' (−'+w.power+')...';sa.appendChild(head);return}
+  head.textContent='🏰 برج '+w.icon+' '+w.name+' — اضرب من؟ (−'+w.power+' خانة)';
+  sa.appendChild(head);
+  room.players.forEach((q,qi)=>{
+    if(qi===room.you||q.pos<=0)return;
+    const b=document.createElement('button');b.className='btn';
+    b.textContent=w.icon+' '+q.name+' · '+q.pos+' ← '+Math.max(0,q.pos-w.power);
+    b.onclick=()=>{sa.querySelectorAll('button').forEach(x=>x.disabled=true);tx({t:'wshoot',i:qi})};
+    sa.appendChild(b);
+  });
 }
 function updateEnd(){
   $('winSub').style.whiteSpace='';
@@ -3003,7 +3094,7 @@ function inviteFriend(f){
 }
 function setMode(m){curMode=m;document.querySelectorAll('.mbtn').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));renderMenuPick()}
 document.querySelectorAll('.mbtn').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-function openMenu(g){curGame=g;$('menuTitle').textContent=g==='ludo'?'🎲 لودو':g==='mafia'?'🕵️ مافيا':g==='mheibes'?'💍 محيبس':'🐍 حية ودرج';$('modeRow').classList.toggle('on',g!=='mafia'&&g!=='mheibes');$('mfRulesBtn').style.display=g==='mafia'?'':'none';$('mhRulesBtn').style.display=g==='mheibes'?'':'none';if(g==='mafia'||g==='mheibes')setMode('classic');document.querySelector('.mbtn[data-mode="quick"]').style.display=g==='ludo'?'':'none';if(g!=='ludo'&&curMode==='quick')setMode('classic');document.querySelector('.mbtn[data-mode="hidden"]').style.display=(g==='ludo'||g==='mafia'||g==='mheibes')?'none':'';if((g==='ludo'||g==='mafia'||g==='mheibes')&&curMode==='hidden')setMode('classic');renderMenuPick();show('menu')}
+function openMenu(g){curGame=g;$('menuTitle').textContent=g==='ludo'?'🎲 لودو':g==='mafia'?'🕵️ مافيا':g==='mheibes'?'💍 محيبس':'🐍 حية ودرج';$('modeRow').classList.toggle('on',g!=='mafia'&&g!=='mheibes');$('mfRulesBtn').style.display=g==='mafia'?'':'none';$('mhRulesBtn').style.display=g==='mheibes'?'':'none';if(g==='mafia'||g==='mheibes')setMode('classic');document.querySelector('.mbtn[data-mode="quick"]').style.display=g==='ludo'?'':'none';if(g!=='ludo'&&curMode==='quick')setMode('classic');document.querySelector('.mbtn[data-mode="hidden"]').style.display=(g==='ludo'||g==='mafia'||g==='mheibes')?'none':'';if((g==='ludo'||g==='mafia'||g==='mheibes')&&curMode==='hidden')setMode('classic');document.querySelector('.mbtn[data-mode="war"]').style.display=g==='snakes'?'':'none';if(g!=='snakes'&&curMode==='war')setMode('classic');$('modeRow').classList.toggle('four',g==='snakes');document.querySelector('.mbtn[data-mode="classic"] small').textContent=g==='ludo'?'٤ قطع للبيت':'حية ودرج عادية';renderMenuPick();show('menu')}
 function renderBotChar(){
   const bc=$('botChar');if(!bc)return;bc.innerHTML='';
   if(curGame==='snakes')charPicker(bc,myChar,null,v=>{setMyChar(v);renderBotChar()})}
