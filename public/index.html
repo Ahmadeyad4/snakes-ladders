@@ -286,11 +286,6 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
 /* الحلبة ثلاثية الأبعاد كاملة: اللوحة المسطّحة تنخفي ويبقى مشهد Three.js بس */
 #boardWrap.towers{background:linear-gradient(180deg,#f7c873 0%,#e8a56b 34%,#8a6a44 62%,#3a2f1e 100%)}
 #boardWrap.towers.s3 #board,#boardWrap.towers.s3 #lines{opacity:0}
-#camBtn{display:none;position:absolute;left:8px;top:8px;z-index:12;border:2px solid #ffe082;border-radius:999px;
-  background:rgba(38,30,16,.82);color:#ffe9b0;font:inherit;font-size:13px;font-weight:800;padding:7px 12px;cursor:pointer;
-  box-shadow:0 3px 10px rgba(0,0,0,.45);backdrop-filter:blur(3px)}
-#boardWrap.towers.s3 #camBtn{display:block}
-#camBtn:active{transform:scale(.95)}
 .snk-reveal{transform-box:fill-box;transform-origin:50% 85%;animation:snkIn .8s ease-out}
 @keyframes snkIn{0%{opacity:0;transform:scale(.3)}55%{opacity:1;transform:scale(1.1)}100%{opacity:1;transform:scale(1)}}
 .ltok.pair{outline:2px dashed #fff;outline-offset:2px}
@@ -922,7 +917,7 @@ body.homeScr{background:
       <div id="toks"></div>
       <div id="sTraps"></div>
       <div id="sFx"></div>
-    </div><canvas id="s3d" aria-hidden="true"></canvas><button id="camBtn" type="button">🎥 تتابعني</button></div>
+    </div><canvas id="s3d" aria-hidden="true"></canvas></div>
     <div id="ctrl">
       <button id="dice" type="button" aria-label="ارمِ النرد">⚀</button>
       <div id="sSide"><div id="sStat"></div><div id="sbAct"></div></div>
@@ -945,7 +940,7 @@ body.homeScr{background:
   <h3>⚙️ الإعدادات</h3>
   <button class="btn alt" id="setSnd">🔊 الأصوات</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 22</div>
+  <div class="ver">الإصدار 23</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1619,10 +1614,7 @@ async function handle(m){
     render();
   }else if(m.t==='move'){
     animating=true;render();
-    if(isTowerMode()){
-      if(S3.camMode==='follow'||(S3.camMode==='mine'&&room&&m.i===room.you)){S3.followPawn=m.i;S3.camVT=5.4;s3kick()}
-      else s3CamFull();
-    }
+    if(isTowerMode())s3CamFull();
     diceSkin('dice',m.i);sfx.dice();setDie('dice',m.dice,true);
     for(let k=0;k<9;k++){sfx.rattle();await sleep(75)}
     sfx.land();
@@ -1664,15 +1656,7 @@ async function handle(m){
     animating=true;render();
     const tp=xy(m.sq),a=[tp.x,tp.y-4],b=sPct(Math.max(1,m.from));
     const sh=room&&room.players[m.i]?room.players[m.i].name:'',tg=room&&room.players[m.target]?room.players[m.target].name:'';
-    const involved=room&&(m.i===room.you||m.target===room.you);
-    const camClose=isTowerMode()&&(S3.camMode==='follow'||(S3.camMode==='mine'&&involved));
-    if(isTowerMode()){
-      if(camClose){
-        const tq=xy(Math.max(1,m.from)),dist=Math.hypot(tp.x-tq.x,tp.y-tq.y)/10;
-        S3.followPawn=null;
-        s3CamTo((tp.x+tq.x)/20,(tp.y+tq.y)/20,Math.min(10.5,Math.max(6,dist+3.6)));
-      }else s3CamFull();
-    }
+    if(isTowerMode())s3CamFull();
     // السلاح يتوجه على اللاعب الهدف أولاً، بعدين يرمي
     const can3=S3.ok&&S3.towers&&S3.towers.visible;
     if(can3){try{s3AimTower(m.sq,m.from)}catch(e){}await sleep(360)}
@@ -1686,7 +1670,6 @@ async function handle(m){
     if(room&&m.target===room.you&&navigator.vibrate)navigator.vibrate([70,40,90]);
     toast(m.icon+' '+sh+' ضرب '+tg+' بـ'+m.name+' ورجّعه من '+m.from+' إلى '+m.to+' (−'+m.power+')');
     await sleep(430);
-    if(camClose){S3.followPawn=m.target;S3.camVT=5.6;s3kick()}
     // الإسعاف تجي تنقل المضروب لخانته الجديدة
     let ambDone=false;
     try{ambDone=await s3Ambulance(m.target,m.from,m.to)}catch(e){console.error(e)}
@@ -1903,7 +1886,7 @@ function s3avEl(i,p){
   const im=document.createElement('img');im.className='av';im.src=S3C.av[k];im.alt='';im.style.borderColor=p.color;return im;
 }
 const S3={ok:false,fail:false,pawns:[],raf:0,last:0,N:10,Hc:6,K:1.05,M:{l:1,r:1,t:1.3,b:.85},
-  camMode:'mine',camF:{x:5,z:4.775},camT:{x:5,z:4.775},camV:12,camVT:12,followPawn:null};
+  camMode:'full',camF:{x:5,z:4.775},camT:{x:5,z:4.775},camV:12,camVT:12,followPawn:null};
 function s3init(){
   if(S3.ok)return true;
   if(S3.fail||!window.THREE||!window.CHARS||!window.CHARS.length)return false;   // بدون شخصيات: اللعبة ترجع للقطع العادية
@@ -1969,18 +1952,8 @@ function s3CamPawnPos(i){
   if(n){const q=xy(n);return{x:q.x/10,z:q.y/10}}
   return{x:.6+i*.62,z:10.3};
 }
-function s3CamTurn(force){
-  if(!isTowerMode()||!room)return;
-  if(S3.camMode==='full'){s3CamFull();return}
-  const mine=S3.camMode==='mine';
-  if(room.state==='done'&&room.winner>=0){
-    if(mine&&room.winner!==room.you){s3CamFull();return}
-    const q=s3CamPawnPos(room.winner);s3CamTo(q.x,q.z,5.2,force);return}
-  if(room.phase==='aim'&&room.war){
-    if(mine&&room.war.i!==room.you){s3CamFull();return}
-    const q=xy(room.war.sq);s3CamTo(q.x/10,q.y/10,mine?6.2:6.8,force);return}
-  if(mine&&room.turn!==room.you){s3CamFull();return}
-  const q=s3CamPawnPos(room.turn);s3CamTo(q.x,q.z,mine?5.2:5.8,force);
+function s3CamTurn(){
+  if(isTowerMode()&&room)s3CamFull();   // التصوير كامل طبيعي دائماً، بدون تقريب
 }
 function s3resize(){
   if(!S3.ok)return;
@@ -2387,13 +2360,6 @@ async function s3Ambulance(target,from,to){
   }
   return true;
 }
-$('camBtn').onclick=()=>{
-  S3.camMode=S3.camMode==='mine'?'full':S3.camMode==='full'?'follow':'mine';
-  $('camBtn').textContent=S3.camMode==='mine'?'🎥 تتابعني':S3.camMode==='full'?'🎥 كاملة':'🎥 تتابع الدور';
-  s3CamTurn(true);
-  toast(S3.camMode==='mine'?'🎥 الكاميرا تتابعك بدورك، والحلبة كاملة بدور الخصم'
-    :S3.camMode==='full'?'🎥 الحلبة كاملة دائماً':'🎥 الكاميرا تتابع صاحب الدور');
-};
 
 // ---------- بيدق الشخصية: لوحة (billboard) واقفة تعرض إطار الأطلس المناسب لاتجاه الحركة ----------
 const S3_PXU=.00714;   // وحدة العالم لكل بكسل من الأطلس (الشخصية بحدود 1.5 مربع طولاً)
