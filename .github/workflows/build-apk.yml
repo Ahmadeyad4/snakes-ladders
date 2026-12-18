@@ -23,6 +23,16 @@ jobs:
         run: |
           cp -r apk/icons/res/. apk/android/app/src/main/res/
           rm -f apk/android/app/src/main/res/mipmap-*/ic_launcher_foreground.xml apk/android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
+      - name: Firebase push (optional)
+        run: |
+          if [ -f apk/google-services.json ]; then
+            cp apk/google-services.json apk/android/app/google-services.json
+            grep -q "com.google.gms:google-services" apk/android/build.gradle || sed -i "s|classpath 'com.android.tools.build:gradle[^']*'|&\n        classpath 'com.google.gms:google-services:4.4.2'|" apk/android/build.gradle
+            grep -q "com.google.gms.google-services" apk/android/app/build.gradle || echo "apply plugin: 'com.google.gms.google-services'" >> apk/android/app/build.gradle
+            echo "Firebase push enabled"
+          else
+            echo "No google-services.json: building without push notifications"
+          fi
       - name: Build debug APK
         working-directory: apk/android
         run: ./gradlew assembleDebug
