@@ -276,6 +276,13 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
 .tok.kb{animation:kb .55s ease-out}
 @keyframes kb{0%{transform:translate(-50%,-50%) scale(1)}30%{transform:translate(-50%,-95%) scale(1.35) rotate(-14deg)}60%{transform:translate(-50%,-40%) scale(1.1) rotate(9deg)}100%{transform:translate(-50%,-50%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.twr .tflag,.tok.kb{animation:none}}
+/* ===== مود الحرب: حلبة ساحة حرب ===== */
+#boardWrap.towers{border-color:#2e2a1e;background:#2e2a1e;box-shadow:0 0 0 2px #8a7a4a,0 0 0 4px #171410,0 26px 30px -8px rgba(0,0,0,.8),inset 0 0 0 2px #55492c}
+#boardWrap.towers #board{box-shadow:inset 0 0 0 2px #8a7a4a66,inset 0 0 60px rgba(46,36,16,.55)}
+#boardWrap.towers .cell.a{background:linear-gradient(145deg,#d8c491,#c2a96f)}
+#boardWrap.towers .cell.b{background:linear-gradient(145deg,#a8ad72,#8b9057)}
+#boardWrap.towers .cell{color:#3d3418cc;box-shadow:inset 0 0 0 .6px rgba(74,60,30,.45)}
+#boardWrap.towers .cell.end{background:radial-gradient(circle at 50% 42%,#ffe082,#e8a91c 72%);color:#4a3200}
 .snk-reveal{transform-box:fill-box;transform-origin:50% 85%;animation:snkIn .8s ease-out}
 @keyframes snkIn{0%{opacity:0;transform:scale(.3)}55%{opacity:1;transform:scale(1.1)}100%{opacity:1;transform:scale(1)}}
 .ltok.pair{outline:2px dashed #fff;outline-offset:2px}
@@ -930,7 +937,7 @@ body.homeScr{background:
   <h3>⚙️ الإعدادات</h3>
   <button class="btn alt" id="setSnd">🔊 الأصوات</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 18</div>
+  <div class="ver">الإصدار 19</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1399,6 +1406,12 @@ function drawTowers(el){
   Object.keys(WAR_TOWERS).forEach((sq,idx)=>{
     const tw=WAR_TOWERS[sq],p=xy(+sq),x=p.x,y=p.y,dy=y<10?3.4:0;
     const g=el('g',{class:'twr','data-sq':sq,transform:'translate(0 '+dy+')'});
+    if(typeof S3!=='undefined'&&S3.ok&&S3.towersOn){ // البرج ثلاثي الأبعاد مرسوم بالكانفاس، هنا بس شارة القوة
+      el('ellipse',{cx:x,cy:y+4.7,rx:4.7,ry:1.05,fill:'#000','fill-opacity':.25},g);
+      el('rect',{x:x-2.7,y:y+2.75,width:5.4,height:2.35,rx:1.15,fill:'#c62828',stroke:'#fff','stroke-width':.28},g);
+      const pe2=el('text',{x:x,y:y+3.98,'text-anchor':'middle','dominant-baseline':'central','font-size':2.15,'font-weight':900,fill:'#fff'},g);pe2.textContent='-'+tw.power;
+      return;
+    }
     const tt=el('title',{},g);tt.textContent='برج '+tw.name+' '+tw.icon+' — يرجّع الخصم '+tw.power+' خانة';
     el('ellipse',{cx:x,cy:y+4.7,rx:4.7,ry:1.05,fill:'#000','fill-opacity':.28},g);
     el('polygon',{points:(x-3.4)+','+(y+4.7)+' '+(x-2.7)+','+(y-2.7)+' '+(x+2.7)+','+(y-2.7)+' '+(x+3.4)+','+(y+4.7),
@@ -1428,6 +1441,17 @@ function drawArt(){
   const pts=a=>a.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ');
 
   const jung=snk()===HID;if(jung){jungDefs(svg);jungDecor(el)}
+  if(isTowerMode()){ // أرضية ساحة الحرب: حفر قنابل وآثار عجلات وأحجار
+    [[18,12,3.2],[72,8,2.5],[88,34,3.6],[12,46,2.8],[46,54,3.4],[76,66,2.6],[28,79,3.5],[91,87,3],[9,93,3.8],[56,92,2.4],[66,37,2.2],[37,27,2.6]]
+      .forEach(([x,y,r])=>{el('ellipse',{cx:x,cy:y,rx:r,ry:r*.62,fill:'#4a3a20','fill-opacity':.34});
+        el('ellipse',{cx:x,cy:y,rx:r*.58,ry:r*.36,fill:'#2e2413','fill-opacity':.42});
+        el('ellipse',{cx:x-r*.25,cy:y-r*.2,rx:r*.3,ry:r*.16,fill:'#e8d9ae','fill-opacity':.35})});
+    for(let n=3;n<=100;n+=7){const p=xy(n);if(WAR_TOWERS[n]||LADDERS[n])continue;
+      el('ellipse',{cx:p.x-3.4,cy:p.y+3.6,rx:1.15,ry:.72,fill:'#8d8577',stroke:'#5d574c','stroke-width':.16});
+      el('ellipse',{cx:p.x-3.75,cy:p.y+3.35,rx:.5,ry:.26,fill:'#cfc8b8','fill-opacity':.8})}
+    el('path',{d:'M-2,72 C24,64 38,84 62,76 C82,69 92,80 102,74',fill:'none',stroke:'#5a4a28','stroke-width':1.5,'stroke-dasharray':'2.2 1.6','stroke-opacity':.4});
+    el('path',{d:'M-2,24 C22,30 44,16 68,25 C84,31 94,22 102,27',fill:'none',stroke:'#5a4a28','stroke-width':1.5,'stroke-dasharray':'2.2 1.6','stroke-opacity':.35});
+  }
   // ---- السلالم: خشب بقوائم وعوارض وظل ----
   for(const s in LADDERS){
     const a=xy(+s),z=xy(LADDERS[s]),dx=z.x-a.x,dy=z.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,px=-uy*1.6,py=ux*1.6;
@@ -1437,11 +1461,11 @@ function drawArt(){
     for(let t=1.5;t<L;t+=3.3){
       const cx=x1+ux*t,cy=y1+uy*t;
       el('line',{x1:cx+px+.3,y1:cy+py+.4,x2:cx-px+.3,y2:cy-py+.4,stroke:'#000','stroke-opacity':.2,'stroke-width':1,'stroke-linecap':'round'});
-      el('line',{x1:cx+px,y1:cy+py,x2:cx-px,y2:cy-py,stroke:T.lad.rung,'stroke-width':1,'stroke-linecap':'round'});
+      el('line',{x1:cx+px,y1:cy+py,x2:cx-px,y2:cy-py,stroke:isTowerMode()?'#6d4c2f':T.lad.rung,'stroke-width':1,'stroke-linecap':'round'});
       el('line',{x1:cx+px*.9,y1:cy+py*.9-.2,x2:cx-px*.9,y2:cy-py*.9-.2,stroke:T.lad.rungHi,'stroke-width':.35,'stroke-linecap':'round'});
     }
     for(const sg of [1,-1]){
-      el('line',{x1:x1+px*sg,y1:y1+py*sg,x2:x2+px*sg,y2:y2+py*sg,stroke:T.lad.rail,'stroke-width':1.3,'stroke-linecap':'round'});
+      el('line',{x1:x1+px*sg,y1:y1+py*sg,x2:x2+px*sg,y2:y2+py*sg,stroke:isTowerMode()?'#4e3421':T.lad.rail,'stroke-width':1.3,'stroke-linecap':'round'});
       el('line',{x1:x1+px*sg-.25,y1:y1+py*sg-.25,x2:x2+px*sg-.25,y2:y2+py*sg-.25,stroke:T.lad.hi,'stroke-width':.4,'stroke-linecap':'round'});
     }
   }
@@ -1626,7 +1650,7 @@ async function handle(m){
     animating=true;render();
     const tp=xy(m.sq),a=[tp.x,tp.y-4],b=sPct(Math.max(1,m.from));
     const sh=room&&room.players[m.i]?room.players[m.i].name:'',tg=room&&room.players[m.target]?room.players[m.target].name:'';
-    sTracer(a,b);sfx.wshot(m.power);await sleep(260);
+    sTracer(a,b);try{s3TowerFlash(m.sq)}catch(e){}sfx.wshot(m.power);await sleep(260);
     sBurst(b,m.power>=22?'mine':'hit');sHurt(m.target);
     const tk=$('toks').children[m.target];if(tk){tk.classList.remove('kb');void tk.offsetWidth;tk.classList.add('kb');setTimeout(()=>tk.classList.remove('kb'),600)}
     if(m.power>=15)sQuake();
@@ -1884,6 +1908,192 @@ function s3resize(){
   if(cam.projectionMatrixInverse.invert)cam.projectionMatrixInverse.invert();else cam.projectionMatrixInverse.getInverse(cam.projectionMatrix);
   s3kick();
 }
+
+// ===== أبراج مود الحرب ثلاثية الأبعاد (Three.js): برج حجري + سلاح مجسّم + علم + حلبة =====
+const S3_TFLAG=[0x42a5f5,0x26a69a,0x66bb6a,0xffb300,0xfb8c00,0xe53935,0x8e24aa,0x5e35b1,0x00acc1,0xc62828];
+function s3StoneTex(){
+  if(S3.stoneTex)return S3.stoneTex;
+  const T=THREE,c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+  x.fillStyle='#8fa0ad';x.fillRect(0,0,128,128);
+  const shades=['#a7b6c2','#97a9b6','#b3c1cb','#8b9dab'];
+  for(let r=0;r<6;r++)for(let i=-1;i<4;i++){
+    x.fillStyle=shades[(r*3+i+8)%4];
+    x.fillRect(i*42+(r%2?21:0)+2,r*22+2,38,18);
+    x.fillStyle='rgba(255,255,255,.20)';x.fillRect(i*42+(r%2?21:0)+2,r*22+2,38,3);
+    x.fillStyle='rgba(0,0,0,.16)';x.fillRect(i*42+(r%2?21:0)+2,r*22+16,38,4);
+  }
+  for(let i=0;i<260;i++){x.fillStyle='rgba('+(Math.random()<.5?'255,255,255':'20,30,40')+','+(Math.random()*.14)+')';
+    x.fillRect(Math.random()*128,Math.random()*128,2,2)}
+  const tex=new T.CanvasTexture(c);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(2,1);
+  S3.stoneTex=tex;return tex;
+}
+function s3IconTex(icon){
+  S3.iconTex=S3.iconTex||{};if(S3.iconTex[icon])return S3.iconTex[icon];
+  const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');
+  x.beginPath();x.arc(48,48,43,0,7);x.fillStyle='#fff8e1';x.fill();
+  x.lineWidth=6;x.strokeStyle='#8a6d1f';x.stroke();
+  x.font='52px "Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.fillText(icon,48,52);
+  const tex=new THREE.CanvasTexture(c);S3.iconTex[icon]=tex;return tex;
+}
+function s3FlashTex(){
+  if(S3.flashTex)return S3.flashTex;
+  const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+  const g=x.createRadialGradient(64,64,2,64,64,62);
+  g.addColorStop(0,'rgba(255,255,230,1)');g.addColorStop(.35,'rgba(255,190,60,.95)');
+  g.addColorStop(.7,'rgba(255,110,20,.45)');g.addColorStop(1,'rgba(255,80,0,0)');
+  x.fillStyle=g;x.beginPath();x.arc(64,64,62,0,7);x.fill();
+  x.fillStyle='rgba(255,240,180,.9)';
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;x.save();x.translate(64,64);x.rotate(a);
+    x.beginPath();x.moveTo(0,-7);x.lineTo(60,0);x.lineTo(0,7);x.closePath();x.fill();x.restore()}
+  S3.flashTex=new THREE.CanvasTexture(c);return S3.flashTex;
+}
+function s3BuildTowers(){
+  const T=THREE;
+  const G=S3.TG=S3.TG||{box:new T.BoxGeometry(1,1,1),cyl:new T.CylinderGeometry(1,1,1,14),
+    body:new T.CylinderGeometry(.78,1,1,12),cone:new T.CylinderGeometry(0,1,1,16),
+    sph:new T.SphereGeometry(1,18,13),torus:new T.TorusGeometry(1,.13,8,22),
+    rock:new T.DodecahedronGeometry(1,0),ring:new T.RingGeometry(.48,.58,36)};
+  G.ring.rotateX(-Math.PI/2);
+  const mat=(color,o)=>new T.MeshStandardMaterial(Object.assign({color,roughness:.85,metalness:.06,flatShading:true},o||{}));
+  const stone=new T.MeshStandardMaterial({map:s3StoneTex(),roughness:.95,metalness:.02,flatShading:true});
+  const stoneDark=mat(0x607d8b),dark=mat(0x263238,{roughness:.6,metalness:.35}),
+    steel=mat(0x546e7a,{roughness:.45,metalness:.55}),wood=mat(0x795548),
+    winMat=mat(0xffc94d,{emissive:0xff9d00,emissiveIntensity:.85,roughness:.4});
+  const M=(par,geo,mt,x,y,z,sx,sy,sz,rx,ry,rz)=>{
+    const m=new T.Mesh(geo,mt);m.position.set(x||0,y||0,z||0);
+    m.scale.set(sx==null?1:sx,sy==null?1:sy,sz==null?1:sz);
+    m.rotation.set(rx||0,ry||0,rz||0);par.add(m);return m;
+  };
+  const weapon=(par,sq,accent)=>{
+    const w=new T.Group();w.position.y=.17;par.add(w);
+    if(sq===16){ // مسدس
+      M(w,G.box,dark,0,.05,.08,.3,.17,.52);M(w,G.box,steel,0,.1,.42,.13,.13,.34);
+      M(w,G.box,wood,0,-.14,-.08,.2,.34,.2,.45);
+    }else if(sq===47){ // بندقية قناص
+      M(w,G.box,mat(0x4e5d3a),0,0,-.05,.17,.2,.8);
+      M(w,G.cyl,dark,0,.05,.62,.038,.72,.038,Math.PI/2);
+      M(w,G.cyl,dark,0,.2,.08,.065,.3,.065,Math.PI/2);
+      M(w,G.box,dark,0,-.17,.22,.07,.24,.07,.3);
+    }else if(sq===49){ // قوس ناري
+      const bow=M(w,new T.TorusGeometry(.36,.04,8,24,Math.PI*1.3),wood,0,.12,.22,1,1,1,0,0,Math.PI*.85);
+      bow.material=mat(0x8d5524);
+      M(w,G.cyl,mat(0xd7ccc8),0,.12,.3,.025,.78,.025,Math.PI/2);
+      M(w,G.cone,mat(0xff7043,{emissive:0xff3d00,emissiveIntensity:.9}),0,.12,.78,.09,.26,.09,Math.PI/2);
+      M(w,G.cone,mat(0xffca28,{emissive:0xff8f00,emissiveIntensity:.8,transparent:true,opacity:.85}),0,.12,.62,.14,.34,.14,Math.PI/2);
+    }else if(sq===56){ // قنبلة يدوية
+      M(w,G.sph,mat(0x33691e,{roughness:.55}),0,.08,.12,.27,.31,.27);
+      M(w,G.cyl,steel,0,.4,.12,.09,.16,.09);
+      M(w,G.torus,steel,.16,.5,.12,.11,.11,.11,0,0,.5);
+      for(let i=0;i<3;i++)M(w,G.torus,mat(0x1b3a12),0,-.05+i*.15,.12,.27,.27,.27,Math.PI/2);
+    }else if(sq===62){ // قاذف لهب
+      M(w,G.cyl,mat(0xe65100,{roughness:.5,metalness:.3}),0,.12,-.18,.2,.58,.2);
+      M(w,G.cyl,dark,0,.12,.25,.07,.55,.07,Math.PI/2);
+      M(w,G.cone,steel,0,.12,.58,.14,.24,.14,Math.PI/2);
+      M(w,G.cone,mat(0xff9100,{emissive:0xff6d00,emissiveIntensity:1.2,transparent:true,opacity:.82}),0,.12,.92,.2,.55,.2,Math.PI/2);
+    }else if(sq===64){ // مدفع كهربائي
+      M(w,G.cyl,dark,0,-.02,0,.17,.3,.17);
+      [0,.18,.36].forEach((y,i)=>M(w,G.torus,mat(0x00bcd4,{emissive:0x00acc1,emissiveIntensity:.75,metalness:.4}),0,y,0,.24-i*.035,.24-i*.035,.24-i*.035,Math.PI/2));
+      M(w,G.sph,mat(0xb2ebf2,{emissive:0x4dd0e1,emissiveIntensity:1.1}),0,.58,0,.17,.17,.17);
+    }else if(sq===87){ // قاذفة صواريخ
+      M(w,G.cyl,mat(0x556b2f,{roughness:.55}),0,.1,.05,.19,.92,.19,Math.PI/2-.18);
+      M(w,G.cone,mat(0xc62828),0,.24,.58,.15,.34,.15,Math.PI/2-.18);
+      M(w,G.torus,accent,0,.02,-.32,.2,.2,.2,0,0,0);
+      M(w,G.box,dark,0,-.2,-.1,.12,.3,.12,.25);
+    }else if(sq===93){ // مدفع نيزكي
+      M(w,G.rock,mat(0x6d4c41,{emissive:0xbf360c,emissiveIntensity:.38}),0,.22,.12,.34,.3,.34,.4,.7,.2);
+      M(w,G.rock,mat(0x8d6e63,{emissive:0xe64a19,emissiveIntensity:.3}),.28,.02,.3,.16,.14,.16,1,.3,0);
+      M(w,G.cyl,dark,0,-.12,0,.24,.24,.24);
+    }else if(sq===95){ // شعاع ليزر (صحن طائر)
+      M(w,G.sph,mat(0xb0bec5,{roughness:.3,metalness:.7}),0,.34,0,.46,.15,.46);
+      M(w,G.sph,mat(0x80deea,{roughness:.15,metalness:.2,transparent:true,opacity:.82,emissive:0x26c6da,emissiveIntensity:.45}),0,.47,0,.24,.19,.24);
+      for(let i=0;i<6;i++){const a=i*Math.PI/3;
+        M(w,G.sph,mat(0xffeb3b,{emissive:0xffc107,emissiveIntensity:1}),Math.cos(a)*.4,.29,Math.sin(a)*.4,.055,.055,.055)}
+      M(w,new T.CylinderGeometry(.07,.3,.62,16,1,true),
+        new T.MeshBasicMaterial({color:0x4dd0e1,transparent:true,opacity:.34,side:T.DoubleSide,depthWrite:false}),0,-.02,0);
+    }else{ // 98 قنبلة نووية (صاروخ)
+      M(w,G.cyl,mat(0xeceff1,{roughness:.35,metalness:.35}),0,.28,0,.17,.78,.17);
+      M(w,G.cone,mat(0xc62828),0,.86,0,.17,.42,.17);
+      M(w,G.torus,mat(0xc62828),0,.5,0,.18,.18,.18,Math.PI/2);
+      for(let i=0;i<3;i++){const a=i*Math.PI*2/3;
+        M(w,G.box,mat(0xc62828),Math.cos(a)*.2,-.08,Math.sin(a)*.2,.05,.34,.24,0,-a,0)}
+    }
+    return w;
+  };
+  const root=new T.Group();S3.towers=root;S3.towerList=[];
+  Object.keys(WAR_TOWERS).forEach((sq,idx)=>{
+    const tw=WAR_TOWERS[sq],p=xy(+sq),cx=p.x/10-.14,cz=p.y/10-.2;
+    const h=.92+tw.power/35*.58,accent=mat(S3_TFLAG[idx%S3_TFLAG.length],{roughness:.55});
+    const g=new T.Group();g.position.set(cx,0,cz);root.add(g);
+    const sh=new T.Mesh(S3.shGeo,new T.MeshBasicMaterial({map:S3.shTex,transparent:true,depthWrite:false}));
+    sh.scale.set(1.35,1,1.35);sh.position.y=.004;sh.userData.roOff=-3;g.add(sh);
+    const ring=new T.Mesh(G.ring,new T.MeshBasicMaterial({color:S3_TFLAG[idx%S3_TFLAG.length],
+      transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}));
+    ring.position.y=.018;ring.userData.roOff=-1;g.add(ring);
+    M(g,G.cyl,stoneDark,0,.07,0,.47,.14,.47);
+    M(g,G.body,stone,0,.14+h/2,0,.42,h,.42);
+    M(g,G.torus,accent,0,.22,0,.43,.43,.43,Math.PI/2);
+    M(g,G.cyl,stoneDark,0,.2+h,0,.44,.14,.44);
+    for(let i=0;i<6;i++){const a=i*Math.PI/3;
+      M(g,G.box,stone,Math.cos(a)*.37,.4+h,Math.sin(a)*.37,.17,.24,.11,0,-a,0)}
+    M(g,G.box,dark,0,.36,.38,.25,.46,.07);
+    M(g,G.sph,dark,0,.59,.38,.125,.1,.04);
+    M(g,G.box,winMat,0,.14+h*.62,.35,.14,.21,.06);
+    M(g,G.box,winMat,.35,.14+h*.45,0,.06,.18,.13);
+    // علم
+    M(g,G.cyl,wood,-.27,.62+h,-.2,.028,.92,.028);
+    const flagGeo=new T.PlaneGeometry(.46,.28);flagGeo.translate(.23,0,0);
+    const flag=new T.Mesh(flagGeo,new T.MeshStandardMaterial({color:S3_TFLAG[idx%S3_TFLAG.length],
+      side:T.DoubleSide,roughness:.7,flatShading:true}));
+    flag.position.set(-.27,.94+h,-.2);g.add(flag);
+    // برج السلاح الدوّار
+    const turret=new T.Group();turret.position.set(0,.27+h,0);turret.rotation.y=-.45;g.add(turret);
+    M(turret,G.cyl,steel,0,.02,0,.23,.18,.23);
+    weapon(turret,+sq,accent);
+    const flash=new T.Sprite(new T.SpriteMaterial({map:s3FlashTex(),transparent:true,opacity:0,
+      depthWrite:false,blending:T.AdditiveBlending}));
+    flash.position.set(0,.3,.82);flash.scale.set(.85,.85,1);flash.visible=false;flash.userData.roOff=2;turret.add(flash);
+    const ico=new T.Sprite(new T.SpriteMaterial({map:s3IconTex(tw.icon),transparent:true,depthWrite:false}));
+    ico.position.set(.46,.78+h,.08);ico.scale.set(.4,.4,1);ico.userData.roOff=2;g.add(ico);
+    const ro=Math.round(cz*100)*4-2;
+    g.traverse(o=>{o.renderOrder=ro+(o.userData.roOff||0)});
+    S3.towerList.push({sq:+sq,turret,flag,ring,flash,topY:.27+h});
+  });
+  // ديكور الحلبة حول اللوحة: صناديق وبراميل وأكياس رمل وأسلاك شائكة
+  const props=new T.Group();root.add(props);
+  const crate=(x,z,s,ry)=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry||0;props.add(g);
+    M(g,G.box,mat(0x8a6239),0,s/2,0,s,s,s);
+    M(g,G.box,mat(0x6d4c2a),0,s/2,s/2+.012,s*.92,s*.16,.025);
+    M(g,G.box,mat(0x6d4c2a),0,s/2,s/2+.012,s*.16,s*.92,.025);
+    g.traverse(o=>o.renderOrder=Math.round(z*100)*4-2)};
+  const barrel=(x,z,color)=>{const g=new T.Group();g.position.set(x,0,z);props.add(g);
+    M(g,G.cyl,mat(color,{roughness:.5,metalness:.35}),0,.3,0,.25,.6,.25);
+    [.12,.48].forEach(y=>M(g,G.torus,dark,0,y,0,.26,.26,.26,Math.PI/2));
+    g.traverse(o=>o.renderOrder=Math.round(z*100)*4-2)};
+  const sand=(x,z,ry)=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry||0;props.add(g);
+    [[-.28,0,0],[.02,.02,.05],[.3,0,0],[0,.17,.02]].forEach(([ox,oy,oz])=>
+      M(g,G.sph,mat(0xc2a878),ox,.13+oy,oz,.34,.17,.21));
+    g.traverse(o=>o.renderOrder=Math.round(z*100)*4-2)};
+  crate(-.62,-.5,.72,.4);crate(-.55,.35,.55,-.25);crate(10.62,-.42,.68,-.35);crate(10.55,9.7,.6,.3);
+  barrel(10.66,.45,0x556b2f);barrel(10.5,1.05,0x8e3b2f);barrel(-.66,9.55,0x556b2f);barrel(-.5,10.15,0x74613a);
+  sand(1.6,-.62,0);sand(5,-.66,.08);sand(8.4,-.62,-.06);sand(2.2,10.62,.05);sand(7.8,10.66,-.04);
+  for(let i=0;i<7;i++){const x=.9+i*1.35;
+    const wire=M(props,new T.TorusGeometry(.3,.022,6,20),steel,x,.3,-.72,1,1,1,0,.5,0);
+    wire.renderOrder=-290}
+  S3.sc.add(root);
+}
+function s3SyncTowers(){
+  if(!S3.ok)return;
+  const on=isTowerMode();
+  if(on&&!S3.towers)s3BuildTowers();
+  if(S3.towers)S3.towers.visible=on;
+  if(S3.towersOn!==on){S3.towersOn=on;
+    if(room&&(room.game||'snakes')==='snakes')drawArt();}
+}
+function s3TowerFlash(sq){
+  if(S3.ok&&S3.towers&&S3.towers.visible){S3.flash={sq,t0:performance.now()};s3kick()}
+}
+
 // ---------- بيدق الشخصية: لوحة (billboard) واقفة تعرض إطار الأطلس المناسب لاتجاه الحركة ----------
 const S3_PXU=.00714;   // وحدة العالم لكل بكسل من الأطلس (الشخصية بحدود 1.5 مربع طولاً)
 function s3frame(p,row,col){
@@ -1911,8 +2121,10 @@ function s3free(p){
 }
 function s3sync(){
   const wrap=$('boardWrap');
-  if(!room||(room.game||'snakes')!=='snakes'||isWar()||room.state==='lobby'||!s3init()){wrap.classList.remove('s3');return}
+  if(!room||(room.game||'snakes')!=='snakes'||isWar()||room.state==='lobby'||!s3init()){
+    wrap.classList.remove('s3');if(S3.towers)S3.towers.visible=false;return}
   wrap.classList.add('s3');
+  try{s3SyncTowers()}catch(e){console.error(e)}
   const pl=room.players,box=$('toks');
   while(S3.pawns.length>pl.length)s3free(S3.pawns.pop());
   pl.forEach((pl_,i)=>{
@@ -2001,8 +2213,35 @@ function s3tick(now){
     const turn=room&&room.state==='play'&&room.turn===i;
     p.ring.material.opacity=turn?1:.55;p.ring.scale.setScalar(turn?1.12:.95);
   });
+  let towerBusy=false;
+  if(S3.towers&&S3.towers.visible&&S3.towerList){
+    const aimSq=room&&room.mode==='war'&&room.phase==='aim'&&room.war?room.war.sq:null;
+    S3.towerList.forEach(tw=>{
+      tw.flag.rotation.y=Math.sin(now*.004+tw.sq)*.38;
+      if(tw.sq===aimSq){
+        tw.turret.rotation.y=Math.sin(now*.0035)*.95;
+        tw.ring.material.opacity=.55+.35*Math.sin(now*.011);
+        const sc=1+.09*Math.sin(now*.011);tw.ring.scale.set(sc,1,sc);
+        towerBusy=true;
+      }else{
+        tw.turret.rotation.y+=(-.45-tw.turret.rotation.y)*Math.min(1,dt*5);
+        tw.ring.material.opacity*=.82;
+      }
+      if(!S3.flash||S3.flash.sq!==tw.sq){tw.flash.visible=false;tw.turret.position.z=0}
+    });
+    if(S3.flash){
+      const tw=S3.towerList.find(t=>t.sq===S3.flash.sq),age=now-S3.flash.t0;
+      if(tw&&age<400){
+        const k=age/400;tw.flash.visible=true;
+        tw.flash.material.opacity=1-k;
+        const fs=.65+k*.75;tw.flash.scale.set(fs,fs,1);
+        tw.turret.position.z=-.09*(1-k);
+        towerBusy=true;
+      }else S3.flash=null;
+    }
+  }
   S3.r.autoClear=true;S3.r.render(S3.sc,S3.cam);
-  if(busy)S3.raf=requestAnimationFrame(s3tick);
+  if(busy||towerBusy)S3.raf=requestAnimationFrame(s3tick);
 }
 function s3ready(){if(room&&(room.game||'snakes')==='snakes'&&room.state!=='lobby')placeToks()}
 // شخصية الكلاسك (إطار الوقوف) مرسومة بلون اللاعب لتستخدم كقطعة في المعركة بدل الجندي
@@ -2097,7 +2336,7 @@ function render(){
     const d=document.createElement('span');d.className='dot';d.style.background=p.color;
     const bt=room.mode==='battle'&&p.cls!=null?' '+SBC[p.cls]+'♥'.repeat(Math.max(0,p.hp)):'';const av=tgPhotoEl(p.photo,'av')||((room.mode!=='battle'||(room.game||'snakes')==='snakes')?s3avEl(i,p):null);c.append(d,...(av?[(av.style&&p.photo&&(av.style.borderColor=p.color),av)]:[]),nameNode(p,(room.mode!=='battle'&&!av?S3_EMOJI[i%S3_EMOJI.length]+' ':''),bt+(p.online?'':' ⚠️')));decorChip(c,p);chips.appendChild(c);
   });
-  $('boardWrap').classList.toggle('war',isWar());if(isWar())drawWarBoard();
+  $('boardWrap').classList.toggle('war',isWar());$('boardWrap').classList.toggle('towers',isTowerMode());if(isWar())drawWarBoard();
   diceSkin('dice',room.turn);
   renderSbAct();renderWarAct();placeToks();fitBoard();
   const act=room.state==='play'&&room.phase==='act';
