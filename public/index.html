@@ -632,6 +632,20 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
 .sitem button:disabled{opacity:.45}
 .sitem button.alt{background:var(--panel);color:var(--text)}
 .sitem button.on{background:#2ec4b6;color:#062a27}
+.lvlbar{width:100%;max-width:560px;margin:6px auto 0;background:rgba(20,24,56,.55);border:1px solid #ffffff22;border-radius:14px;padding:7px 12px;display:flex;align-items:center;gap:10px;font-size:13px}
+.lvlbar .rk{font-weight:900;white-space:nowrap}
+.lvlbar .track{flex:1;height:10px;background:#00000055;border-radius:6px;overflow:hidden}
+.lvlbar .fill{height:100%;background:linear-gradient(90deg,#ffb703,#ff7b00);border-radius:6px;transition:width .5s}
+.lvlbar small{color:var(--muted);white-space:nowrap}
+.mrow{display:flex;align-items:center;gap:10px;background:#ffffff10;border-radius:12px;padding:9px 11px;margin:7px 0;font-size:13px}
+.mrow .tx{flex:1;min-width:0}.mrow small{display:block;color:var(--muted)}
+.mrow .track{height:7px;background:#00000055;border-radius:5px;overflow:hidden;margin-top:5px}
+.mrow .fill{height:100%;background:linear-gradient(90deg,#2ec4b6,#8ac926)}
+.mrow button{flex:none;padding:8px 12px;border-radius:11px;font-weight:800;background:var(--gold);color:#2a2100}
+.mrow button:disabled{opacity:.45}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
+.statbox{background:#ffffff10;border-radius:12px;padding:9px 11px;font-size:13px}
+.statbox b{display:block;font-size:17px}
 .dailybox{background:linear-gradient(135deg,#3b2f7a,#2d3470);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:13px}
 .dailybox .tx{flex:1;min-width:0}
 .dailybox .tx small{display:block;color:var(--muted);font-size:12px}
@@ -808,6 +822,7 @@ body.homeScr{background:
       <button class="hprof" id="hProfile" aria-label="الملف الشخصي"><span class="hava" id="pfAvatar"></span><span class="hname" id="pfName">لاعب</span></button>
     </div>
 
+    <div class="lvlbar" id="lvlBar" style="display:none"></div>
     <div class="hmid">
       <div class="hlogo">
         <svg class="moon" viewBox="0 0 200 200" aria-hidden="true"><defs><mask id="hMoonMask"><rect width="200" height="200" fill="#fff"/><circle cx="128" cy="88" r="72" fill="#000"/></mask></defs><circle cx="100" cy="100" r="88" fill="#8ff5c8" opacity=".3" mask="url(#hMoonMask)"/></svg>
@@ -825,6 +840,7 @@ body.homeScr{background:
 
     <div class="hbar">
       <button id="hFriends" aria-label="الأصدقاء"><span class="nic">👥</span><span>الأصدقاء</span><span id="badgeH"></span></button>
+      <button id="hMissions" aria-label="المهام"><span class="nic">📋</span><span>المهام</span><span id="badgeM"></span></button>
     </div>
   </section>
 
@@ -939,8 +955,9 @@ body.homeScr{background:
 <div class="modal" id="setp"><div class="card">
   <h3>⚙️ الإعدادات</h3>
   <button class="btn alt" id="setSnd">🔊 الأصوات</button>
+  <button class="btn alt" id="setNotif">🔔 الإشعارات</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 24</div>
+  <div class="ver">الإصدار 25</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -952,7 +969,14 @@ body.homeScr{background:
       <button class="idpill" id="copyId" aria-label="نسخ رقمك">رقمك <b id="myIdVal">------</b> 📋</button>
     </div>
   </div>
+  <div id="profStats"></div>
   <div id="profChars"></div>
+  <button class="btn alt" data-close>إغلاق</button>
+</div></div>
+<div class="modal" id="missp"><div class="card">
+  <h3>📋 المهام</h3>
+  <div class="sub">مهام يومية وأسبوعية تتجدد بتوقيت بغداد، كملها واستلم عملات وخبرة.</div>
+  <div id="missList"></div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="accp"><div class="card">
@@ -1033,7 +1057,7 @@ const LADDERS={1:38,4:14,9:31,21:42,28:84,36:44,51:67,71:91,80:100};
 // مود الأفعى المختبئة: الأفاعي المنكشفة فقط (السيرفر يرسلها). باقي الأوضاع تستعمل SNAKES الثابتة.
 const HID={};let snkKey='c',revealHead=null;
 // مود الحرب: 10 أبراج بأماكن وأسلحة عشوائية كل لعبة (السيرفر يرسلها بـ wtowers)
-let WAR_TOWERS={16:{id:'pistol',icon:'🔫',name:'مسدس',power:5},47:{id:'sniper',icon:'🎯',name:'بندقية قناص',power:8},49:{id:'bow',icon:'🏹',name:'قوس ناري',power:10},56:{id:'grenade',icon:'💣',name:'قنبلة يدوية',power:12},62:{id:'flame',icon:'🔥',name:'قاذف لهب',power:15},64:{id:'electric',icon:'⚡',name:'مدفع كهربائي',power:18},87:{id:'rocket',icon:'🚀',name:'قاذفة صواريخ',power:22},93:{id:'meteor',icon:'☄️',name:'مدفع نيزكي',power:26},95:{id:'laser',icon:'🛸',name:'شعاع ليزر',power:30},98:{id:'nuke',icon:'☢️',name:'قنبلة نووية',power:35}};
+let WAR_TOWERS={};   // تجي من السيرفر كل لعبة (wtowers) — ما نرسم أبراج وهمية قبل وصولها
 let WAR_SUPPLY=[];
 const isTowerMode=()=>!!room&&(room.game||'snakes')==='snakes'&&room.mode==='war';
 function snk(){if(isTowerMode())return{};return room&&(room.game||'snakes')==='snakes'&&room.mode==='hidden'?HID:SNAKES}
@@ -1535,6 +1559,7 @@ let social=null,pendingInvite=null,winShown=false,inviteQueue=[],curGame='snakes
 let extraFor=-1,ws,room=null,disp=[],animating=false,queue=Promise.resolve(),wantRoom=null,retry=null;
 
 let wallet=null,CAT={},wOff=0,shopTab='perm',walletAsked=false;
+let profile=null;
 
 function connect(){
   const proto=location.protocol==='https:'?'wss':'ws';
@@ -1648,6 +1673,8 @@ async function handle(m){
     if(m.mode==='hidden'&&(m.game||'snakes')==='snakes')(m.hs||[]).forEach(a=>{HID[a[0]]=a[1]});
     BUSH=(m.mode==='hidden'&&(m.game||'snakes')==='snakes')?(m.bush||[]):[];EYES=m.eyes||[];
     if(m.wtowers)WAR_TOWERS=m.wtowers;
+    else if(m.mode==='war'&&m.state==='play'&&!window._warVerWarn){window._warVerWarn=1;
+      toast('⚠️ نسخة السيرفر قديمة: حدّث server.js وsnakes_war.js وpublic/index.html كلها وانشر من جديد')}
     WAR_SUPPLY=m.wsupply||[];
     syncSnakes();renderEyes();
     if(m.state!=='done')$('winCoins').classList.remove('on');
@@ -1752,7 +1779,7 @@ async function handle(m){
     $('onlineN').textContent=m.friends.filter(f=>f.online).length||'';
     $('myIdBig').textContent=m.me.id;
     updProfile();
-    if(m.requests.length>prev){toast('📩 وصلك طلب صداقة جديد');sfx.ding()}
+    if(m.requests.length>prev){toast('📩 وصلك طلب صداقة جديد');sfx.ding();notifySys('📩 طلب صداقة جديد','وصلك طلب صداقة بكعدة بلي')}
     if($('addp').classList.contains('on'))renderAdd();
     if($('pick').classList.contains('on'))renderPick();
     updAccBadge();if($('accp').classList.contains('on'))renderAcc();
@@ -1765,12 +1792,21 @@ async function handle(m){
     location.reload();
   }else if(m.t==='auth_fail'){
     authStop();toast(m.msg||'فشل تسجيل الدخول');
+  }else if(m.t==='profile'){
+    profile=m;renderLvlBar();renderProfStats();
+    if($('missp').classList.contains('on'))renderMissions();
+  }else if(m.t==='progress'){
+    if(m.xp)toast('⭐ +'+m.xp+' خبرة'+(m.win?' (فوز!)':''));
+    if(m.levelUp){toast('🎉 صعدت للمستوى '+m.levelUp+'!');sfx.ding();notifySys('⭐ صعدت مستوى!','وصلت للمستوى '+m.levelUp)}
+    (m.missionsDone||[]).forEach(t=>{toast('📋 كملت مهمة: '+t+' — استلمها من المهام');notifySys('📋 كملت مهمة',t)});
+  }else if(m.t==='friend_online'){
+    toast('👥 '+m.name+' صار متصلاً');notifySys('👥 صديقك دخل اللعبة',m.name+' صار متصلاً');
   }else if(m.t==='wallet'){
     onWallet(m);
   }else if(m.t==='reward'){
     onReward(m);
   }else if(m.t==='invite'){
-    pendingInvite=m;sfx.ding();
+    pendingInvite=m;sfx.ding();notifySys('📨 دعوة لعب',m.from.name+' يدعوك للعب');
     $('invText').textContent=m.from.name+' يدعوك للعب '+(m.game==='mheibes'?'محيبس 💍':m.game==='mafia'?'مافيا 🕵️':m.game==='ludo'?(m.mode==='quick'?'لودو سريع ⚡':m.mode==='battle'?'لودو معركة ⚔️':'لودو 🎲'):(m.mode==='battle'?'حية ودرج معركة ⚔️':m.mode==='hidden'?'حية ودرج أفعى مختبئة 🕵️':m.mode==='war'?'حية ودرج حرب الأبراج 🏰':'حية ودرج 🐍'))+' (حتى '+m.max+' لاعبين)';
     $('inv').classList.add('on');
   }else if(m.t==='mnarr'){
@@ -2253,7 +2289,7 @@ function s3BuildTowers(){
     }
   });
   Object.keys(WAR_TOWERS).forEach((sq,idx)=>{
-    const tw=WAR_TOWERS[sq],p=xy(+sq),cx=p.x/10-.14,cz=p.y/10-.2;
+    const tw=WAR_TOWERS[sq],p=xy(+sq),cx=p.x/10,cz=p.y/10;   // البرج بوسط خانته بالضبط
     const h=.92+tw.power/35*.58,accent=mat(S3_TFLAG[idx%S3_TFLAG.length],{roughness:.55});
     const g=new T.Group();g.position.set(cx,0,cz);root.add(g);
     const sh=new T.Mesh(S3.shGeo,new T.MeshBasicMaterial({map:S3.shTex,transparent:true,depthWrite:false}));
@@ -2696,6 +2732,7 @@ function placeToks(){
     if(!t){t=document.createElement('div');t.className='tok';box.appendChild(t)}
     const n=disp[i]||0,pt=n?xy(n):{x:-6,y:105+i*0};
     let ox=0,oy=0,sz='';
+    if(isTowerMode()&&n&&WAR_TOWERS[n]){ox=2.6;oy=2.6;sz='4.6%'}
     if(isWar()&&p.cls!=null){
       ox=((i%3)-1)*2.4;oy=(Math.floor(i/3)-.5)*2.6;
     }else if(n){
@@ -3943,6 +3980,117 @@ function sendChat(){const v=$('chatIn').value.trim();if(!v)return;if(chatBlocked
 $('chatSend').onclick=sendChat;
 $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
 
+// ---------- المستوى والمهام وملف اللاعب والإشعارات ----------
+function renderLvlBar(){
+  const bar=$('lvlBar');if(!bar||!profile)return;
+  bar.style.display='flex';
+  const pct=profile.need?Math.min(100,Math.round(profile.into/profile.need*100)):0;
+  bar.innerHTML='';
+  const rk=document.createElement('span');rk.className='rk';
+  rk.textContent=profile.rankIc+' '+profile.rank+' · مستوى '+profile.level;
+  const track=document.createElement('div');track.className='track';
+  const fill=document.createElement('div');fill.className='fill';fill.style.width=pct+'%';
+  track.appendChild(fill);
+  const sm=document.createElement('small');sm.textContent=profile.into+'/'+profile.need+' XP';
+  bar.append(rk,track,sm);
+  const ready=(profile.missions||[]).filter(x=>x.done&&!x.claimed).length;
+  $('badgeM').textContent=ready||'';
+}
+function renderMissions(){
+  const box=$('missList');box.innerHTML='';
+  if(!profile){box.textContent='جاري التحميل...';return}
+  ['daily','weekly'].forEach(kind=>{
+    const h=document.createElement('h4');h.textContent=kind==='daily'?'📅 مهام اليوم':'🗓️ مهام الأسبوع';
+    h.style.margin='12px 0 4px';box.appendChild(h);
+    profile.missions.filter(x=>x.kind===kind).forEach(m=>{
+      const row=document.createElement('div');row.className='mrow';
+      const ic=document.createElement('span');ic.textContent=m.ic;ic.style.fontSize='22px';
+      const txd=document.createElement('div');txd.className='tx';
+      const t1=document.createElement('div');t1.textContent=m.text;
+      const t2=document.createElement('small');
+      t2.textContent=m.prog+'/'+m.goal+' · الجائزة '+m.coins+' 🪙 + '+m.xp+' خبرة';
+      const track=document.createElement('div');track.className='track';
+      const fill=document.createElement('div');fill.className='fill';
+      fill.style.width=Math.min(100,m.prog/m.goal*100)+'%';track.appendChild(fill);
+      txd.append(t1,t2,track);
+      const btn=document.createElement('button');
+      btn.textContent=m.claimed?'استلمتها ✓':m.done?'استلم':'لسه';
+      btn.disabled=m.claimed||!m.done;
+      btn.onclick=()=>{btn.disabled=true;tx({t:'mission_claim',id:m.id})};
+      row.append(ic,txd,btn);box.appendChild(row);
+    });
+  });
+}
+function renderProfStats(){
+  const box=$('profStats');if(!box||!profile)return;
+  box.innerHTML='';
+  const head=document.createElement('div');head.className='lvlbar';head.style.display='flex';
+  const pct=profile.need?Math.min(100,Math.round(profile.into/profile.need*100)):0;
+  head.innerHTML='<span class="rk"></span><div class="track"><div class="fill"></div></div><small></small>';
+  head.querySelector('.rk').textContent=profile.rankIc+' '+profile.rank+' · مستوى '+profile.level;
+  head.querySelector('.fill').style.width=pct+'%';
+  head.querySelector('small').textContent=profile.into+'/'+profile.need+' XP';
+  box.appendChild(head);
+  const grid=document.createElement('div');grid.className='statgrid';
+  const add=(label,val)=>{const d=document.createElement('div');d.className='statbox';
+    const b=document.createElement('b');b.textContent=val;d.append(b,document.createTextNode(label));grid.appendChild(d)};
+  add('مباراة لعبتها',profile.games);
+  add('فوز ('+profile.rate+'٪)',profile.wins);
+  add('أطول سلسلة انتصارات 🔥',profile.bestStreak);
+  add('ضربات أبراج 🏰',profile.war.shots);
+  Object.values(profile.stats).forEach(st=>add(st.name+': فوز '+st.rate+'٪',st.wins+'/'+st.games));
+  add('أقوى ضربة برج 💥','−'+profile.war.best);
+  add('إرجاع سبّبته بالأبراج',profile.war.damage);
+  add('أبراج احتليتها 🚩',profile.war.captures);
+  box.appendChild(grid);
+}
+let notifPref=localStorage.getItem('sl_notif')!=='0';
+function notifySys(title,body){
+  if(!notifPref)return;
+  try{
+    if('Notification' in window&&Notification.permission==='granted'&&document.hidden)
+      new Notification(title,{body,icon:'/icon-192.png'});
+  }catch(e){}
+  try{if(navigator.vibrate&&document.hidden)navigator.vibrate([120,60,120])}catch(e){}
+}
+function updNotifBtn(){
+  const b=$('setNotif');if(!b)return;
+  const perm=('Notification' in window)?Notification.permission:'unsupported';
+  b.textContent=!notifPref?'🔕 الإشعارات: مطفية'
+    :perm==='granted'?'🔔 الإشعارات: شغالة'
+    :perm==='denied'?'🔕 الإشعارات محظورة من المتصفح'
+    :'🔔 فعّل الإشعارات';
+}
+$('setNotif').onclick=async()=>{
+  if(!notifPref){notifPref=true;localStorage.setItem('sl_notif','1')}
+  else if('Notification' in window&&Notification.permission==='granted'){
+    notifPref=false;localStorage.setItem('sl_notif','0');
+  }
+  if(notifPref&&'Notification' in window&&Notification.permission==='default'){
+    try{await Notification.requestPermission()}catch(e){}
+  }
+  registerPush();
+  updNotifBtn();
+  toast(notifPref?'🔔 الإشعارات شغالة: دعوات وأصدقاء ومهام':'🔕 طفّيت الإشعارات');
+};
+updNotifBtn();
+// إشعارات Push بالتطبيق (Capacitor) إذا توفرت الإضافة
+async function registerPush(){
+  try{
+    const Cap=window.Capacitor;
+    const PN=Cap&&Cap.Plugins&&Cap.Plugins.PushNotifications;
+    if(!PN||!notifPref)return;
+    let perm=await PN.checkPermissions();
+    if(perm.receive!=='granted')perm=await PN.requestPermissions();
+    if(perm.receive!=='granted')return;
+    PN.removeAllListeners&&PN.removeAllListeners();
+    PN.addListener('registration',t=>{if(t&&t.value)tx({t:'push_token',token2:t.value})});
+    await PN.register();
+  }catch(e){}
+}
+setTimeout(registerPush,2500);
+$('hMissions').onclick=()=>{tx({t:'profile_get'});renderMissions();$('missp').classList.add('on')};
+
 // ---------- المتجر والعملات ----------
 const SLOT_NAMES={color:'🎨 ألوان الأسماء',title:'🏷️ الألقاب',dice:'🎲 مظاهر النرد',frame:'🖼️ الإطارات',aura:'✨ التوهج'};
 const SLOT_ORDER=['color','title','dice','frame','aura',null];
@@ -3953,7 +4101,7 @@ function nameNode(p,pre,post){
   w.append(document.createTextNode((pre||'')+titleOf(p)));
   n.textContent=p?p.name:'؟';
   if(L&&L.color&&CAT[L.color])n.className='nm-'+L.color;
-  w.append(n,document.createTextNode(post||''));return w;
+  w.append(n,document.createTextNode((p&&p.level?' '+(p.rankIc||'')+p.level:'')+(post||'')));return w;
 }
 function nmEl(cls,p,pre,post){const s=document.createElement('span');if(cls)s.className=cls;s.append(nameNode(p,pre,post));return s}
 function decorChip(c,p){const L=p&&p.look;if(!L)return;if(L.frame&&CAT[L.frame])c.classList.add('fr-'+L.frame);if(L.aura&&CAT[L.aura])c.classList.add('au-'+L.aura)}
@@ -4080,7 +4228,7 @@ function renderProf(){
 $('hSet').onclick=()=>$('setp').classList.add('on');
 $('setSnd').onclick=()=>{$('setp').classList.remove('on');renderSnd();$('sndp').classList.add('on')};
 $('hAccount').addEventListener('click',()=>$('setp').classList.remove('on'));
-$('hProfile').onclick=()=>{renderProf();$('profp').classList.add('on')};
+$('hProfile').onclick=()=>{tx({t:'profile_get'});renderProf();renderProfStats();$('profp').classList.add('on')};
 $('gemPill').onclick=()=>toast('💎 الجواهر قريباً');
 $('nameIn').addEventListener('input',updProfile);
 document.querySelectorAll('#profp [data-close]').forEach(b=>b.addEventListener('click',updProfile));
