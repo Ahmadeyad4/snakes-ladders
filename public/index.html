@@ -922,7 +922,7 @@ body.homeScr{background:
       <div id="toks"></div>
       <div id="sTraps"></div>
       <div id="sFx"></div>
-    </div><canvas id="s3d" aria-hidden="true"></canvas><button id="camBtn" type="button">🎥 متابعة</button></div>
+    </div><canvas id="s3d" aria-hidden="true"></canvas><button id="camBtn" type="button">🎥 تتابعني</button></div>
     <div id="ctrl">
       <button id="dice" type="button" aria-label="ارمِ النرد">⚀</button>
       <div id="sSide"><div id="sStat"></div><div id="sbAct"></div></div>
@@ -945,7 +945,7 @@ body.homeScr{background:
   <h3>⚙️ الإعدادات</h3>
   <button class="btn alt" id="setSnd">🔊 الأصوات</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 20</div>
+  <div class="ver">الإصدار 21</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1164,7 +1164,8 @@ Object.assign(sfx,{   // أصوات مود الحرب (الأبراج)
     else if(pw>=15){noise(.55,.9,0,500);tone(95,.6,'sawtooth',.28,0,28);if(navigator.vibrate)navigator.vibrate([80,40,120])}
     else if(pw>=10){noise(.3,.8,0,900);tone(160,.35,'square',.2,0,45)}
     else sfx.shot();
-  }
+  },
+  amb(){for(let i=0;i<6;i++){tone(i%2?880:660,.16,'triangle',.12,i*.17)}}
 });
 Object.assign(sfx,{   // أصوات الأفعى المختبئة
   hiss(){noise(.8,.3,0,5200);tone(1700,.6,'sawtooth',.02,0,800)},
@@ -1618,7 +1619,10 @@ async function handle(m){
     render();
   }else if(m.t==='move'){
     animating=true;render();
-    if(isTowerMode()){S3.followPawn=m.i;S3.camVT=6.3;s3kick()}
+    if(isTowerMode()){
+      if(S3.camMode==='follow'||(S3.camMode==='mine'&&room&&m.i===room.you)){S3.followPawn=m.i;S3.camVT=5.4;s3kick()}
+      else s3CamFull();
+    }
     diceSkin('dice',m.i);sfx.dice();setDie('dice',m.dice,true);
     for(let k=0;k<9;k++){sfx.rattle();await sleep(75)}
     sfx.land();
@@ -1660,23 +1664,36 @@ async function handle(m){
     animating=true;render();
     const tp=xy(m.sq),a=[tp.x,tp.y-4],b=sPct(Math.max(1,m.from));
     const sh=room&&room.players[m.i]?room.players[m.i].name:'',tg=room&&room.players[m.target]?room.players[m.target].name:'';
+    const involved=room&&(m.i===room.you||m.target===room.you);
+    const camClose=isTowerMode()&&(S3.camMode==='follow'||(S3.camMode==='mine'&&involved));
     if(isTowerMode()){
-      const tq=xy(Math.max(1,m.from)),dist=Math.hypot(tp.x-tq.x,tp.y-tq.y)/10;
-      S3.followPawn=null;
-      s3CamTo((tp.x+tq.x)/20,(tp.y+tq.y)/20,Math.min(10.5,Math.max(6.2,dist+3.6)));
+      if(camClose){
+        const tq=xy(Math.max(1,m.from)),dist=Math.hypot(tp.x-tq.x,tp.y-tq.y)/10;
+        S3.followPawn=null;
+        s3CamTo((tp.x+tq.x)/20,(tp.y+tq.y)/20,Math.min(10.5,Math.max(6,dist+3.6)));
+      }else s3CamFull();
     }
+    // السلاح يتوجه على اللاعب الهدف أولاً، بعدين يرمي
+    const can3=S3.ok&&S3.towers&&S3.towers.visible;
+    if(can3){try{s3AimTower(m.sq,m.from)}catch(e){}await sleep(360)}
     let fx3=false;try{fx3=s3ShotFx(m.sq,m.target,m.from);s3TowerFlash(m.sq)}catch(e){}
     if(!fx3)sTracer(a,b);
-    sfx.wshot(m.power);await sleep(260);
+    sfx.wshot(m.power);await sleep(300);
     if(!fx3)sBurst(b,m.power>=22?'mine':'hit');
     sHurt(m.target);
-    if(isTowerMode()){S3.followPawn=m.target;S3.camVT=6.3;s3kick()}
     const tk=$('toks').children[m.target];if(tk){tk.classList.remove('kb');void tk.offsetWidth;tk.classList.add('kb');setTimeout(()=>tk.classList.remove('kb'),600)}
     if(m.power>=15)sQuake();
     if(room&&m.target===room.you&&navigator.vibrate)navigator.vibrate([70,40,90]);
     toast(m.icon+' '+sh+' ضرب '+tg+' بـ'+m.name+' ورجّعه من '+m.from+' إلى '+m.to+' (−'+m.power+')');
-    await sleep(650);
-    if(m.to>0)await slide(m.target,m.to);else{disp[m.target]=0;placeToks();await sleep(800)}
+    await sleep(430);
+    if(camClose){S3.followPawn=m.target;S3.camVT=5.6;s3kick()}
+    // الإسعاف تجي تنقل المضروب لخانته الجديدة
+    let ambDone=false;
+    try{ambDone=await s3Ambulance(m.target,m.from,m.to)}catch(e){console.error(e)}
+    if(S3.towerList){const tw=S3.towerList.find(t=>t.sq===m.sq);if(tw)tw.aimAngle=null}
+    if(!ambDone){
+      if(m.to>0)await slide(m.target,m.to);else{disp[m.target]=0;placeToks();await sleep(800)}
+    }
     S3.followPawn=null;
     animating=false;render();
   }else if(m.t==='lroll'){
@@ -1886,7 +1903,7 @@ function s3avEl(i,p){
   const im=document.createElement('img');im.className='av';im.src=S3C.av[k];im.alt='';im.style.borderColor=p.color;return im;
 }
 const S3={ok:false,fail:false,pawns:[],raf:0,last:0,N:10,Hc:6,K:1.05,M:{l:1,r:1,t:1.3,b:.85},
-  camMode:'follow',camF:{x:5,z:4.775},camT:{x:5,z:4.775},camV:12,camVT:12,followPawn:null};
+  camMode:'mine',camF:{x:5,z:4.775},camT:{x:5,z:4.775},camV:12,camVT:12,followPawn:null};
 function s3init(){
   if(S3.ok)return true;
   if(S3.fail||!window.THREE||!window.CHARS||!window.CHARS.length)return false;   // بدون شخصيات: اللعبة ترجع للقطع العادية
@@ -1922,7 +1939,10 @@ function s3init(){
 // إسقاط مائل: مستوى اللوحة يطابق المربع تماماً، والشخصيات واقفة عمودياً وتتغطّى بعضها صح
 function s3CamClamp(f,v){
   const vh=v*12.15/12;
-  return {x:Math.min(11-v/2,Math.max(v/2-1,f.x)),z:Math.min(10.85-vh/2,Math.max(vh/2-1.3,f.z))};
+  return {x:Math.min(10.9-v/2,Math.max(v/2-.9,f.x)),z:Math.min(10.9-vh/2,Math.max(vh/2-1.1,f.z))};
+}
+function s3CamFull(){
+  S3.followPawn=null;S3.camT={x:5,z:4.775};S3.camVT=12;s3kick();
 }
 function s3CamApply(){
   if(!S3.ok)return;
@@ -1937,7 +1957,7 @@ function s3CamApply(){
   if(cam.projectionMatrixInverse.invert)cam.projectionMatrixInverse.invert();else cam.projectionMatrixInverse.getInverse(cam.projectionMatrix);
 }
 function s3CamTo(x,z,view,force){
-  if(S3.camMode!=='follow'&&!force)return;
+  if(S3.camMode==='full'&&!force)return;
   if(view)S3.camVT=view;
   S3.camT=s3CamClamp({x,z},S3.camVT);
   s3kick();
@@ -1951,9 +1971,16 @@ function s3CamPawnPos(i){
 }
 function s3CamTurn(force){
   if(!isTowerMode()||!room)return;
-  if(room.state==='done'&&room.winner>=0){const q=s3CamPawnPos(room.winner);s3CamTo(q.x,q.z,5.6,force);return}
-  if(room.phase==='aim'&&room.war){const q=xy(room.war.sq);s3CamTo(q.x/10,q.y/10,7.4,force);return}
-  const q=s3CamPawnPos(room.turn);s3CamTo(q.x,q.z,6.4,force);
+  if(S3.camMode==='full'){s3CamFull();return}
+  const mine=S3.camMode==='mine';
+  if(room.state==='done'&&room.winner>=0){
+    if(mine&&room.winner!==room.you){s3CamFull();return}
+    const q=s3CamPawnPos(room.winner);s3CamTo(q.x,q.z,5.2,force);return}
+  if(room.phase==='aim'&&room.war){
+    if(mine&&room.war.i!==room.you){s3CamFull();return}
+    const q=xy(room.war.sq);s3CamTo(q.x/10,q.y/10,mine?6.2:6.8,force);return}
+  if(mine&&room.turn!==room.you){s3CamFull();return}
+  const q=s3CamPawnPos(room.turn);s3CamTo(q.x,q.z,mine?5.2:5.8,force);
 }
 function s3resize(){
   if(!S3.ok)return;
@@ -2241,6 +2268,34 @@ function s3BuildTowers(){
   for(let i=0;i<7;i++){const x=.9+i*1.35;
     const wire=M(props,new T.TorusGeometry(.3,.022,6,20),steel,x,.3,-.72,1,1,1,0,.5,0);
     wire.renderOrder=-290}
+  // ===== سيارة الإسعاف: تجي تنقل المضروب لخانته الجديدة =====
+  const amb=new T.Group();amb.visible=false;root.add(amb);
+  const ambWhite=mat(0xf7f9fa,{roughness:.35,metalness:.15}),
+    ambRed=mat(0xd32f2f,{roughness:.45}),ambGlass=mat(0x263238,{roughness:.2,metalness:.5});
+  M(amb,G.box,ambWhite,-.18,.48,0,1.05,.58,.58);              // جسم الإسعاف
+  M(amb,G.box,ambWhite,.55,.38,0,.48,.4,.56);                 // الكابينة
+  M(amb,G.box,ambGlass,.72,.5,0,.2,.24,.5);                   // الجامة الأمامية
+  M(amb,G.box,ambRed,-.18,.34,0,1.07,.13,.6);                 // شريط أحمر
+  M(amb,G.box,ambRed,.56,.24,0,.5,.1,.58);
+  [.3,-.3].forEach(z=>{                                        // صليب أحمر على الجانبين
+    M(amb,G.box,ambRed,-.18,.56,z,.13,.34,.03);
+    M(amb,G.box,ambRed,-.18,.56,z,.34,.13,.03);
+  });
+  M(amb,G.box,mat(0xcfd8dc),-.2,.82,0,.85,.07,.44);           // نقّالة على السطح
+  M(amb,G.box,mat(0xffffff),-.52,.88,0,.22,.09,.34);          // مخدة
+  const sirenR=mat(0xff1744,{emissive:0xff1744,emissiveIntensity:1.4});
+  const sirenB=mat(0x2979ff,{emissive:0x2979ff,emissiveIntensity:.25});
+  M(amb,G.box,sirenR,.45,.66,.15,.2,.13,.2);
+  M(amb,G.box,sirenB,.45,.66,-.15,.2,.13,.2);
+  M(amb,G.sph,winMat,.8,.34,.18,.07,.07,.07);
+  M(amb,G.sph,winMat,.8,.34,-.18,.07,.07,.07);
+  const ambWheels=[];
+  [[.48,.3],[.48,-.3],[-.48,.3],[-.48,-.3]].forEach(([x,z])=>{
+    const w=M(amb,G.cyl,dark,x,.17,z,.17,.11,.17,Math.PI/2);
+    ambWheels.push(w);
+    M(amb,G.cyl,steel,x,.17,z+(z>0?.045:-.045),.08,.04,.08,Math.PI/2);
+  });
+  S3.amb={group:amb,wheels:ambWheels,sirenR,sirenB};
   root.traverse(o=>{
     if(o.isMesh&&o.material&&!o.material.transparent){
       o.receiveShadow=true;
@@ -2257,7 +2312,7 @@ function s3SyncTowers(){
   if(S3.towersOn!==on){S3.towersOn=on;
     if(room&&(room.game||'snakes')==='snakes')drawArt();
     s3resize();
-    if(on&&S3.camMode==='follow'){s3CamTurn(true);S3.camF={...S3.camT};S3.camV=S3.camVT;s3CamApply()}
+    if(on){s3CamTurn(true);S3.camF={...S3.camT};S3.camV=S3.camVT;s3CamApply()}
   }
 }
 function s3TowerFlash(sq){
@@ -2281,12 +2336,55 @@ function s3ShotFx(sq,target,fromPos){
   S3.shotFx={t0:performance.now(),group,line,proj,impact,start,end};
   s3kick();return true;
 }
+function s3AimTower(sq,fromPos){
+  if(!S3.towerList)return;
+  const tw=S3.towerList.find(t=>t.sq===sq);if(!tw)return;
+  const q=xy(Math.max(1,fromPos));
+  tw.aimAngle=Math.atan2(q.x/10-tw.cx,q.y/10-tw.cz);
+  s3kick();
+}
+async function s3Ambulance(target,from,to){
+  if(!S3.ok||!S3.amb||!S3.towers||!S3.towers.visible)return false;
+  const amb=S3.amb,g=amb.group;
+  const cellPos=n=>n>0?{x:xy(n).x/10,z:xy(n).y/10}:{x:.6+target*.62,z:10.3};
+  const A=cellPos(from),B=cellPos(to);
+  const entry={x:A.x<5?-1.5:11.5,z:A.z},exit={x:B.x<5?-1.5:11.5,z:B.z};
+  const pawn=S3.pawns[target];
+  const drive=async(p0,p1,dur,carry)=>{
+    const dx=p1.x-p0.x,dz=p1.z-p0.z;
+    g.rotation.y=Math.atan2(-dz,dx);
+    const t0=performance.now();
+    while(true){
+      const k=Math.min(1,(performance.now()-t0)/dur),e=k*k*(3-2*k);
+      const x=p0.x+dx*e,z=p0.z+dz*e;
+      g.position.set(x,Math.abs(Math.sin(k*Math.PI*7))*.015,z);
+      const ro=Math.round(z*100)*4-1;
+      g.traverse(o=>o.renderOrder=ro);
+      if(carry&&pawn){pawn.cx=x-.18;pawn.cz=z;pawn.tx=pawn.cx;pawn.tz=pawn.cz}
+      s3kick();
+      if(k>=1)break;
+      await sleep(16);
+    }
+  };
+  g.visible=true;
+  try{sfx.amb()}catch(e){}
+  await drive(entry,A,620,false);
+  await sleep(240);                       // تحميل المضروب على النقّالة
+  if(pawn)pawn.liftY=.62;
+  await drive(A,B,Math.max(650,Math.hypot(B.x-A.x,B.z-A.z)*150),true);
+  if(pawn)pawn.liftY=0;
+  disp[target]=to;placeToks();
+  await sleep(200);
+  await drive(B,exit,520,false);
+  g.visible=false;s3kick();
+  return true;
+}
 $('camBtn').onclick=()=>{
-  S3.camMode=S3.camMode==='follow'?'full':'follow';
-  $('camBtn').textContent=S3.camMode==='follow'?'🎥 متابعة':'🎥 كاملة';
-  if(S3.camMode==='full'){S3.followPawn=null;S3.camT={x:5,z:4.775};S3.camVT=12;s3kick()}
-  else s3CamTurn(true);
-  toast(S3.camMode==='follow'?'🎥 الكاميرا تتابع صاحب الدور':'🎥 الحلبة كاملة');
+  S3.camMode=S3.camMode==='mine'?'full':S3.camMode==='full'?'follow':'mine';
+  $('camBtn').textContent=S3.camMode==='mine'?'🎥 تتابعني':S3.camMode==='full'?'🎥 كاملة':'🎥 تتابع الدور';
+  s3CamTurn(true);
+  toast(S3.camMode==='mine'?'🎥 الكاميرا تتابعك بدورك، والحلبة كاملة بدور الخصم'
+    :S3.camMode==='full'?'🎥 الحلبة كاملة دائماً':'🎥 الكاميرا تتابع صاحب الدور');
 };
 
 // ---------- بيدق الشخصية: لوحة (billboard) واقفة تعرض إطار الأطلس المناسب لاتجاه الحركة ----------
@@ -2402,14 +2500,14 @@ function s3tick(now){
     s3frame(p,row,col);
     p.mesh.rotation.z=tilt;p.body.position.y=y+bob;
     p.sc+=(p.sct-p.sc)*Math.min(1,dt*10);p.root.scale.setScalar(p.sc*.92*swk);
-    p.root.position.set(p.cx,0,p.cz);
+    p.root.position.set(p.cx,p.liftY||0,p.cz);
     p.mesh.renderOrder=Math.max(0,Math.round(p.cz*100))*4;
     p.sh.scale.setScalar(Math.max(.4,1-y*1.5));
     const turn=room&&room.state==='play'&&room.turn===i;
     p.ring.material.opacity=turn?1:.55;p.ring.scale.setScalar(turn?1.12:.95);
   });
   let camBusy=false;
-  if(isTowerMode()&&S3.camMode==='follow'&&S3.followPawn!=null){
+  if(isTowerMode()&&S3.camMode!=='full'&&S3.followPawn!=null){
     const q=s3CamPawnPos(S3.followPawn);S3.camT=s3CamClamp(q,S3.camVT);
   }
   {
@@ -2437,7 +2535,13 @@ function s3tick(now){
     const aimSq=room&&room.mode==='war'&&room.phase==='aim'&&room.war?room.war.sq:null;
     S3.towerList.forEach(tw=>{
       tw.flag.rotation.y=Math.sin(now*.004+tw.sq)*.38;
-      if(tw.sq===aimSq){
+      if(tw.aimAngle!=null){
+        let diff=tw.aimAngle-tw.turret.rotation.y;
+        diff=Math.atan2(Math.sin(diff),Math.cos(diff));
+        tw.turret.rotation.y+=diff*Math.min(1,dt*9);
+        if(Math.abs(diff)>.02)towerBusy=true;
+        tw.ring.material.opacity=.8;
+      }else if(tw.sq===aimSq){
         tw.turret.rotation.y=Math.sin(now*.0035)*.95;
         tw.ring.material.opacity=.55+.35*Math.sin(now*.011);
         const sc=1+.09*Math.sin(now*.011);tw.ring.scale.set(sc,1,sc);
@@ -2458,6 +2562,13 @@ function s3tick(now){
         towerBusy=true;
       }else S3.flash=null;
     }
+  }
+  if(S3.amb&&S3.amb.group.visible){
+    const on=Math.floor(now/170)%2===0;
+    S3.amb.sirenR.emissiveIntensity=on?1.8:.2;
+    S3.amb.sirenB.emissiveIntensity=on?.2:1.8;
+    S3.amb.wheels.forEach(w=>w.rotation.z-=dt*9);
+    towerBusy=true;
   }
   S3.r.autoClear=true;S3.r.render(S3.sc,S3.cam);
   if(busy||towerBusy||camBusy)S3.raf=requestAnimationFrame(s3tick);
