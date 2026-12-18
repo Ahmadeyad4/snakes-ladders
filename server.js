@@ -9,7 +9,7 @@ const wr = require('./snakes_war');
 const economy = require('./economy');
 const progress = require('./progress');
 const push = require('./push');
-const APP_VER = 28;
+const APP_VER = 29;
 const auth = require('./auth');
 let ludo = null;
 try { ludo = require('./ludo'); } catch (e) { console.error('ludo.js غير موجود، لعبة لودو معطلة:', e.message); }
@@ -1025,7 +1025,7 @@ wss.on('connection', (ws, req) => {
       if (ws.room) detach(ws);
       const game = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mafia' && mafia ? 'mafia' : (m.game === 'mheibes' && mheibes ? 'mheibes' : 'snakes'));
       const max = game === 'ludo' ? 4 : (game === 'mafia' ? mafia.MAX : (game === 'mheibes' ? mheibes.MAX : (m.max === 6 ? 6 : 4)));
-      const mode = (game === 'ludo' && (m.mode === 'quick' || m.mode === 'battle')) || (game === 'snakes' && (m.mode === 'battle' || m.mode === 'hidden' || m.mode === 'war')) ? m.mode : 'classic';
+      const mode = (game === 'ludo' && m.mode === 'quick') || (game === 'snakes' && (m.mode === 'hidden' || m.mode === 'war')) ? m.mode : 'classic';   // وضع المعركة (جنود وقدرات) محذوف
       const room = { code: makeCode(), max, game, mode, players: [], state: 'lobby', host: 0, turn: 0, winner: -1, timer: null, emptySince: null };
       const player = { token, name: ws.user ? ws.user.name : cleanName(m.name), color: COLORS[0], pos: 0, ws: null, pick: validCls(m.cls) };
       setChar(room, player, m.char);
@@ -1082,7 +1082,7 @@ wss.on('connection', (ws, req) => {
       if (!token || !ws.user) return;
       if (ws.room) detach(ws);
       const rgame = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mafia' && mafia ? 'mafia' : (m.game === 'mheibes' && mheibes ? 'mheibes' : 'snakes'));
-      const rmode = (rgame === 'ludo' && (m.mode === 'quick' || m.mode === 'battle')) || (rgame === 'snakes' && (m.mode === 'battle' || m.mode === 'hidden' || m.mode === 'war')) ? m.mode : 'classic';
+      const rmode = (rgame === 'ludo' && m.mode === 'quick') || (rgame === 'snakes' && (m.mode === 'hidden' || m.mode === 'war')) ? m.mode : 'classic';
       let room = null;
       for (const r of rooms.values()) {
         if (r.pub && (r.game || 'snakes') === rgame && (r.mode || 'classic') === rmode && r.state === 'lobby' && r.players.length < r.max && !r.players.some(p => p.token === token)) { room = r; break; }
