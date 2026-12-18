@@ -32,7 +32,8 @@ function genTowers(ladders) {
   Object.keys(ladders || {}).forEach(sq => { banned.add(+sq); banned.add(ladders[sq]); });
   const squares = [];
   for (let band = 0; band < 10; band++) {
-    const lo = band === 0 ? 12 : band * 10 + 2, hi = band * 10 + 9;
+    // تقسيم 12..99 إلى 10 شرائط متساوية تقريباً: برج بكل شريط
+    const lo = 12 + Math.floor(band * 88 / 10), hi = 12 + Math.floor((band + 1) * 88 / 10) - 1;
     const opts = [];
     for (let sq = lo; sq <= hi; sq++) if (!banned.has(sq)) opts.push(sq);
     squares.push(opts[Math.floor(Math.random() * opts.length)]);

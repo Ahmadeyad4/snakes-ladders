@@ -7,6 +7,9 @@ const sb = require('./snakes_battle');
 const hd = require('./snakes_hidden');
 const wr = require('./snakes_war');
 const economy = require('./economy');
+const progress = require('./progress');
+const push = require('./push');
+const APP_VER = 25;
 const auth = require('./auth');
 let ludo = null;
 try { ludo = require('./ludo'); } catch (e) { console.error('ludo.js غير موجود، لعبة لودو معطلة:', e.message); }
@@ -164,9 +167,10 @@ function socialFor(u) {
   const pub = id => byId.get(id);
   return {
     t: 'social',
-    me: { id: u.id, name: u.name, photo: u.photo || '', tgp: !!u.tgp },
+    ver: APP_VER,
+    me: { id: u.id, name: u.name, photo: u.photo || '', tgp: !!u.tgp, ...progress.publicOf(u) },
     auth: { providers: auth.providers(), linked: Object.fromEntries(Object.entries(u.auth || {}).map(([pv, v]) => [pv, (v && v.name) || ''])) },
-    friends: u.friends.map(pub).filter(Boolean).map(f => ({ id: f.id, name: f.name, photo: f.photo || '', online: isOnline(f.id) })),
+    friends: u.friends.map(pub).filter(Boolean).map(f => ({ id: f.id, name: f.name, photo: f.photo || '', online: isOnline(f.id), ...progress.publicOf(f) })),
     requests: u.requests.map(pub).filter(Boolean).map(f => ({ id: f.id, name: f.name, photo: f.photo || '' })),
   };
 }
@@ -180,7 +184,22 @@ function pushWallet(u) {
   if (s && s.size) { const v = economy.walletView(u); s.forEach(w => send(w, v)); }
 }
 // تُستدعى مرة وحدة عند انتهاء كل لعبة (من sendRoom)
+function pushProfile(u) {
+  const s = online.get(u.id);
+  if (s && s.size) { const v = progress.profileView(u); s.forEach(w => send(w, v)); }
+}
 function settleRoom(room) {
+  const prog = progress.settle(room, tok => users[tok]);
+  if (prog.length) {
+    saveData();
+    prog.forEach(r => {
+      pushProfile(r.u); pushSocial(r.u);
+      const s = online.get(r.u.id);
+      if (s) s.forEach(w => send(w, { t: 'progress', xp: r.xp, win: r.win, levelUp: r.levelUp, missionsDone: r.missionsDone }));
+      if (r.levelUp) push.notify(r.u, '⭐ صعدت مستوى!', 'وصلت للمستوى ' + r.levelUp + ' بكعدة بلي');
+      r.missionsDone.forEach(text => push.notify(r.u, '📋 كملت مهمة', text + ' — ادخل استلم جائزتك'));
+    });
+  }
   const res = economy.settle(room, tok => users[tok]);
   if (!res.length) return;
   saveData();
@@ -270,6 +289,7 @@ function handleSocial(ws, m, token) {
       u = { id: newId(), name: nm || 'لاعب', friends: [], requests: [] };
       users[token] = u; byId.set(u.id, u); saveData();
     } else if (nm && nm !== u.name && !u.tgp) { u.name = nm; saveData(); }
+    const wasOnline = isOnline(u.id);
     if (ws.user !== u) {
       goOffline(ws);
       ws.user = u;
@@ -278,7 +298,14 @@ function handleSocial(ws, m, token) {
     }
     pushSocial(u);
     pushWallet(u);
+    pushProfile(u);
     notifyFriends(u);
+    if (!wasOnline) u.friends.forEach(id => {
+      const f = byId.get(id); if (!f) return;
+      const fs = online.get(f.id);
+      if (fs && fs.size) fs.forEach(w => send(w, { t: 'friend_online', name: u.name }));
+      else push.notify(f, '👥 صديقك دخل اللعبة', u.name + ' صار متصلاً بكعدة بلي');
+    });
     return true;
   }
   if (m.t === 'account_delete') {
@@ -313,6 +340,24 @@ function handleSocial(ws, m, token) {
     pushWallet(u);
     return true;
   }
+  if (m.t === 'profile_get' || m.t === 'mission_claim' || m.t === 'push_token') {
+    const u = ws.user;
+    if (!u) return true;
+    if (m.t === 'profile_get') { pushProfile(u); return true; }
+    if (m.t === 'push_token') {
+      const tok = String(m.token2 || '').slice(0, 300);
+      if (tok.length > 20) {
+        if (!Array.isArray(u.pushTokens)) u.pushTokens = [];
+        if (!u.pushTokens.includes(tok)) { u.pushTokens.push(tok); u.pushTokens = u.pushTokens.slice(-5); saveData(); }
+      }
+      return true;
+    }
+    const r = progress.claimMission(u, String(m.id || '').slice(0, 60));
+    if (r.err) send(ws, { t: 'err', msg: r.err });
+    else { saveData(); send(ws, { t: 'ok', msg: r.msg }); if (r.levelUp) send(ws, { t: 'progress', xp: 0, levelUp: r.levelUp, missionsDone: [] }); }
+    pushProfile(u); pushWallet(u); pushSocial(u);
+    return true;
+  }
   if (!['friend_add', 'friend_accept', 'friend_decline', 'friend_remove', 'invite'].includes(m.t)) return false;
   const u = ws.user;
   if (!u) return true;
@@ -326,6 +371,7 @@ function handleSocial(ws, m, token) {
     if (t.requests.includes(u.id)) return send(ws, { t: 'err', msg: 'أرسلت له طلب من قبل' }), true;
     if (t.requests.length >= 50) return send(ws, { t: 'err', msg: 'عنده طلبات كثيرة، جرّب لاحقاً' }), true;
     t.requests.push(u.id); saveData(); pushSocial(t);
+    push.notify(t, '📩 طلب صداقة جديد', u.name + ' يريد يضيفك بكعدة بلي');
     send(ws, { t: 'ok', msg: 'تم إرسال طلب الصداقة' });
   } else if (m.t === 'friend_accept') {
     if (t && u.requests.includes(t.id)) makeFriends(u, t);
@@ -343,10 +389,16 @@ function handleSocial(ws, m, token) {
     if (room.players.length >= room.max) return send(ws, { t: 'err', msg: 'الغرفة ممتلئة' }), true;
     if (room.players.some(p => p.token && users[p.token] === t)) return send(ws, { t: 'err', msg: 'هو موجود بالغرفة' }), true;
     const socks = online.get(t.id);
-    if (!socks || socks.size === 0) return send(ws, { t: 'err', msg: 'صديقك مو متصل الآن' }), true;
     const now = Date.now();
     if (now - (ws.lastInvite || 0) < 2000) return true;
     ws.lastInvite = now;
+    const gameName = room.game === 'mheibes' ? 'محيبس' : room.game === 'mafia' ? 'مافيا' : room.game === 'ludo' ? 'لودو' : room.mode === 'war' ? 'حرب الأبراج' : 'حية ودرج';
+    push.notify(t, '📨 دعوة لعب', u.name + ' يدعوك للعب ' + gameName + ' — كود الغرفة ' + room.code);
+    if (!socks || socks.size === 0) {
+      return send(ws, push.configured() && t.pushTokens && t.pushTokens.length
+        ? { t: 'ok', msg: 'صديقك مو متصل، أرسلنا له إشعاراً بالدعوة 🔔' }
+        : { t: 'err', msg: 'صديقك مو متصل الآن' }), true;
+    }
     socks.forEach(w => send(w, { t: 'invite', code: room.code, max: room.max, game: room.game || 'snakes', mode: room.mode || 'classic', from: { id: u.id, name: u.name } }));
     send(ws, { t: 'ok', msg: 'تم إرسال الدعوة' });
   }
@@ -496,6 +548,7 @@ function sendRoom(room) {
   room.players.forEach((p, i) => {
     send(p.ws, {
       t: 'room',
+      ver: APP_VER,
       you: i,
       code: room.code,
       max: room.max,
@@ -529,7 +582,7 @@ function sendRoom(room) {
       rollsLeft: room.rollsLeft || 0,
       reason: room.endReason || null,
       startIn: room.startAt ? Math.max(0, room.startAt - Date.now()) : null,
-      players: room.players.map((q, qi) => ({ name: q.name, color: q.color, look: looks[qi], photo: (q.token && !q.bot && users[q.token] && users[q.token].photo) || null, pos: q.pos, tokens: q.tokens || null, hp: q.hp == null ? null : q.hp, cls: q.cls == null ? null : q.cls, pick: q.pick == null ? null : q.pick, char: q.char == null ? null : q.char, traps: qi === i ? (q.traps || []) : [], seat: q.seat == null ? null : q.seat, shield: q.shield || 0, burn: q.burn || 0, stun: q.stun || 0, team: q.team == null ? null : q.team, online: !!q.ws || !!q.bot })),
+      players: room.players.map((q, qi) => ({ name: q.name, color: q.color, look: looks[qi], photo: (q.token && !q.bot && users[q.token] && users[q.token].photo) || null, pos: q.pos, tokens: q.tokens || null, hp: q.hp == null ? null : q.hp, cls: q.cls == null ? null : q.cls, pick: q.pick == null ? null : q.pick, char: q.char == null ? null : q.char, traps: qi === i ? (q.traps || []) : [], seat: q.seat == null ? null : q.seat, shield: q.shield || 0, burn: q.burn || 0, stun: q.stun || 0, team: q.team == null ? null : q.team, online: !!q.ws || !!q.bot, ...(q.token && !q.bot && users[q.token] ? progress.publicOf(users[q.token]) : {}) })),
     });
   });
   if (room.state === 'done' && !room.rewarded) settleRoom(room);
