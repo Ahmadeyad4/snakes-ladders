@@ -957,7 +957,7 @@ body.homeScr{background:
   <button class="btn alt" id="setSnd">🔊 الأصوات</button>
   <button class="btn alt" id="setNotif">🔔 الإشعارات</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 25</div>
+  <div class="ver">الإصدار 26</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -2270,6 +2270,7 @@ function s3BuildTowers(){
   const tube=(a,b,r,mt)=>{
     const dir=new T.Vector3().subVectors(b,a),len=dir.length();
     const m=new T.Mesh(G.cyl,mt);m.scale.set(r,len,r);
+    m.userData.noCast=true;   // السلالم بدون ظل: ظلها كان يلخبط شكل الحلبة
     m.position.copy(a).add(b).multiplyScalar(.5);
     m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
     arena.add(m);return m;
