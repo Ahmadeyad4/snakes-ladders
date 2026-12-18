@@ -945,7 +945,7 @@ body.homeScr{background:
   <h3>⚙️ الإعدادات</h3>
   <button class="btn alt" id="setSnd">🔊 الأصوات</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 21</div>
+  <div class="ver">الإصدار 22</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -2281,8 +2281,6 @@ function s3BuildTowers(){
     M(amb,G.box,ambRed,-.18,.56,z,.13,.34,.03);
     M(amb,G.box,ambRed,-.18,.56,z,.34,.13,.03);
   });
-  M(amb,G.box,mat(0xcfd8dc),-.2,.82,0,.85,.07,.44);           // نقّالة على السطح
-  M(amb,G.box,mat(0xffffff),-.52,.88,0,.22,.09,.34);          // مخدة
   const sirenR=mat(0xff1744,{emissive:0xff1744,emissiveIntensity:1.4});
   const sirenB=mat(0x2979ff,{emissive:0x2979ff,emissiveIntensity:.25});
   M(amb,G.box,sirenR,.45,.66,.15,.2,.13,.2);
@@ -2348,6 +2346,8 @@ async function s3Ambulance(target,from,to){
   const amb=S3.amb,g=amb.group;
   const cellPos=n=>n>0?{x:xy(n).x/10,z:xy(n).y/10}:{x:.6+target*.62,z:10.3};
   const A=cellPos(from),B=cellPos(to);
+  // الإسعاف توقف بجانب اللاعب، مو فوقه
+  const P={x:A.x+(A.x<5?.88:-.88),z:A.z},Q={x:B.x+(B.x<5?.88:-.88),z:B.z};
   const entry={x:A.x<5?-1.5:11.5,z:A.z},exit={x:B.x<5?-1.5:11.5,z:B.z};
   const pawn=S3.pawns[target];
   const drive=async(p0,p1,dur,carry)=>{
@@ -2360,7 +2360,7 @@ async function s3Ambulance(target,from,to){
       g.position.set(x,Math.abs(Math.sin(k*Math.PI*7))*.015,z);
       const ro=Math.round(z*100)*4-1;
       g.traverse(o=>o.renderOrder=ro);
-      if(carry&&pawn){pawn.cx=x-.18;pawn.cz=z;pawn.tx=pawn.cx;pawn.tz=pawn.cz}
+      if(carry&&pawn){pawn.cx=x;pawn.cz=z;pawn.tx=pawn.cx;pawn.tz=pawn.cz}
       s3kick();
       if(k>=1)break;
       await sleep(16);
@@ -2368,15 +2368,23 @@ async function s3Ambulance(target,from,to){
   };
   g.visible=true;
   try{sfx.amb()}catch(e){}
-  await drive(entry,A,620,false);
-  await sleep(240);                       // تحميل المضروب على النقّالة
-  if(pawn)pawn.liftY=.62;
-  await drive(A,B,Math.max(650,Math.hypot(B.x-A.x,B.z-A.z)*150),true);
-  if(pawn)pawn.liftY=0;
-  disp[target]=to;placeToks();
-  await sleep(200);
-  await drive(B,exit,520,false);
-  g.visible=false;s3kick();
+  try{
+    await drive(entry,P,620,false);       // توصل بجانب المضروب
+    await sleep(280);
+    if(pawn&&pawn.root)pawn.root.visible=false;   // يختفي: صعد داخل الإسعاف
+    s3kick();await sleep(200);
+    await drive(P,Q,Math.max(650,Math.hypot(Q.x-P.x,Q.z-P.z)*150),true);
+    disp[target]=to;
+    if(pawn){pawn.cx=B.x;pawn.cz=B.z;pawn.tx=B.x;pawn.tz=B.z}
+    placeToks();
+    await sleep(260);
+    if(pawn&&pawn.root){pawn.root.visible=true;pawn.hop=performance.now()}  // يظهر بالخانة الجديدة
+    s3kick();await sleep(300);
+    await drive(Q,exit,520,false);
+  }finally{
+    if(pawn&&pawn.root)pawn.root.visible=true;
+    g.visible=false;s3kick();
+  }
   return true;
 }
 $('camBtn').onclick=()=>{
