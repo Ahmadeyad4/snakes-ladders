@@ -516,6 +516,11 @@ function sendRoom(room) {
       hn: room.mode === 'hidden' && room.hid ? Object.keys(room.hid).length : null,
       hiss: room.mode === 'hidden' && room.state === 'play' && room.turn === i ? hd.hiss(room, i) : false,
       war: room.mode === 'war' && room.state === 'play' && room.phase === 'aim' ? room.war : null,
+      wtowers: room.mode === 'war' ? (room.warTowers || null) : null,
+      wsupply: room.mode === 'war' ? (room.warSupply || null) : null,
+      towners: room.mode === 'war' ? (room.towerOwner || null) : null,
+      wstats: room.mode === 'war' ? (room.wstats || null) : null,
+      wmax: room.mode === 'war' ? (room.wmax || null) : null,
       phase: room.phase || null,
       dice: room.dice || 0,
       legal: room.legal || [],
@@ -524,7 +529,7 @@ function sendRoom(room) {
       rollsLeft: room.rollsLeft || 0,
       reason: room.endReason || null,
       startIn: room.startAt ? Math.max(0, room.startAt - Date.now()) : null,
-      players: room.players.map((q, qi) => ({ name: q.name, color: q.color, look: looks[qi], photo: (q.token && !q.bot && users[q.token] && users[q.token].photo) || null, pos: q.pos, tokens: q.tokens || null, hp: q.hp == null ? null : q.hp, cls: q.cls == null ? null : q.cls, pick: q.pick == null ? null : q.pick, char: q.char == null ? null : q.char, traps: qi === i ? (q.traps || []) : [], seat: q.seat == null ? null : q.seat, online: !!q.ws || !!q.bot })),
+      players: room.players.map((q, qi) => ({ name: q.name, color: q.color, look: looks[qi], photo: (q.token && !q.bot && users[q.token] && users[q.token].photo) || null, pos: q.pos, tokens: q.tokens || null, hp: q.hp == null ? null : q.hp, cls: q.cls == null ? null : q.cls, pick: q.pick == null ? null : q.pick, char: q.char == null ? null : q.char, traps: qi === i ? (q.traps || []) : [], seat: q.seat == null ? null : q.seat, shield: q.shield || 0, burn: q.burn || 0, stun: q.stun || 0, team: q.team == null ? null : q.team, online: !!q.ws || !!q.bot })),
     });
   });
   if (room.state === 'done' && !room.rewarded) settleRoom(room);
@@ -582,6 +587,17 @@ function removePlayerInGame(room, player, why) {
   if (room.turn >= room.players.length) room.turn = 0;
   if (idx < room.host) room.host--; else if (idx === room.host) room.host = 0;
   if (room.winner > idx) room.winner--; else if (room.winner === idx) room.winner = -1;
+  if (room.mode === 'war') {
+    if (room.wstats) room.wstats.splice(idx, 1);
+    if (room.towerOwner) Object.keys(room.towerOwner).forEach(sq => {
+      if (room.towerOwner[sq] === idx) delete room.towerOwner[sq];
+      else if (room.towerOwner[sq] > idx) room.towerOwner[sq]--;
+    });
+    if (room.wmax) {
+      if (room.wmax.i === idx || room.wmax.target === idx) room.wmax = null;
+      else { if (room.wmax.i > idx) room.wmax.i--; if (room.wmax.target > idx) room.wmax.target--; }
+    }
+  }
   if (wasPlaying && room.mode === 'war' && room.phase === 'aim' && !wasTurn && room.players.length >= 2 && !wr.targets(room, room.turn).length) {
     room.war = null; nextTurn(room); sendRoom(room); return;
   }
@@ -643,7 +659,7 @@ function initGame(room) {
   else if (room.game === 'mheibes') mheibes.init(room);
   else if (room.mode === 'battle') sb.init(room);
   else if (room.mode === 'hidden') { room.players.forEach(p => (p.pos = 0)); room.hid = hd.gen(LADDERS); room.rev = []; }
-  else if (room.mode === 'war') wr.init(room);
+  else if (room.mode === 'war') wr.init(room, LADDERS);
   else room.players.forEach(p => (p.pos = 0));
 }
 function startGame(room) {
@@ -704,9 +720,21 @@ function nextTurn(room) {
   room.legalBy = {}; room.pend = []; room.rollsLeft = 1;
   if (!room.players.some(p => p.ws)) { clearTimeout(room.timer); return; }
   const n = room.players.length;
-  for (let k = 1; k <= n; k++) {
+  for (let k = 1; k <= n * 2; k++) {
     const j = (room.turn + k) % n;
-    if (room.players[j].ws || room.players[j].bot) { room.turn = j; if (room.mode === 'battle') (room.game === 'ludo' ? ludo : sb).resetTurn(room); armTimer(room); return; }
+    if (!(room.players[j].ws || room.players[j].bot)) continue;
+    if (room.mode === 'war' && room.players[j].stun > 0) {
+      room.players[j].stun--;
+      broadcast(room, { t: 'wfx', kind: 'stun', i: j });
+      continue;
+    }
+    room.turn = j;
+    if (room.mode === 'battle') (room.game === 'ludo' ? ludo : sb).resetTurn(room);
+    if (room.mode === 'war') {
+      const ev = wr.turnStart(room, j);
+      if (ev) broadcast(room, Object.assign({ t: 'wfx', kind: 'burn' }, ev));
+    }
+    armTimer(room); return;
   }
   clearTimeout(room.timer);
 }
@@ -874,19 +902,30 @@ function doRoll(room) {
     } else if (LADDERS[land]) to = LADDERS[land];
   }
   else if (room.mode === 'war') {              // مود الحرب: لا أفاعي، الأبراج تضرب الخصوم
-    const tw = wr.towerAt(land);
-    if (tw) war = { sq: land, icon: tw.icon, name: tw.name, power: tw.power };
+    const tw = wr.towerAt(room, land);
+    if (tw) war = Object.assign({ sq: land }, tw);
     else if (LADDERS[land]) to = LADDERS[land];
   }
   else if (SNAKES[land]) to = SNAKES[land];
   else if (LADDERS[land]) to = LADDERS[land];
   p.pos = to;
+  if (room.mode === 'war' && land !== from) {
+    // مرّ يم برج محتل من عدو؟ ينضرب تلقائياً بنصف القوة وما يكمل للخانة
+    const autoShot = wr.passShot(room, i, from, land);
+    if (autoShot) {
+      broadcast(room, { t: 'move', i, dice, from, land, to: land, autoShot });
+      nextTurn(room); sendRoom(room); return;
+    }
+    if (war) wr.capture(room, i, land);       // احتلال البرج: يتلوّن بعلم الواصل
+  }
+  let supply = null;
+  if (room.mode === 'war' && land !== from && !war) supply = wr.grantSupply(room, i, to);
   if (war && wr.targets(room, i).length) {     // وصل برج وفيه خصم ينضرب: يختار الهدف
     war.aim = true; room.war = war; room.phase = 'aim';
     broadcast(room, { t: 'move', i, dice, from, land, to, war });
     armTimer(room); sendRoom(room); return;
   }
-  broadcast(room, { t: 'move', i, dice, from, land, to, sn: sn || undefined, war: war || undefined });
+  broadcast(room, { t: 'move', i, dice, from, land, to, sn: sn || undefined, war: war || undefined, supply: supply || undefined });
   if (to === 100) {
     room.state = 'done';
     room.winner = i;
