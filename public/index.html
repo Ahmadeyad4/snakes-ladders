@@ -639,8 +639,9 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
 #homeChar canvas,#homeChar img{width:100%;height:100%;object-fit:contain}
 @keyframes homeBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 @media (prefers-reduced-motion:reduce){.homeStars i,#homeChar{animation:none}}
-body.dayMode{background:radial-gradient(900px 520px at 50% -5%,#7ec8f7 0%,transparent 70%),linear-gradient(180deg,#aee3ff,#e8f7ff 55%,#cdeec9)!important}
-body.dayMode #boardWrap.towers{background:linear-gradient(180deg,#8fd0f5 0%,#c9e8c9 45%,#8a6a44 75%,#3a2f1e 100%)}
+body.dayMode{background:radial-gradient(900px 520px at 50% -5%,#4aa8e0 0%,transparent 70%),linear-gradient(180deg,#6fc3ee,#a8dcc8 60%,#7fb98a)!important;--ca:#c4e6bd;--cb:#93cdea;--num:rgba(18,52,66,.85);--grid:rgba(30,80,100,.45)}
+body.dayMode #top,body.dayMode #sStat,body.dayMode .lobsub,body.dayMode #lTop{color:#12344a;font-weight:700}
+body.dayMode #boardWrap.towers{background:linear-gradient(180deg,#5db9ec 0%,#9fd4b8 45%,#8a6a44 78%,#3a2f1e 100%)}
 .lvlbar{width:100%;max-width:560px;margin:6px auto 0;background:rgba(20,24,56,.55);border:1px solid #ffffff22;border-radius:14px;padding:7px 12px;display:flex;align-items:center;gap:10px;font-size:13px}
 .lvlbar .rk{font-weight:900;white-space:nowrap}
 .lvlbar .track{flex:1;height:10px;background:#00000055;border-radius:6px;overflow:hidden}
@@ -969,7 +970,7 @@ body.homeScr{background:
   <button class="btn alt" id="setNotif">🔔 الإشعارات</button>
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 27</div>
+  <div class="ver">الإصدار 28</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -2234,7 +2235,7 @@ function s3BuildTowers(){
   // ===== الحلبة كاملة ثلاثية الأبعاد: أرضية وإطار وسلالم وجبال =====
   const arena=new T.Group();root.add(arena);
   const groundGeo=new T.PlaneGeometry(10,10);groundGeo.rotateX(-Math.PI/2);
-  const ground=new T.Mesh(groundGeo,new T.MeshStandardMaterial({map:s3GroundTex(),roughness:.96,metalness:0}));
+  const ground=new T.Mesh(groundGeo,new T.MeshStandardMaterial({map:s3GroundTex(),color:0xd9c9a3,roughness:.96,metalness:0}));
   ground.position.set(5,-.01,5);ground.receiveShadow=true;ground.userData.noCast=true;ground.renderOrder=-100;
   arena.add(ground);
   M(arena,G.box,mat(0x4a3823),5,-.26,5,10.55,.44,10.55).userData.noCast=true;
@@ -2306,8 +2307,8 @@ function s3BuildTowers(){
       tube(off(mid,1,.2),off(mid,-1,.2),.062,stepMat);
     }
     // نهايات مضيئة: خضراء بالبداية وذهبية بالنهاية
-    const capA=M(arena,G.sph,mat(0x2ecc71,{emissive:0x1e9e52,emissiveIntensity:1.1}),A.x,.2,A.z,.17,.17,.17);
-    const capB=M(arena,G.sph,mat(0xffc93c,{emissive:0xd98a00,emissiveIntensity:1.1}),B.x,.2,B.z,.17,.17,.17);
+    const capA=M(arena,G.sph,mat(0x27ae60,{emissive:0x1e9e52,emissiveIntensity:.7}),A.x,.16,A.z,.13,.1,.13);
+    const capB=M(arena,G.sph,mat(0xf0b429,{emissive:0xd98a00,emissiveIntensity:.7}),B.x,.16,B.z,.13,.1,.13);
     capA.userData.noCast=true;capB.userData.noCast=true;
   });
   Object.keys(WAR_TOWERS).forEach((sq,idx)=>{
@@ -2427,8 +2428,8 @@ function s3SyncTowers(){
     const night=typeof isNightNow==='function'?isNightNow():true;
     if(on&&night){S3.hemi.color.set(0x8fb4e8);S3.hemi.groundColor.set(0x2c2a3a);S3.hemi.intensity=.62;
       S3.dl.color.set(0xbdd3ff);S3.dl.intensity=.55}
-    else{S3.hemi.color.set(0xffffff);S3.hemi.groundColor.set(0x8a7a60);S3.hemi.intensity=.95;
-      S3.dl.color.set(0xfff2d8);S3.dl.intensity=1.05}
+    else{S3.hemi.color.set(0xeaf4ff);S3.hemi.groundColor.set(0x8a7a60);S3.hemi.intensity=on?.7:.95;
+      S3.dl.color.set(0xfff2d8);S3.dl.intensity=on?.75:1.05}
     if(S3.nightGroup)S3.nightGroup.visible=night;
     if(S3.sunSprite)S3.sunSprite.visible=!night;
   }
