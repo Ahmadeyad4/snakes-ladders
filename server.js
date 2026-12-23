@@ -9,10 +9,11 @@ const wr = require('./snakes_war');
 const economy = require('./economy');
 const progress = require('./progress');
 const push = require('./push');
-const APP_VER = 59;
+const APP_VER = 60;
 const auth = require('./auth');
 let ludo = null;
 try { ludo = require('./ludo'); } catch (e) { console.error('ludo.js غير موجود، لعبة لودو معطلة:', e.message); }
+const domino = require('./domino');
 let mafia = null;
 try { mafia = require('./mafia'); } catch (e) { console.error('mafia.js غير موجود، لعبة المافيا معطلة:', e.message); }
 
@@ -29,7 +30,7 @@ const validMode = (game, mode) => ((game === 'ludo' && (mode === 'quick' || mode
 const EMOJIS = ['😂', '😡', '👏', '😭', '🔥', '👍', '😎', '🙈'];
 const TURN_MS = parseInt(process.env.TURN_MS) || 15000;
 const BOT_MS = parseInt(process.env.BOT_MS) || 1400;
-const DC_GRACE = parseInt(process.env.DC_GRACE_MS) || 40000; // مهلة انتظار اللاعب المنقطع قبل اعتباره منسحباً
+const DC_GRACE = parseInt(process.env.DC_GRACE_MS) || 120000; // مهلة انتظار اللاعب المنقطع قبل اعتباره منسحباً
 
 const rooms = new Map();
 
@@ -586,6 +587,7 @@ function sendRoom(room) {
       min: minPlayers(room),
       mf: room.game === 'mafia' && mafia ? mafia.view(room, i) : null,
       mh: room.game === 'mheibes' && mheibes ? mheibes.view(room, i) : null,
+      dm: room.game === 'domino' ? domino.view(room, i) : null,
       acts: room.game === 'ludo' && room.mode === 'battle' && room.state === 'play'
         ? { snipe: ludo.snipeTargets(room, room.turn).map(t => ({ i: t.i, tok: t.tok })), trap: ludo.canTrap(room, room.turn) } : (room.game !== 'ludo' && room.mode === 'battle' && room.state === 'play'
         ? { snipe: sb.snipeTargets(room, room.turn).map(t => ({ i: t.i })), trap: sb.canTrap(room, room.turn) } : null),
@@ -768,6 +770,7 @@ function initGame(room) {
   if (room.game === 'ludo') ludo.init(room);
   else if (room.game === 'mafia') mafia.init(room);
   else if (room.game === 'mheibes') mheibes.init(room);
+  else if (room.game === 'domino') domino.init(room);
   else if (room.mode === 'battle') sb.init(room);
   else if (room.mode === 'hidden') { room.players.forEach(p => (p.pos = 0)); room.hid = hd.gen(LADDERS); room.rev = []; }
   else if (room.mode === 'war') wr.init(room, LADDERS);
@@ -812,6 +815,18 @@ function armTimer(room) {
 function autoAct(room) {
   if (room.state !== 'play') return;
   const curP = room.players[room.turn];
+  if (room.game === 'domino') {
+    const i = room.turn;
+    let guard = 0;
+    while (room.state === 'play' && room.turn === i && guard++ < 30) {
+      const c = domino.botChoice(room, i);
+      if (c) { domino.move(room, i, c.idx, c.end); break; }
+      if (domino.draw(room, i)) continue;
+      domino.pass(room, i); break;
+    }
+    if (room.state === 'play') nextTurn(room);
+    sendRoom(room); return;
+  }
   if ((room.game || 'snakes') === 'snakes' && curP && !curP.bot && room.phase !== 'aim') {
     broadcast(room, { t: 'sys', text: '⏱️ ' + curP.name + ' تأخر، راح دوره' });
     nextTurn(room); sendRoom(room); return;
@@ -1120,7 +1135,7 @@ wss.on('connection', (ws, req) => {
       if (!token || !ws.user) return;
       const u = ws.user, t = byId.get(String(m.id || '').trim());
       if (!t || !u.friends.includes(t.id)) return send(ws, { t: 'err', msg: 'هذا اللاعب مو صديقك' });
-      const game = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mheibes' && mheibes ? 'mheibes' : 'snakes');
+      const game = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mheibes' && mheibes ? 'mheibes' : (m.game === 'domino' ? 'domino' : 'snakes'));
       const socks = online.get(t.id);
       const gameName = game === 'mheibes' ? 'محيبس' : game === 'ludo' ? 'لودو' : 'حية ودرج';
       push.notify(t, '⚔️ تحدي جديد', u.name + ' يتحداك بلعبة ' + gameName + ' بكعدة بلي');
@@ -1142,8 +1157,8 @@ wss.on('connection', (ws, req) => {
     } else if (m.t === 'create') {
       if (!token) return;
       if (ws.room) detach(ws);
-      const game = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mafia' && mafia ? 'mafia' : (m.game === 'mheibes' && mheibes ? 'mheibes' : 'snakes'));
-      const max = game === 'ludo' ? 4 : (game === 'mafia' ? mafia.MAX : (game === 'mheibes' ? mheibes.MAX : (m.max === 6 ? 6 : 4)));
+      const game = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mafia' && mafia ? 'mafia' : (m.game === 'mheibes' && mheibes ? 'mheibes' : (m.game === 'domino' ? 'domino' : 'snakes')));
+      const max = game === 'ludo' || game === 'domino' ? 4 : (game === 'mafia' ? mafia.MAX : (game === 'mheibes' ? mheibes.MAX : (m.max === 6 ? 6 : 4)));
       const mode = validMode(game, m.mode);
       const room = { code: makeCode(), max, game, mode, players: [], state: 'lobby', host: 0, turn: 0, winner: -1, timer: null, emptySince: null };
       const player = { token, name: ws.user ? ws.user.name : cleanName(m.name), color: COLORS[0], pos: 0, ws: null, pick: validCls(m.cls) };
@@ -1200,7 +1215,7 @@ wss.on('connection', (ws, req) => {
     } else if (m.t === 'random') {
       if (!token || !ws.user) return;
       if (ws.room) detach(ws);
-      const rgame = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mafia' && mafia ? 'mafia' : (m.game === 'mheibes' && mheibes ? 'mheibes' : 'snakes'));
+      const rgame = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mafia' && mafia ? 'mafia' : (m.game === 'mheibes' && mheibes ? 'mheibes' : (m.game === 'domino' ? 'domino' : 'snakes')));
       const rmode = validMode(rgame, m.mode);
       let room = null;
       for (const r of rooms.values()) {
@@ -1283,6 +1298,23 @@ wss.on('connection', (ws, req) => {
       const room = ws.room;
       if (!room || room.game !== 'mheibes' || room.state !== 'play' || !ws.player) return;
       mheibes.handle(room, ws.player, m);
+    } else if (m.t === 'dmove' || m.t === 'ddraw' || m.t === 'dpass') {
+      const room = ws.room;
+      if (!room || room.game !== 'domino' || room.state !== 'play' || room.players[room.turn] !== ws.player) return;
+      const i = room.turn;
+      if (m.t === 'dmove') {
+        if (!domino.move(room, i, parseInt(m.idx), m.end === 'L' ? 'L' : 'R')) return;
+        if (room.state === 'play') nextTurn(room);
+      } else if (m.t === 'ddraw') {
+        if (!domino.draw(room, i)) return;
+        armTimer(room);
+      } else {
+        const r = domino.pass(room, i);
+        if (!r) return;
+        broadcast(room, { t: 'sys', text: '🁢 ' + ws.player.name + ' ما عنده لعبة، مرّر دوره' });
+        if (room.state === 'play') nextTurn(room);
+      }
+      sendRoom(room);
     } else if (m.t === 'wshoot') {
       const room = ws.room;
       if (!room || room.state !== 'play' || room.mode !== 'war' || room.phase !== 'aim' || room.players[room.turn] !== ws.player) return;
