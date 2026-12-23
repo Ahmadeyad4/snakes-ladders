@@ -282,7 +282,14 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
 .ddi.on .ddf{opacity:.9}
 .mbtn{flex:1;border:2px solid transparent;border-radius:14px;background:var(--panel2);color:var(--text);font:inherit;font-size:17px;font-weight:800;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 .mbtn small{font-size:12px;font-weight:600;opacity:.8}
-.mbtn.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.mbtn.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset,0 6px 16px #0006}
+.mbtn[data-mode="classic"]{background:linear-gradient(150deg,#7c3aed,#4c1d95);color:#fff}
+.mbtn[data-mode="quick"]{background:linear-gradient(150deg,#f59e0b,#b45309);color:#fff}
+.mbtn[data-mode="hidden"]{background:linear-gradient(150deg,#16a34a,#14532d);color:#fff}
+.mbtn[data-mode="war"]{background:linear-gradient(150deg,#dc2626,#7f1d1d);color:#fff}
+.mbtn[data-mode="cup"]{background:linear-gradient(150deg,#eab308,#a16207);color:#fff}
+.mbtn[data-mode="team"]{background:linear-gradient(150deg,#2563eb,#1e3a8a);color:#fff}
+.mbtn{box-shadow:0 4px 10px #0005;text-shadow:0 1px 2px #0007}
 #modeRow{flex-wrap:wrap}
 #modeRow.four .mbtn{flex:1 1 42%}
 .twr .tflag{transform-box:fill-box;transform-origin:0 50%;animation:tflag 1.6s ease-in-out infinite}
@@ -1100,7 +1107,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 53</div>
+  <div class="ver">الإصدار 54</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
