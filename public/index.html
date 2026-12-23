@@ -128,7 +128,8 @@ body:has(#win.on) #ctrl,body:has(#win.on) #lCtrl{display:none}
 #chat.fl #chatPeek{display:none;position:absolute;left:52px;bottom:6px;width:max-content;max-width:58vw;background:#10143bf2;border-radius:14px;padding:6px 12px;font-size:14px;direction:rtl;pointer-events:none}
 #chat.fl.min #chatPeek.on{display:block;animation:pk 4s forwards}
 @keyframes pk{0%{opacity:0;transform:translateX(-8px)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
-body.flc #game #ctrl,body.flc #ludo #lCtrl{margin-top:auto;padding-bottom:4px}
+body.flc #game #ctrl,body.flc #ludo #lCtrl{margin-top:10px;margin-bottom:auto;padding-bottom:4px}
+body.flc #game #boardWrap,body.flc #ludo #lWrap{margin-top:auto}
 body.flc #game #ctrl{padding-left:56px}
 }
 #turnFlash{position:fixed;inset:0;pointer-events:none;z-index:18;opacity:0;border:6px solid var(--gold);border-radius:10px;box-shadow:inset 0 0 40px 8px rgba(255,207,74,.75)}
@@ -1107,7 +1108,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 55</div>
+  <div class="ver">الإصدار 56</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
