@@ -319,7 +319,8 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
 .ltok.target::before{content:'';position:absolute;inset:-48%;border-radius:50%;border:3px solid #ff3b3b;box-shadow:0 0 14px 4px rgba(255,59,59,.9);animation:lhalo .8s ease-in-out infinite;pointer-events:none}
 #lTraps{position:absolute;inset:0;pointer-events:none;z-index:2}
 .ltrap{position:absolute;transform:translate(-50%,-50%);font-size:3.4cqw;line-height:1;opacity:.95;filter:drop-shadow(0 0 3px #000)}
-#lCtrl{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;min-height:88px}
+#lCtrl{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;min-height:88px;position:relative;z-index:17}
+#ctrl{position:relative;z-index:17}
 #lDice{width:84px;height:84px;font-size:62px;border:0;padding:0;cursor:pointer;font-family:inherit;transition:transform .1s,opacity .2s}
 #lDice:active{transform:scale(.93)}
 #lDice.off{opacity:.55;cursor:default}
@@ -1109,7 +1110,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 57</div>
+  <div class="ver">الإصدار 58</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
