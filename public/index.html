@@ -1080,7 +1080,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 40</div>
+  <div class="ver">الإصدار 41</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1660,9 +1660,10 @@ function drawArt(){
       const a=xy(+s),z=xy(SK[s]),cfg=ART[+s];
       const d=document.createElement('div');
       d.className='snkimg';d.dataset.h=s;
-      d.style.width=(Math.abs(z.x-a.x)+13)+'%';
-      d.style.height=(Math.abs(z.y-a.y)+13)+'%';
-      d.style.left=((a.x+z.x)/2)+'%';d.style.top=((a.y+z.y)/2)+'%';
+      const horiz=cfg[0]==='horiz';
+      d.style.width=(Math.abs(z.x-a.x)+(horiz?5:10))+'%';
+      d.style.height=(Math.abs(z.y-a.y)+10)+'%';
+      d.style.left=Math.max(17,Math.min(83,(a.x+z.x)/2))+'%';d.style.top=((a.y+z.y)/2)+'%';
       d.style.setProperty('--rot',cfg[1]+'deg');
       d.style.setProperty('--flip',cfg[2]);
       d.style.animationDelay=(-(+s%7)*.5)+'s';
@@ -2087,7 +2088,7 @@ async function swallow(i,to,head){
 let snakeArtLoading=false;
 function loadSnakeArt(){
   if(snakeArtLoading||window.SNAKE_ART)return;snakeArtLoading=true;
-  const sc=document.createElement('script');sc.src='/snakes-art.js?v=39';
+  const sc=document.createElement('script');sc.src='/snakes-art.js?v=41';
   sc.onload=()=>{try{if(room&&(room.game||'snakes')==='snakes'&&room.mode!=='hidden'&&room.mode!=='war')drawArt()}catch(e){}};
   document.head.appendChild(sc);
 }
