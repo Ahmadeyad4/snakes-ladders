@@ -1087,7 +1087,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 47</div>
+  <div class="ver">الإصدار 48</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -4368,8 +4368,7 @@ document.querySelectorAll('[data-leave]').forEach(b=>b.onclick=()=>{if(room&&roo
 let backArmed=false,lastHomeBack=0;
 function armBack(){if(backArmed)return;try{history.pushState({kb:1},'');backArmed=true}catch(e){}}
 armBack();
-window.addEventListener('popstate',()=>{
-  backArmed=false;
+function handleBack(){
   const modal=document.querySelector('.modal.on');
   if(modal){modal.classList.remove('on');armBack();return}
   const scr=document.querySelector('.screen.on'),id=scr?scr.id:'home';
@@ -4380,9 +4379,19 @@ window.addEventListener('popstate',()=>{
     armBack();return;
   }
   const now=Date.now();
-  if(now-lastHomeBack<2500){toast('👋 إلى اللقاء');return} // الضغطة الجاية تطلع من التطبيق
+  if(now-lastHomeBack<2500){
+    const App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+    if(App&&App.exitApp)App.exitApp();
+    return;
+  }
   lastHomeBack=now;toast('اضغط رجوع مرة ثانية للخروج');
-});
+}
+window.addEventListener('popstate',()=>{backArmed=false;handleBack()});
+// زر الرجوع الحقيقي بالتطبيق (Capacitor): يمنع الخروج المباشر ويتعامل ويا الشاشات
+try{
+  const CapApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+  if(CapApp&&CapApp.addListener)CapApp.addListener('backButton',()=>handleBack());
+}catch(e){}
 // أي تنقّل أو فتح قائمة يعيد تفعيل حماية الرجوع
 const _show=show;
 show=function(id){_show(id);if(id!=='home')armBack()};
