@@ -849,6 +849,9 @@ body.noFx *,body.noFx *::before,body.noFx *::after{animation:none!important;tran
   transform-origin:50% 8%;filter:drop-shadow(2px 3px 2px rgba(0,0,0,.35));animation:snkImgSway 3.6s ease-in-out infinite}
 @keyframes snkImgSway{0%,100%{transform:translate(-50%,-50%) rotate(calc(var(--rot) - 1deg)) scaleX(var(--flip,1))}
   50%{transform:translate(-50%,-50%) rotate(calc(var(--rot) + 1deg)) scaleX(var(--flip,1))}}
+.snkhead{position:absolute;width:8.5%;aspect-ratio:1;border-radius:50%;pointer-events:none;z-index:1;
+  transform:translate(-50%,-50%);border:2px dashed rgba(220,38,38,.75);animation:snkHeadPulse 1.6s ease-in-out infinite}
+@keyframes snkHeadPulse{0%,100%{scale:.82;opacity:.55}50%{scale:1.05;opacity:1}}
 .snkbulge{position:absolute;width:7.5%;aspect-ratio:1;border-radius:50%;pointer-events:none;z-index:3;
   transform:translate(-50%,-50%);box-shadow:inset -3px -4px 6px rgba(0,0,0,.35),inset 3px 4px 6px rgba(255,255,255,.45),2px 3px 4px rgba(0,0,0,.3)}
 .snkimg.snk-lunge{animation:snkLunge .8s ease}
@@ -1080,7 +1083,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 41</div>
+  <div class="ver">الإصدار 42</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1669,6 +1672,9 @@ function drawArt(){
       d.style.animationDelay=(-(+s%7)*.5)+'s';
       d.style.backgroundImage='url('+window.SNAKE_ART[cfg[0]]+')';
       artLayer.appendChild(d);
+      const ring=document.createElement('div');ring.className='snkhead';
+      ring.style.left=a.x+'%';ring.style.top=a.y+'%';
+      artLayer.appendChild(ring);
       continue;
     }
     {const g=document.createElementNS(NS,'g');g.setAttribute('class','snk-live'+(+s===revealHead?' snk-reveal':''));g.setAttribute('data-h',s);g.style.animationDelay=(-(+s%7)*.45)+'s';svg.appendChild(g);cur=g}
