@@ -1072,7 +1072,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 36</div>
+  <div class="ver">الإصدار 37</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1634,8 +1634,7 @@ function drawArt(){
   const PAL=T.snakes;
   let k=0;const SK=snk();
   const artLayer=$('snakeArt');if(artLayer)artLayer.innerHTML='';
-  const useArt=!jung&&!isTowerMode()&&artLayer&&window.SNAKE_ART;
-  if(!jung&&!isTowerMode()&&!window.SNAKE_ART)loadSnakeArt();
+  const useArt=false;
   for(const s in SK){
     if(jung){jungSnake(el,+s,+s===revealHead);continue}
     if(useArt){
@@ -2953,7 +2952,7 @@ function renderTokNames(){
     const n=disp[i]||0,pt=n?xy(n):{x:3+i*5,y:97};
     e.className='tokname big'+(pt.y<22?' below':'')+(show&&room.state==='play'&&i===room.turn?' turn':'');
     e.textContent=p.name;e.style.setProperty('--c',p.color);
-    e.style.left=pt.x+'%';e.style.top=pt.y+'%';e.style.display=show?'':'none';
+    e.style.left=Math.max(9,Math.min(91,pt.x))+'%';e.style.top=pt.y+'%';e.style.display=show?'':'none';
   });
   let halo=box.children[room.players.length];
   if(!halo){halo=document.createElement('div');box.appendChild(halo)}
@@ -3974,7 +3973,7 @@ function renderLudoNames(items){
     const best=mine.slice().sort((a,b2)=>b2.r-a.r)[0];
     e.className='tokname'+(show&&room.state==='play'&&i===room.turn?' turn':'');
     e.textContent=p.name;e.style.setProperty('--c',p.color);
-    if(best&&show){e.style.left=(best.xy[0]/15*100)+'%';e.style.top=(best.xy[1]/15*100)+'%';e.style.display=''}
+    if(best&&show){e.style.left=Math.max(9,Math.min(91,best.xy[0]/15*100))+'%';e.style.top=(best.xy[1]/15*100)+'%';e.style.display=''}
     else e.style.display='none';
   });
 }
