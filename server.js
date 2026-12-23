@@ -9,7 +9,7 @@ const wr = require('./snakes_war');
 const economy = require('./economy');
 const progress = require('./progress');
 const push = require('./push');
-const APP_VER = 35;
+const APP_VER = 36;
 const auth = require('./auth');
 let ludo = null;
 try { ludo = require('./ludo'); } catch (e) { console.error('ludo.js غير موجود، لعبة لودو معطلة:', e.message); }
@@ -508,7 +508,7 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=604800' });
       res.end(data);
     });
-  } else if (req.url === '/three.min.js' || req.url === '/chars.js' || req.url.startsWith('/chars.js?')) {
+  } else if (req.url === '/three.min.js' || req.url === '/chars.js' || req.url.startsWith('/chars.js?') || req.url.startsWith('/snakes-art.js')) {
     fs.readFile(path.join(__dirname, 'public', req.url.split('?')[0].slice(1)), (err, data) => {
       if (err) { res.writeHead(404); return res.end('not found'); }
       res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=604800' });

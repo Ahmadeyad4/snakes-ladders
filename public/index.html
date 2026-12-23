@@ -844,6 +844,11 @@ body.homeScr{background:
 /* إطفاء المؤثرات الحركية من الإعدادات */
 body.noFx *,body.noFx *::before,body.noFx *::after{animation:none!important;transition:none!important}
 /* 2) أفاعي حية: تموّج الجسم ولسان يطلع ويدخل */
+#snakeArt{position:absolute;inset:0;pointer-events:none;z-index:2}
+.snkimg{position:absolute;background-repeat:no-repeat;background-size:600% 100%;background-position-x:20%;
+  transform-origin:50% 8%;filter:drop-shadow(2px 3px 2px rgba(0,0,0,.35));animation:snkImgSway 3.6s ease-in-out infinite}
+@keyframes snkImgSway{0%,100%{transform:translate(-50%,-50%) rotate(calc(var(--rot) - 1.4deg)) scaleX(var(--flip,1))}
+  50%{transform:translate(-50%,-50%) rotate(calc(var(--rot) + 1.4deg)) scaleX(var(--flip,1))}}
 .snk-live{transform-box:fill-box;transform-origin:50% 0%;animation:snkSway 3.4s ease-in-out infinite}
 @keyframes snkSway{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
 .snk-tng2{transform-box:fill-box;transform-origin:50% 0%;animation:tng2 1.7s steps(1) infinite}
@@ -1035,6 +1040,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
       <div id="board"></div>
       <svg id="warDecor" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
       <svg id="lines" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+      <div id="snakeArt"></div>
       <div id="toks"></div>
       <div id="sTraps"></div>
       <div id="sFx"></div>
@@ -1066,7 +1072,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 35</div>
+  <div class="ver">الإصدار 36</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1624,11 +1630,30 @@ function drawArt(){
     }
   }
 
-  // ---- الأفاعي: جسم متموج رفيع نحو الذيل، بقع وحزوز، رأس بعيون ولسان ----
+  // ---- الأفاعي: بالكلاسيك والسريع أفعى مرسومة (ورقة إطارات البلع)، لونها حسب طول النزلة ----
   const PAL=T.snakes;
   let k=0;const SK=snk();
+  const artLayer=$('snakeArt');if(artLayer)artLayer.innerHTML='';
+  const useArt=!jung&&!isTowerMode()&&artLayer&&window.SNAKE_ART;
+  if(!jung&&!isTowerMode()&&!window.SNAKE_ART)loadSnakeArt();
   for(const s in SK){
     if(jung){jungSnake(el,+s,+s===revealHead);continue}
+    if(useArt){
+      const a=xy(+s),z=xy(SK[s]),dx=z.x-a.x,dy=z.y-a.y,len=Math.hypot(dx,dy);
+      const drop=+s-SK[s];
+      const col=drop>=40?'red':drop>=30?'orange':drop>=20?'purple':drop>=10?'blue':'green';
+      const d=document.createElement('div');
+      d.className='snkimg';d.dataset.h=s;d.dataset.col=col;
+      const H=Math.max(19,len/0.9),W=Math.min(15,Math.max(9.5,H*0.277));
+      d.style.width=W+'%';d.style.height=H+'%';
+      d.style.left=((a.x+z.x)/2)+'%';d.style.top=((a.y+z.y)/2)+'%';
+      d.style.setProperty('--rot',(Math.atan2(-dx,dy)*180/Math.PI).toFixed(1)+'deg');
+      d.style.setProperty('--flip',(+s%2)?-1:1);
+      d.style.animationDelay=(-(+s%7)*.5)+'s';
+      d.style.backgroundImage='url('+window.SNAKE_ART[col]+')';
+      artLayer.appendChild(d);
+      continue;
+    }
     {const g=document.createElementNS(NS,'g');g.setAttribute('class','snk-live'+(+s===revealHead?' snk-reveal':''));g.setAttribute('data-h',s);g.style.animationDelay=(-(+s%7)*.45)+'s';svg.appendChild(g);cur=g}
     const a=xy(+s),z=xy(SK[s]),dx=z.x-a.x,dy=z.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
     const pal=PAL[k++%PAL.length],N=52,waves=Math.max(1.5,len/15),amp=Math.min(3.4,len*.17);
@@ -2016,18 +2041,35 @@ async function swallow(i,to,head){
   for(let k=0;k<4;k++){try{s3kick()}catch(e){}await sleep(60)}
   await sleep(150);
 }
+let snakeArtLoading=false;
+function loadSnakeArt(){
+  if(snakeArtLoading||window.SNAKE_ART)return;snakeArtLoading=true;
+  const sc=document.createElement('script');sc.src='/snakes-art.js?v=36';
+  sc.onload=()=>{try{if(room&&(room.game||'snakes')==='snakes'&&room.mode!=='hidden'&&room.mode!=='war')drawArt()}catch(e){}};
+  document.head.appendChild(sc);
+}
+function setSnakeFrame(head,frame){
+  const d=document.querySelector('#snakeArt .snkimg[data-h="'+head+'"]');
+  if(d)d.style.backgroundPositionX=(frame*20)+'%';
+  return d;
+}
 async function biteSwallow(i,to,head){
-  const g=document.querySelector('#lines g.snk-live[data-h="'+head+'"]');
-  if(g){g.classList.remove('snk-bite');void g.getBoundingClientRect();g.classList.add('snk-bite');
-    setTimeout(()=>g.classList.remove('snk-bite'),750)}
+  const art=setSnakeFrame(head,0); // فم مفتوح
+  if(!art){
+    const g=document.querySelector('#lines g.snk-live[data-h="'+head+'"]');
+    if(g){g.classList.remove('snk-bite');void g.getBoundingClientRect();g.classList.add('snk-bite');
+      setTimeout(()=>g.classList.remove('snk-bite'),750)}
+  }
   try{sfx.lunge()}catch(e){}
-  await sleep(260);
+  await sleep(300);
   pawnGulp(i,head);
   await sleep(430);pawnVis(i,false);
   const sp=S3.pawns&&S3.pawns[i];if(sp)sp.sw=null;
   const tk=$('toks').children[i];if(tk)tk.classList.remove('gulp');
   try{sfx.gulp()}catch(e){}
-  await sleep(520);
+  // الانتفاخ ينزل من الأعلى إلى الأسفل إطاراً بعد إطار
+  if(art){for(const f of [2,3,4,5]){setSnakeFrame(head,f);await sleep(300)}setSnakeFrame(head,1)}
+  else await sleep(520);
   disp[i]=to;placeToks();
   const p=S3.pawns&&S3.pawns[i];
   if(p){p.cx=p.tx;p.cz=p.tz;p.sc=0}
