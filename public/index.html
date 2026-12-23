@@ -920,6 +920,15 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
 .gcard.tap .gic{animation:gicTap .55s ease-out}
 @keyframes gicTap{0%{transform:scale(1)}35%{transform:scale(1.22) rotate(-10deg)}70%{transform:scale(.94) rotate(6deg)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.screen.on,.modal.on,.modal.on .card,.snk-live,.snk-tng2,.tokname.turn,.turnhalo,#mFog,.rcard .re,.fist.ring,.fist.ring::after,#hRow.tblShake,#homeSky .cloud,.gcard .gic,.gcard.tap .gic{animation:none}}
+#missBar{display:flex;gap:6px;align-items:stretch;justify-content:center;padding:4px 8px;flex-wrap:wrap}
+.missT{font-size:18px;align-self:center}
+.missP{flex:1;min-width:96px;max-width:170px;background:linear-gradient(160deg,#fff8,#0001);border:1.5px solid #f59e0b88;border-radius:12px;padding:4px 8px;text-align:center;box-shadow:0 2px 6px #0002}
+.missP b{display:block;font-size:12.5px;line-height:1.25}
+.missP i{display:block;height:5px;background:#0002;border-radius:3px;margin:3px 0 2px;overflow:hidden}
+.missP i em{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#f97316);border-radius:3px;transition:width .4s}
+.missP small{font-size:11px;opacity:.85}
+.missP.done{border-color:#22c55e;background:linear-gradient(160deg,#22c55e33,#22c55e11)}
+.missP.done i em{background:#22c55e}
 </style>
 <script src="/chars.js?v=9"></script>
 <script src="/three.min.js" async onload="try{l3ready()}catch(e){}try{s3ready()}catch(e){}"></script>
@@ -1049,7 +1058,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
     <div id="top"><span id="gcode"></span><button class="muteBtn" aria-label="الصوت">🔊</button><button data-leave>خروج</button></div>
     <div id="chips"></div>
     <div id="cupBar" style="display:none;text-align:center;font-weight:800;padding:4px"></div>
-    <div id="missBar" style="display:none;text-align:center;font-size:13px;padding:2px 6px"></div>
+    <div id="missBar" style="display:none"></div>
     <div id="turnBar" style="display:none;height:6px;margin:4px 10px;border-radius:3px;background:#0002;overflow:hidden"><div id="turnFill" style="height:100%;background:#f59e0b;border-radius:3px"></div></div>
     <div id="boardWrap"><div id="sStage">
       <div id="board"></div>
@@ -1087,7 +1096,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 51</div>
+  <div class="ver">الإصدار 52</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -3140,8 +3149,11 @@ function render(){
     cb.textContent=stg+': '+room.players[room.cup.pair[0]].name+' ضد '+room.players[room.cup.pair[1]].name+(room.cup.pair.includes(room.you)?'':' — أنت تتفرج هسه');
   }else cb.style.display='none';
   const mb=$('missBar');
-  if(room.miss&&room.state==='play'){mb.style.display='';
-    mb.textContent='🎯 مهامك: '+room.miss.map(m=>(m.done?'✅ ':'')+m.text+' ('+Math.min(m.have,m.need)+'/'+m.need+') +'+m.reward).join(' · ');
+  if(room.miss&&room.state==='play'){mb.style.display='flex';
+    mb.innerHTML='<span class="missT">🎯</span>'+room.miss.map(m=>{
+      const pct=Math.min(100,Math.round(m.have/m.need*100));
+      return '<span class="missP'+(m.done?' done':'')+'"><b>'+(m.done?'✅ ':'')+m.text+'</b><i><em style="width:'+pct+'%"></em></i><small>'+Math.min(m.have,m.need)+'/'+m.need+' · +'+m.reward+'🪙</small></span>';
+    }).join('');
   }else mb.style.display='none';
   $('turnBar').style.display=(room.state==='play'&&room.turnEndsAt)?'':'none';
   if(room.mode==='hidden'&&room.state==='play'&&room.hn!=null){const hi=document.createElement('small');hi.style.cssText='display:block;font-size:13px;opacity:.9;margin-top:2px';hi.textContent='🌿 أفاعي مختبئة بالحشائش: '+room.hn+(mine&&room.hiss?' — 👀 عيون تلمع بالحشائش قدامك!':'');$('sStat').appendChild(hi)}
