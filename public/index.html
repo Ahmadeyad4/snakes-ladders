@@ -166,6 +166,7 @@ body.flc #game #ctrl{padding-left:56px}
 .frow .btn.mini{flex:none;padding:7px 12px;border-radius:999px;font-size:13px}
 .frow .nm{font-weight:800}
 .empty-note{color:var(--muted);font-size:14px;text-align:center;padding:8px}
+.ladimg{position:absolute;transform-origin:center;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none;filter:drop-shadow(2px 3px 2px rgba(0,0,0,.3))}
 .twrimg{position:absolute;transform:translate(-50%,-100%);background-size:contain;background-repeat:no-repeat;background-position:bottom center;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
 .twrimg .wpn{position:absolute;left:50%;bottom:82%;transform:translateX(-50%);background-size:contain;background-repeat:no-repeat;background-position:bottom center}
 .twrimg .own{position:absolute;left:50%;bottom:-4%;transform:translateX(-50%);width:78%;height:9%;border-radius:50%;border:3px solid transparent}
@@ -1149,7 +1150,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 67</div>
+  <div class="ver">الإصدار 68</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1699,6 +1700,7 @@ function drawTowers(el){
 }
 function drawArt(){
   const T=THEMES[effKey||themeKey],NS='http://www.w3.org/2000/svg',svg=$('lines');svg.innerHTML='';
+  const _al=$('snakeArt');if(_al)_al.innerHTML='';if(!window.TOWER_ART)loadTowerArt();
   let cur=null;const el=(t,a,par)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(par||cur||svg).appendChild(e);return e};
   const pts=a=>a.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ');
 
@@ -1720,6 +1722,14 @@ function drawArt(){
     const x1=a.x+ux*2,y1=a.y+uy*2,x2=z.x-ux*2,y2=z.y-uy*2,L=len-4;
     el('circle',{cx:a.x,cy:a.y,r:1.7,fill:'#2ecc71',stroke:'#fff','stroke-width':.45});
     el('circle',{cx:z.x,cy:z.y,r:1.7,fill:'#ffc93c',stroke:'#fff','stroke-width':.45});
+    if(window.TOWER_ART&&window.TOWER_ART.ladder&&$('snakeArt')){
+      const d=document.createElement('div');d.className='ladimg';
+      d.style.left=((a.x+z.x)/2)+'%';d.style.top=((a.y+z.y)/2)+'%';
+      d.style.width='7.5%';d.style.height=len+'%';
+      d.style.transform='translate(-50%,-50%) rotate('+(Math.atan2(dy,dx)*180/Math.PI+90)+'deg)';
+      d.style.backgroundImage='url('+window.TOWER_ART.ladder+')';
+      $('snakeArt').appendChild(d);continue;
+    }
     for(let t=1.5;t<L;t+=3.3){
       const cx=x1+ux*t,cy=y1+uy*t;
       el('line',{x1:cx+px+.3,y1:cy+py+.4,x2:cx-px+.3,y2:cy-py+.4,stroke:'#000','stroke-opacity':.2,'stroke-width':1,'stroke-linecap':'round'});
@@ -1736,7 +1746,7 @@ function drawArt(){
   const PAL={red:['#e0525e','#7d1b27','#ffc9ce'],orange:['#e8892b','#8a3d0b','#ffd9a0'],
     purple:['#9a62e0','#4a2a8c','#e3ccff'],blue:['#3b82c4','#173f66','#c9e6ff'],green:['#3fae4f','#1c6b2e','#c3f5a8']};
   const SK=snk();
-  const artLayer=$('snakeArt');if(artLayer)artLayer.innerHTML='';
+  const artLayer=$('snakeArt');
   const useArt=!jung&&!isTowerMode()&&artLayer&&window.SNAKE_ART;
   if(!jung&&!isTowerMode()&&!window.SNAKE_ART)loadSnakeArt();
   const ART={"16": ["shortB", 50, 90, 20, 20, -38, 1, 1.2], "47": ["medP", 53.4, 67.7, 20, 40, 45, 1, 1], "49": ["medO", 86.6, 70.4, 19, 38, -17, -1, 1], "56": ["horiz", 60, 45, 38, 12, 0, 1, 1], "62": ["vert", 15, 60, 16, 56, 0, 1, 0.65], "64": ["horiz", 22.2, 40.7, 30, 9.5, -24, -1, 1], "87": ["diag", 59.2, 35.3, 30.3, 53.2, 20, 1, 0.77], "93": ["shortP", 94.3, 29.3, 10, 30, 0, 1, 1], "95": ["shortP", 55, 15, 10, 30, 0, -1, 1], "98": ["shortP", 25, 15, 10, 30, 0, 1, 1]}; // ترتيب المستخدم من محرر الأفاعي
@@ -2181,8 +2191,8 @@ async function swallow(i,to,head){
 let towerArtLoading=false;
 function loadTowerArt(){
   if(towerArtLoading||window.TOWER_ART)return;towerArtLoading=true;
-  const sc=document.createElement('script');sc.src='/towers-art.js?v=67';
-  sc.onload=()=>{try{if(isTowerMode()){drawArt();if(S3.towers&&S3.sc){S3.sc.remove(S3.towers);S3.towers=null;S3.towerList=null;S3.amb=null}s3SyncTowers()}}catch(e){}};
+  const sc=document.createElement('script');sc.src='/towers-art.js?v=68';
+  sc.onload=()=>{try{drawArt();if(isTowerMode()){if(S3.towers&&S3.sc){S3.sc.remove(S3.towers);S3.towers=null;S3.towerList=null;S3.amb=null}s3SyncTowers()}}catch(e){}};
   document.head.appendChild(sc);
 }
 let snakeArtLoading=false;
@@ -2634,8 +2644,9 @@ function s3BuildTowers(){
     m.userData.noCast=true;   // السلالم بدون ظل: ظلها كان يلخبط شكل الحلبة
     m.position.copy(a).add(b).multiplyScalar(.5);
     m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
-    arena.add(m);return m;
+    (S3.ladderGroup||arena).add(m);return m;
   };
+  S3.ladderGroup=new T.Group();arena.add(S3.ladderGroup);S3.ladderGroup.visible=!window.TOWER_ART;
   Object.keys(LADDERS).forEach(sq=>{
     const a=xy(+sq),b=xy(LADDERS[sq]);
     const A=new T.Vector3(a.x/10,.17,a.y/10),B=new T.Vector3(b.x/10,.17,b.y/10);
