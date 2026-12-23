@@ -1149,7 +1149,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 66</div>
+  <div class="ver">الإصدار 67</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -2181,8 +2181,8 @@ async function swallow(i,to,head){
 let towerArtLoading=false;
 function loadTowerArt(){
   if(towerArtLoading||window.TOWER_ART)return;towerArtLoading=true;
-  const sc=document.createElement('script');sc.src='/towers-art.js?v=66';
-  sc.onload=()=>{try{if(isTowerMode()){drawArt();s3SyncTowers()}}catch(e){}};
+  const sc=document.createElement('script');sc.src='/towers-art.js?v=67';
+  sc.onload=()=>{try{if(isTowerMode()){drawArt();if(S3.towers&&S3.sc){S3.sc.remove(S3.towers);S3.towers=null;S3.towerList=null;S3.amb=null}s3SyncTowers()}}catch(e){}};
   document.head.appendChild(sc);
 }
 let snakeArtLoading=false;
@@ -2751,6 +2751,12 @@ function s3BuildTowers(){
     M(amb,G.cyl,steel,x,.17,z+(z>0?.045:-.045),.08,.04,.08,Math.PI/2);
   });
   S3.amb={group:amb,wheels:ambWheels,sirenR,sirenB};
+  if(window.TOWER_ART&&window.TOWER_ART.amb){ // إسعاف مرسومة بدل المجسمة
+    amb.children.forEach(o=>o.visible=false);
+    const tex=new T.TextureLoader().load(window.TOWER_ART.amb);
+    const spr=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+    spr.scale.set(1.9,1.2,1);spr.position.set(0,.58,0);amb.add(spr);S3.amb.sprite=spr;
+  }
   root.traverse(o=>{
     if(o.isMesh&&o.material&&!o.material.transparent){
       o.receiveShadow=true;
@@ -2840,6 +2846,7 @@ async function s3Ambulance(target,from,to){
   const drive=async(p0,p1,dur,carry)=>{
     const dx=p1.x-p0.x,dz=p1.z-p0.z;
     g.rotation.y=Math.atan2(-dz,dx);
+    if(amb.sprite)amb.sprite.scale.x=(dx<0?-1.9:1.9);
     const t0=performance.now();
     while(true){
       const k=Math.min(1,(performance.now()-t0)/dur),e=k*k*(3-2*k);
