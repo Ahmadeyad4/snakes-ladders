@@ -166,6 +166,9 @@ body.flc #game #ctrl{padding-left:56px}
 .frow .btn.mini{flex:none;padding:7px 12px;border-radius:999px;font-size:13px}
 .frow .nm{font-weight:800}
 .empty-note{color:var(--muted);font-size:14px;text-align:center;padding:8px}
+.twrimg{position:absolute;transform:translate(-50%,-100%);background-size:contain;background-repeat:no-repeat;background-position:bottom center;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.twrimg .wpn{position:absolute;left:50%;bottom:82%;transform:translateX(-50%);background-size:contain;background-repeat:no-repeat;background-position:bottom center}
+.twrimg .own{position:absolute;left:50%;bottom:-4%;transform:translateX(-50%);width:78%;height:9%;border-radius:50%;border:3px solid transparent}
 /* الرقعة تاخذ الشاشة كلها والباقي طبقات فوقها */
 #game,#ludo{position:relative}
 #boardWrap,#lWrap{margin:auto}
@@ -1146,7 +1149,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 65</div>
+  <div class="ver">الإصدار 66</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1638,6 +1641,25 @@ function drawTowers(el){
   Object.keys(WAR_TOWERS).forEach((sq,idx)=>{
     const tw=WAR_TOWERS[sq],p=xy(+sq),x=p.x,y=p.y,dy=y<10?3.4:0;
     const g=el('g',{class:'twr','data-sq':sq,transform:'translate(0 '+dy+')'});
+    if(window.TOWER_ART&&window.TOWER_ART.tower){
+      const layer=$('snakeArt');
+      if(layer){const d=document.createElement('div');d.className='twrimg';d.dataset.sq=sq;
+        d.style.left=x+'%';d.style.top=(y+5+dy)+'%';d.style.width='11%';d.style.height='19.5%';d.style.zIndex=Math.round(y);
+        d.style.backgroundImage='url('+window.TOWER_ART.tower+')';
+        const wid=tw.id||'';const wsrc=window.TOWER_ART[wid];
+        if(wsrc){const w=document.createElement('div');w.className='wpn';
+          const tall=(wid==='nuke'||wid==='laser'||wid==='grenade'||wid==='bow');
+          w.style.width=tall?'62%':'118%';w.style.height=tall?'58%':'42%';
+          w.style.backgroundImage='url('+wsrc+')';d.appendChild(w)}
+        const owner2=room&&room.towners?room.towners[sq]:null;
+        if(owner2!=null&&room.players[owner2]){const o=document.createElement('div');o.className='own';
+          o.style.borderColor=room.players[owner2].color;d.appendChild(o)}
+        layer.appendChild(d)}
+      el('rect',{x:x-2.7,y:y+2.75+dy,width:5.4,height:2.35,rx:1.15,fill:'#c62828',stroke:'#fff','stroke-width':.28},g);
+      const pe3=el('text',{x:x,y:y+3.98+dy,'text-anchor':'middle','dominant-baseline':'central','font-size':2.15,'font-weight':900,fill:'#fff'},g);pe3.textContent='-'+tw.power;
+      return;
+    }
+    if(!window.TOWER_ART)loadTowerArt();
     if(typeof S3!=='undefined'&&S3.ok&&S3.towersOn){ // البرج ثلاثي الأبعاد مرسوم بالكانفاس، هنا بس شارة القوة
       el('ellipse',{cx:x,cy:y+4.7,rx:4.7,ry:1.05,fill:'#000','fill-opacity':.25},g);
       el('rect',{x:x-2.7,y:y+2.75,width:5.4,height:2.35,rx:1.15,fill:'#c62828',stroke:'#fff','stroke-width':.28},g);
@@ -2156,6 +2178,13 @@ async function swallow(i,to,head){
   for(let k=0;k<4;k++){try{s3kick()}catch(e){}await sleep(60)}
   await sleep(150);
 }
+let towerArtLoading=false;
+function loadTowerArt(){
+  if(towerArtLoading||window.TOWER_ART)return;towerArtLoading=true;
+  const sc=document.createElement('script');sc.src='/towers-art.js?v=66';
+  sc.onload=()=>{try{if(isTowerMode()){drawArt();s3SyncTowers()}}catch(e){}};
+  document.head.appendChild(sc);
+}
 let snakeArtLoading=false;
 function loadSnakeArt(){
   if(snakeArtLoading||window.SNAKE_ART)return;snakeArtLoading=true;
@@ -2672,7 +2701,7 @@ function s3BuildTowers(){
     }
     const ro=Math.round(cz*100)*4-2;
     g.traverse(o=>{o.renderOrder=ro+(o.userData.roOff||0)});
-    S3.towerList.push({sq:+sq,turret,flag,ring,flash,topY:.27+h,cx,cz,smoke,
+    S3.towerList.push({sq:+sq,group:g,turret,flag,ring,flash,topY:.27+h,cx,cz,smoke,
       flagMat:flag.material,accentMat:accent,baseColor:S3_TFLAG[idx%S3_TFLAG.length]});
   });
   // ديكور الحلبة حول اللوحة: صناديق وبراميل وأكياس رمل وأسلاك شائكة
@@ -2740,6 +2769,7 @@ function s3SyncTowers(){
   }
   if(on&&!S3.towers){s3BuildTowers();S3.towerSig=sig}
   if(S3.towers)S3.towers.visible=on;
+  if(S3.towerList)S3.towerList.forEach(tw=>{if(tw.group)tw.group.visible=!window.TOWER_ART});
   if(S3.hemi&&S3.dl){                          // مظهر الحلبة حسب النهاري/الليلي
     const night=typeof isNightNow==='function'?isNightNow():true;
     if(on&&night){S3.hemi.color.set(0x8fb4e8);S3.hemi.groundColor.set(0x2c2a3a);S3.hemi.intensity=.95;
