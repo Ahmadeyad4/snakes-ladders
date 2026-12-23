@@ -111,10 +111,11 @@ body:has(#win.on) #ctrl,body:has(#win.on) #lCtrl{display:none}
 #chatPeek{display:none}
 #chatTog em{font-style:normal}
 @media (max-aspect-ratio:5/4){
-#chat.fl.on{display:grid;position:fixed;left:6px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:16;width:min(66vw,300px);height:auto!important;min-height:0!important;padding:0;gap:4px;grid-template-columns:46px minmax(0,1fr);grid-template-areas:"log log" "emo emo" "tog row";direction:ltr}
+#chat.fl.on{display:grid;position:fixed;left:6px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:16;width:min(94vw,370px);height:auto!important;min-height:0!important;padding:0;gap:4px;grid-template-columns:46px minmax(0,1fr);grid-template-areas:"log log" "emo emo" "tog row";direction:ltr}
 #chat.fl.min.on{width:46px;grid-template-areas:"tog"}
-#chat.fl #log{grid-area:log;direction:rtl;max-height:26dvh;min-height:60px;background:#10143bee}
-#chat.fl #emojis{grid-area:emo;direction:rtl;background:#10143bee;border-radius:12px;padding:3px;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:4px}
+#chat.fl #log{grid-area:log;direction:rtl;max-height:20dvh;min-height:0;background:#10143bee;border-radius:12px;padding:6px 8px}
+#chat.fl #log:empty{display:none}
+#chat.fl #emojis{grid-area:emo;direction:rtl;background:#10143bee;border-radius:12px;padding:3px;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:4px;flex-wrap:wrap}
 #chat.fl #emojis::-webkit-scrollbar{display:none}
 #chat.fl #emojis button{flex:none;padding:4px 9px;line-height:1.25;background:#10143bee}
 #chat.fl #emojis .phr{font-size:13px;font-weight:700;white-space:nowrap;border-radius:999px;padding:6px 12px}
@@ -1108,7 +1109,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 56</div>
+  <div class="ver">الإصدار 57</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
