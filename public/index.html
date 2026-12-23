@@ -1083,7 +1083,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 44</div>
+  <div class="ver">الإصدار 45</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1663,9 +1663,9 @@ function drawArt(){
       const a=xy(+s),z=xy(SK[s]),cfg=ART[+s];
       const d=document.createElement('div');
       d.className='snkimg';d.dataset.h=s;
-      const horiz=cfg[0]==='horiz';
-      d.style.width=(Math.abs(z.x-a.x)+(horiz?5:10))+'%';
-      d.style.height=(Math.abs(z.y-a.y)+10)+'%';
+      const horiz=cfg[0]==='horiz',vert=cfg[0]==='vert';
+      d.style.width=(vert?16:Math.abs(z.x-a.x)+(horiz?8:10))+'%';
+      d.style.height=(Math.abs(z.y-a.y)+(vert?6:horiz?12:10))+'%';
       d.style.left=Math.max(17,Math.min(83,(a.x+z.x)/2))+'%';d.style.top=((a.y+z.y)/2)+'%';
       d.style.setProperty('--rot',cfg[1]+'deg');
       d.style.setProperty('--flip',cfg[2]);
