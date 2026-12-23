@@ -649,7 +649,7 @@ html.lock body{position:fixed;top:0;left:0;right:0;width:100%}
 .homeStars{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .homeStars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.25;animation:twinkle 2.6s ease-in-out infinite}
 @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.95;transform:scale(1.5)}}
-#homeChar{position:absolute;bottom:64px;inset-inline-end:10px;width:86px;height:104px;pointer-events:none;z-index:1;animation:homeBob 1.6s ease-in-out infinite;filter:drop-shadow(0 8px 8px rgba(0,0,0,.45))}
+#homeChar{display:none;position:absolute;bottom:118px;inset-inline-end:10px;width:86px;height:104px;pointer-events:none;z-index:1;animation:homeBob 1.6s ease-in-out infinite;filter:drop-shadow(0 8px 8px rgba(0,0,0,.45))}
 #homeChar canvas,#homeChar img{width:100%;height:100%;object-fit:contain}
 @keyframes homeBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 @media (prefers-reduced-motion:reduce){.homeStars i,#homeChar{animation:none}}
@@ -888,18 +888,21 @@ body.noFx *,body.noFx *::before,body.noFx *::after{animation:none!important;tran
 @keyframes tblShake{0%,100%{transform:translate(0,0) rotate(0)}18%{transform:translate(-4px,2px) rotate(-.5deg)}38%{transform:translate(4px,-2px) rotate(.5deg)}58%{transform:translate(-3px,-1px) rotate(-.35deg)}78%{transform:translate(3px,1px) rotate(.3deg)}}
 /* 8) شاشة رئيسية حية: سماء حسب الوقت وشخصيات الألعاب تتحرك وتتفاعل */
 #homeSky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;transition:opacity .8s}
-#homeSky .orb{position:absolute;width:74px;height:74px;border-radius:50%;transition:all 1s ease}
+#homeSky .orb{position:absolute;width:46px;height:46px;border-radius:50%;transition:all 1s ease;opacity:.92}
 #homeSky .cloud{position:absolute;width:120px;height:34px;border-radius:999px;background:#ffffff2e;filter:blur(2px);animation:cloudDrift 26s linear infinite}
 #homeSky .cloud::before,#homeSky .cloud::after{content:'';position:absolute;border-radius:50%;background:inherit}
 #homeSky .cloud::before{width:52px;height:52px;top:-24px;left:18px}
 #homeSky .cloud::after{width:38px;height:38px;top:-16px;right:16px}
 @keyframes cloudDrift{from{transform:translateX(-160px)}to{transform:translateX(calc(100vw + 160px))}}
 body.homeScr #home{background:linear-gradient(180deg,var(--hsk1,#141a3a),var(--hsk2,#1d2450) 58%,var(--ink))}
-.gcard .gic{display:inline-block;animation:gicBob 2.2s ease-in-out infinite}
+body.dayMode .hbar button{color:#12344a}
+body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;transition:opacity .8s}
+.hlogo .moon{transition:opacity .8s}
+.gcard .gic{animation:gicBob 2.2s ease-in-out infinite;padding-top:12px;line-height:1.18}
 .gcard.g2 .gic{animation-delay:.5s}.gcard.g4 .gic{animation-delay:1s}.gcard.g3 .gic{animation-delay:1.5s}
-@keyframes gicBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(4deg)}}
+@keyframes gicBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
 .gcard.tap .gic{animation:gicTap .55s ease-out}
-@keyframes gicTap{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(-12deg)}70%{transform:scale(.9) rotate(8deg)}100%{transform:scale(1)}}
+@keyframes gicTap{0%{transform:scale(1)}35%{transform:scale(1.22) rotate(-10deg)}70%{transform:scale(.94) rotate(6deg)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.screen.on,.modal.on,.modal.on .card,.snk-live,.snk-tng2,.tokname.turn,.turnhalo,#mFog,.rcard .re,.fist.ring,.fist.ring::after,#hRow.tblShake,#homeSky .cloud,.gcard .gic,.gcard.tap .gic{animation:none}}
 </style>
 <script src="/chars.js?v=9"></script>
@@ -1062,7 +1065,7 @@ body.homeScr #home{background:linear-gradient(180deg,var(--hsk1,#141a3a),var(--h
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 32</div>
+  <div class="ver">الإصدار 33</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -4396,15 +4399,16 @@ function applyHomeSky(){
   const h=new Date().getHours();
   let mode=dayNightPref==='day'?'day':dayNightPref==='night'?'night'
     :h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<19?'dusk':'night';
-  const P={dawn:['#3a4a8a','#e8906a','#ffb347','62%','16%'],
-           day:['#2f7fd0','#9fd8f5','#ffe45c','12%','8%'],
-           dusk:['#3a2a6a','#e0607e','#ff9d5c','68%','30%'],
-           night:['#0d1233','#1d2450','#fff7c2','78%','7%']}[mode];
+  const P={dawn:['#3a4a8a','#e8906a','#ffb347','10%','25%'],
+           day:['#2f7fd0','#9fd8f5','#ffe45c','8%','23%'],
+           dusk:['#3a2a6a','#e0607e','#ff9d5c','80%','27%'],
+           night:['#0d1233','#1d2450','#fff7c2','82%','22%']}[mode];
   document.body.style.setProperty('--hsk1',P[0]);
   document.body.style.setProperty('--hsk2',P[1]);
   const orb=$('homeOrb');
   if(orb){orb.style.background=P[2];orb.style.boxShadow='0 0 42px 14px '+P[2]+'88';orb.style.left=P[3];orb.style.top=P[4];
     orb.style.opacity=mode==='day'?'.9':'.95'}
+  document.body.dataset.sky=mode;
   const stars=$('homeStars');
   if(stars)stars.style.opacity=mode==='night'?'1':mode==='dusk'||mode==='dawn'?'.45':'0';
 }
