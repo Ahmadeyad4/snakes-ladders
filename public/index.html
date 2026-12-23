@@ -169,11 +169,8 @@ body.flc #game #ctrl{padding-left:56px}
 /* الرقعة تاخذ الشاشة كلها والباقي طبقات فوقها */
 #game,#ludo{position:relative}
 #boardWrap,#lWrap{margin:auto}
-#top,#lTop{position:absolute;top:0;inset-inline:0;z-index:20;padding:6px 10px}
-#chips,#lChips{position:absolute;top:44px;inset-inline:0;z-index:20}
-#cupBar{position:absolute;top:92px;inset-inline:0;z-index:20}
-#missBar{position:absolute;top:92px;inset-inline:0;z-index:19;opacity:.92}
-#turnBar{position:absolute;top:88px;inset-inline:10px;z-index:21}
+#top,#lTop{padding:6px 10px}
+#missBar{opacity:.95}
 #ctrl,#lCtrl{position:absolute;bottom:8px;inset-inline:0;z-index:20}
 #domino #dChain{flex:1;align-content:center}
 @keyframes hop{0%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-80%) scale(1.3)}100%{transform:translate(-50%,-50%) scale(1)}}
@@ -1149,7 +1146,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 64</div>
+  <div class="ver">الإصدار 65</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1843,7 +1840,7 @@ function fitBoard(){
   let fixed=$(ids[0]).offsetHeight+$(ids[1]).offsetHeight+$(ids[2]).offsetHeight+24+pad+winH;
   let size;
   if(land){size=Math.min(vw-Math.min(340,vw*.3)-24,vh-fixed)}
-  else{size=Math.min(vw-2,vh-2-winH)}
+  else{size=Math.min(vw-2,vh-fixed+$(ids[2]).offsetHeight-winH)}
   size=Math.max(200,Math.floor(size));
   const w=$(ids[3]);w.style.width=size+'px';w.style.height=size+'px';
   if(!L)$('board').style.fontSize=Math.max(8,size/10*.27)+'px';
