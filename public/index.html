@@ -850,10 +850,12 @@ body.noFx *,body.noFx *::before,body.noFx *::after{animation:none!important;tran
 @keyframes tng2{0%,55%,100%{opacity:0}60%,85%{opacity:1}}
 .snk-pupil{transition:cx .35s ease,cy .35s ease}
 /* 10) اسم اللاعب فوق قطعته وهالة صاحب الدور */
-#tokNames,#lTokNames{position:absolute;inset:0;pointer-events:none;z-index:6}
+#tokNames,#lTokNames{position:absolute;inset:0;pointer-events:none;z-index:8}
 .tokname{position:absolute;transform:translate(-50%,-135%);background:#000a;color:#fff;font-size:10px;font-weight:800;
   padding:1px 7px;border-radius:999px;border:1.5px solid var(--c,#fff);white-space:nowrap;max-width:22%;overflow:hidden;text-overflow:ellipsis;
   transition:left .17s linear,top .17s linear;text-shadow:0 1px 2px #000}
+.tokname.big{transform:translate(-50%,calc(-100% - 56px))}
+.tokname.big.below{transform:translate(-50%,26px)}
 .tokname.turn{background:var(--c,#ffb703);color:#1b1b1b;animation:namePulse .9s ease-in-out infinite}
 @keyframes namePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,183,3,.0)}50%{box-shadow:0 0 0 5px rgba(255,183,3,.45)}}
 .turnhalo{position:absolute;width:9%;height:9%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
@@ -1034,10 +1036,9 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
       <svg id="warDecor" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
       <svg id="lines" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
       <div id="toks"></div>
-      <div id="tokNames"></div>
       <div id="sTraps"></div>
       <div id="sFx"></div>
-    </div><canvas id="s3d" aria-hidden="true"></canvas></div>
+    </div><canvas id="s3d" aria-hidden="true"></canvas><div id="tokNames"></div></div>
     <div id="ctrl">
       <button id="dice" type="button" aria-label="ارمِ النرد">⚀</button>
       <div id="sSide"><div id="sStat"></div><div id="sbAct"></div></div>
@@ -1065,7 +1066,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 34</div>
+  <div class="ver">الإصدار 35</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -2908,7 +2909,7 @@ function renderTokNames(){
     let e=box.children[i];
     if(!e){e=document.createElement('div');box.appendChild(e)}
     const n=disp[i]||0,pt=n?xy(n):{x:3+i*5,y:97};
-    e.className='tokname'+(show&&room.state==='play'&&i===room.turn?' turn':'');
+    e.className='tokname big'+(pt.y<22?' below':'')+(show&&room.state==='play'&&i===room.turn?' turn':'');
     e.textContent=p.name;e.style.setProperty('--c',p.color);
     e.style.left=pt.x+'%';e.style.top=pt.y+'%';e.style.display=show?'':'none';
   });
