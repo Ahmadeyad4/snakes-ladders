@@ -969,6 +969,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
       <button class="mbtn" data-mode="team">🤝 فرق<small>2 ضد 2</small></button>
     <button class="mbtn" data-mode="hidden">🌿 مختبئة<small>أفاعي بالحشائش</small></button>
       <button class="mbtn" data-mode="war">🏰 حرب<small>أبراج تضرب الخصوم</small></button>
+      <button class="mbtn" data-mode="cup">🏆 بطولة<small>خروج مغلوب 4 لاعبين</small></button>
     </div>
     <div id="sbPick"></div>
     <div class="tiles">
@@ -1047,6 +1048,9 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <section id="game" class="screen">
     <div id="top"><span id="gcode"></span><button class="muteBtn" aria-label="الصوت">🔊</button><button data-leave>خروج</button></div>
     <div id="chips"></div>
+    <div id="cupBar" style="display:none;text-align:center;font-weight:800;padding:4px"></div>
+    <div id="missBar" style="display:none;text-align:center;font-size:13px;padding:2px 6px"></div>
+    <div id="turnBar" style="display:none;height:6px;margin:4px 10px;border-radius:3px;background:#0002;overflow:hidden"><div id="turnFill" style="height:100%;background:#f59e0b;border-radius:3px"></div></div>
     <div id="boardWrap"><div id="sStage">
       <div id="board"></div>
       <svg id="warDecor" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
@@ -1083,7 +1087,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 46</div>
+  <div class="ver">الإصدار 47</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1744,6 +1748,12 @@ function myName(){const n=$('nameIn').value.trim();localStorage.setItem('sl_name
 try{const rc=new URLSearchParams(location.search).get('room');
   if(rc)wantRoom=rc.trim().toUpperCase()}catch(e){}
 connect();
+setInterval(()=>{
+  const f=$('turnFill');if(!f||!room||!room.turnEndsAt)return;
+  const left=Math.max(0,room.turnEndsAt-Date.now());
+  f.style.width=Math.min(100,left/150)+'%';
+  f.style.background=left<5000?'#dc2626':'#f59e0b';
+},200);
 function roomLink(){return location.origin+location.pathname+'?room='+(room?room.code:'')}
 $('shareBtn').onclick=()=>{
   if(!room)return;
@@ -3124,6 +3134,16 @@ function render(){
   let st=room.state!=='play'?'انتهت اللعبة':mine?'دورك، اضغط النرد 🎲':animating?'...':aim?(room.turn===room.you?'🏰 اختر من تضرب من البرج!':'🏰 '+room.players[room.turn].name+' يختار من يضرب...'):act&&room.turn===room.you?'⚔️ استعمل قدرتك':'دور '+room.players[room.turn].name;
   if(mine&&extraFor===room.you){st='🎲 رمية إضافية! اضغط النرد';$('ctrl').classList.add('extra')}else $('ctrl').classList.remove('extra');
   $('sStat').textContent=st;
+  const cb=$('cupBar');
+  if(room.mode==='cup'&&room.cup&&room.state==='play'){cb.style.display='';
+    const stg=room.cup.stage==='final'?'🏆 النهائي':'🏆 نصف النهائي';
+    cb.textContent=stg+': '+room.players[room.cup.pair[0]].name+' ضد '+room.players[room.cup.pair[1]].name+(room.cup.pair.includes(room.you)?'':' — أنت تتفرج هسه');
+  }else cb.style.display='none';
+  const mb=$('missBar');
+  if(room.miss&&room.state==='play'){mb.style.display='';
+    mb.textContent='🎯 مهامك: '+room.miss.map(m=>(m.done?'✅ ':'')+m.text+' ('+Math.min(m.have,m.need)+'/'+m.need+') +'+m.reward).join(' · ');
+  }else mb.style.display='none';
+  $('turnBar').style.display=(room.state==='play'&&room.turnEndsAt)?'':'none';
   if(room.mode==='hidden'&&room.state==='play'&&room.hn!=null){const hi=document.createElement('small');hi.style.cssText='display:block;font-size:13px;opacity:.9;margin-top:2px';hi.textContent='🌿 أفاعي مختبئة بالحشائش: '+room.hn+(mine&&room.hiss?' — 👀 عيون تلمع بالحشائش قدامك!':'');$('sStat').appendChild(hi)}
   if(!animating&&room.dice>0)setDie('dice',room.dice,false);
   updateEnd();
@@ -4175,7 +4195,7 @@ function inviteFriend(f){
   sentAt[f.id]=Date.now();
   setTimeout(()=>{if($('pick').classList.contains('on'))renderPick()},15100);
   if(room&&room.state==='lobby'){tx({t:'invite',id:f.id});renderPick()}
-  else{inviteQueue=[f.id];$('pick').classList.remove('on');tx({t:'create',game:curGame,mode:curMode,cls:myCls,char:myChar,max:curGame==='ludo'?4:6,name:myName()})}
+  else{inviteQueue=[f.id];$('pick').classList.remove('on');tx({t:'create',game:curGame,mode:curMode,cls:myCls,char:myChar,max:(curGame==='ludo'||curMode==='cup')?4:6,name:myName()})}
 }
 function setMode(m){curMode=m;document.querySelectorAll('.mbtn').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));renderMenuPick()}
 document.querySelectorAll('.mbtn').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
@@ -4190,6 +4210,7 @@ function openMenu(g){
   showBtn('team',g==='ludo');
   showBtn('hidden',g==='snakes');
   showBtn('war',g==='snakes');
+  showBtn('cup',g==='snakes');
   if(g==='mafia'||g==='mheibes')setMode('classic');
   $('modeRow').classList.toggle('four',g==='snakes'||g==='ludo');
   document.querySelector('.mbtn[data-mode="classic"] small').textContent=g==='ludo'?'٤ قطع للبيت':'حية ودرج عادية';
@@ -4202,9 +4223,9 @@ function renderBotChar(){
 function openBots(){
   renderBotChar();
   const box=$('botBtns');box.innerHTML='';
-  (curGame==='ludo'&&curMode==='team'?[3]:curGame==='ludo'?[1,2,3]:curGame==='mafia'?[3,5,7,9]:curGame==='mheibes'?[1,2,3]:[1,3,5]).forEach(n=>{
+  (curMode==='cup'?[3]:curGame==='ludo'&&curMode==='team'?[3]:curGame==='ludo'?[1,2,3]:curGame==='mafia'?[3,5,7,9]:curGame==='mheibes'?[1,2,3]:[1,3,5]).forEach(n=>{
     const b=document.createElement('button');b.className='btn';b.textContent=curGame==='ludo'&&curMode==='team'?'🤝 فرق: أنت وجهاز ضد جهازين (2 ضد 2)':curGame==='mheibes'?(n===1?'ضد جهاز واحد (1 ضد 1)':n===2?'مع جهازين (2 ضد 1)':'مع 3 أجهزة (2 ضد 2)'):curGame==='mafia'?'مع '+n+' أجهزة ('+(n+1)+' لاعبين)':(n===1?'ضد جهاز واحد':'ضد '+n+' أجهزة');
-    b.onclick=()=>{$('botp').classList.remove('on');tx({t:'create',game:curGame,mode:curMode,cls:myCls,char:myChar,max:curGame==='ludo'?4:6,bots:n,name:myName()})};
+    b.onclick=()=>{$('botp').classList.remove('on');tx({t:'create',game:curGame,mode:curMode,cls:myCls,char:myChar,max:(curGame==='ludo'||curMode==='cup')?4:6,bots:n,name:myName()})};
     box.appendChild(b);
   });
   $('botp').classList.add('on');
