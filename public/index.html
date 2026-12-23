@@ -830,6 +830,77 @@ body.homeScr{background:
 .tok.bt.wc.me .wch{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #fff)}
 .tok.hurt .wch{animation:hurtk .6s ease-out}
 .tok.wc .hp{bottom:-26%;padding:0 5px;gap:0;border-radius:10px;flex-direction:row;line-height:1.3}
+
+/* ===== الإصدار 32: رسومات حية ===== */
+/* 9) انتقالات ناعمة بين الشاشات والقوائم */
+.screen.on{animation:scrIn .3s ease-out}
+@keyframes scrIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.modal.on{animation:mdlIn .22s ease-out}
+.modal.on .card{animation:cardIn .3s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes mdlIn{from{opacity:0}to{opacity:1}}
+@keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+.btn,.tile,.gcard,.mbtn{transition:transform .12s ease,filter .12s ease}
+.btn:active,.tile:active,.gcard:active,.mbtn:active{transform:scale(.96)}
+/* إطفاء المؤثرات الحركية من الإعدادات */
+body.noFx *,body.noFx *::before,body.noFx *::after{animation:none!important;transition:none!important}
+/* 2) أفاعي حية: تموّج الجسم ولسان يطلع ويدخل */
+.snk-live{transform-box:fill-box;transform-origin:50% 0%;animation:snkSway 3.4s ease-in-out infinite}
+@keyframes snkSway{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
+.snk-tng2{transform-box:fill-box;transform-origin:50% 0%;animation:tng2 1.7s steps(1) infinite}
+@keyframes tng2{0%,55%,100%{opacity:0}60%,85%{opacity:1}}
+.snk-pupil{transition:cx .35s ease,cy .35s ease}
+/* 10) اسم اللاعب فوق قطعته وهالة صاحب الدور */
+#tokNames,#lTokNames{position:absolute;inset:0;pointer-events:none;z-index:6}
+.tokname{position:absolute;transform:translate(-50%,-135%);background:#000a;color:#fff;font-size:10px;font-weight:800;
+  padding:1px 7px;border-radius:999px;border:1.5px solid var(--c,#fff);white-space:nowrap;max-width:22%;overflow:hidden;text-overflow:ellipsis;
+  transition:left .17s linear,top .17s linear;text-shadow:0 1px 2px #000}
+.tokname.turn{background:var(--c,#ffb703);color:#1b1b1b;animation:namePulse .9s ease-in-out infinite}
+@keyframes namePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,183,3,.0)}50%{box-shadow:0 0 0 5px rgba(255,183,3,.45)}}
+.turnhalo{position:absolute;width:9%;height:9%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  border:3px solid var(--c,#ffb703);animation:haloPulse .9s ease-in-out infinite;transition:left .17s linear,top .17s linear}
+@keyframes haloPulse{0%,100%{opacity:.45;scale:.82}50%{opacity:1;scale:1.08}}
+.ltok.turn{box-shadow:0 0 0 2px var(--c,#ffb703),0 0 12px 3px var(--c,#ffb703),0 2px 4px #0007}
+/* 6) مدينة مافيا حية: نوافذ تنطفي وحدة وحدة، قمر يتحرك، ضباب */
+#mSky .wnd rect{transition:opacity 1.6s ease}
+#mFog{position:absolute;left:-20%;right:-20%;bottom:6px;height:44px;pointer-events:none;opacity:0;transition:opacity 1.4s;
+  background:radial-gradient(ellipse 42% 90% at 22% 60%,#cfd8ff55,transparent 70%),radial-gradient(ellipse 38% 90% at 58% 45%,#cfd8ff44,transparent 70%),radial-gradient(ellipse 40% 90% at 86% 62%,#cfd8ff50,transparent 70%);
+  filter:blur(3px);animation:fogDrift 11s ease-in-out infinite alternate}
+.ph-night #mFog{opacity:1}
+@keyframes fogDrift{from{transform:translateX(-3.5%)}to{transform:translateX(3.5%)}}
+#mOrb{transition:top 1.2s ease,left 1.2s ease,background .8s,box-shadow .8s}
+.ph-night #mOrb{left:calc(100% - 118px);top:10px}
+.ph-day #mOrb{left:84px;top:8px}
+.ph-vote #mOrb{left:46%;top:44px}
+.ph-dusk #mOrb{left:70%;top:38px}
+.rcard{transform-style:preserve-3d;animation:mflip .85s cubic-bezier(.2,.8,.3,1.1)}
+.rcard .re{display:inline-block;animation:roleBob 1.6s ease-in-out infinite}
+@keyframes roleBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+/* 7) محيبس: قبضة أجمل، محبس يلمع، هزة طاولة */
+.fist{background:radial-gradient(120% 130% at 50% 18%,#3d4478,var(--panel2) 62%);box-shadow:inset 0 -6px 10px #0006,inset 0 3px 6px #fff2}
+.fist .femo{display:inline-block;filter:drop-shadow(0 4px 5px #0009);transition:transform .18s ease}
+.fist.tgt:hover .femo,.fist.sel .femo{transform:translateY(-3px) scale(1.1) rotate(-4deg)}
+.fist.ring .femo{transform:scale(1.16) rotate(-6deg)}
+.fist.ring::after{animation:ringSparkle .8s ease-in-out infinite}
+@keyframes ringSparkle{0%,100%{transform:scale(1) rotate(-8deg);filter:drop-shadow(0 0 2px #ffd75e)}50%{transform:scale(1.3) rotate(8deg);filter:drop-shadow(0 0 9px #ffd75e)}}
+.fist.ring{animation:ringGlow 1s ease-in-out infinite}
+@keyframes ringGlow{0%,100%{box-shadow:0 0 8px 1px #ffd75e66,inset 0 0 0 2px #ffd75e}50%{box-shadow:0 0 20px 5px #ffd75eaa,inset 0 0 0 2px #fff2b0}}
+#hRow.tblShake{animation:tblShake .55s ease-in-out}
+@keyframes tblShake{0%,100%{transform:translate(0,0) rotate(0)}18%{transform:translate(-4px,2px) rotate(-.5deg)}38%{transform:translate(4px,-2px) rotate(.5deg)}58%{transform:translate(-3px,-1px) rotate(-.35deg)}78%{transform:translate(3px,1px) rotate(.3deg)}}
+/* 8) شاشة رئيسية حية: سماء حسب الوقت وشخصيات الألعاب تتحرك وتتفاعل */
+#homeSky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;transition:opacity .8s}
+#homeSky .orb{position:absolute;width:74px;height:74px;border-radius:50%;transition:all 1s ease}
+#homeSky .cloud{position:absolute;width:120px;height:34px;border-radius:999px;background:#ffffff2e;filter:blur(2px);animation:cloudDrift 26s linear infinite}
+#homeSky .cloud::before,#homeSky .cloud::after{content:'';position:absolute;border-radius:50%;background:inherit}
+#homeSky .cloud::before{width:52px;height:52px;top:-24px;left:18px}
+#homeSky .cloud::after{width:38px;height:38px;top:-16px;right:16px}
+@keyframes cloudDrift{from{transform:translateX(-160px)}to{transform:translateX(calc(100vw + 160px))}}
+body.homeScr #home{background:linear-gradient(180deg,var(--hsk1,#141a3a),var(--hsk2,#1d2450) 58%,var(--ink))}
+.gcard .gic{display:inline-block;animation:gicBob 2.2s ease-in-out infinite}
+.gcard.g2 .gic{animation-delay:.5s}.gcard.g4 .gic{animation-delay:1s}.gcard.g3 .gic{animation-delay:1.5s}
+@keyframes gicBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(4deg)}}
+.gcard.tap .gic{animation:gicTap .55s ease-out}
+@keyframes gicTap{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(-12deg)}70%{transform:scale(.9) rotate(8deg)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.screen.on,.modal.on,.modal.on .card,.snk-live,.snk-tng2,.tokname.turn,.turnhalo,#mFog,.rcard .re,.fist.ring,.fist.ring::after,#hRow.tblShake,#homeSky .cloud,.gcard .gic,.gcard.tap .gic{animation:none}}
 </style>
 <script src="/chars.js?v=9"></script>
 <script src="/three.min.js" async onload="try{l3ready()}catch(e){}try{s3ready()}catch(e){}"></script>
@@ -838,6 +909,7 @@ body.homeScr{background:
 <div id="screens">
 
   <section id="home" class="screen on">
+    <div id="homeSky"><div class="orb" id="homeOrb"></div></div>
     <div class="homeStars" id="homeStars"></div>
     <div id="homeChar"></div>
     <div class="htop">
@@ -911,6 +983,7 @@ body.homeScr{background:
         <svg id="lDest" viewBox="0 0 15 15"></svg>
         <canvas id="l3d" aria-hidden="true"></canvas>
         <div id="lToks"></div>
+        <div id="lTokNames"></div>
         <div id="lFx"></div>
       </div>
     </div>
@@ -926,6 +999,7 @@ body.homeScr{background:
     <div id="mScene" class="ph-reveal">
       <div id="mOrb"></div>
       <svg id="mSky" viewBox="0 0 400 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+      <div id="mFog"></div>
       <div class="mph"><span id="mIcon">🎭</span><div><b id="mTitle"></b><small id="mSub"></small></div><div id="mTime">0</div></div>
       <div id="mBar"><i></i></div>
     </div>
@@ -957,6 +1031,7 @@ body.homeScr{background:
       <svg id="warDecor" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
       <svg id="lines" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
       <div id="toks"></div>
+      <div id="tokNames"></div>
       <div id="sTraps"></div>
       <div id="sFx"></div>
     </div><canvas id="s3d" aria-hidden="true"></canvas></div>
@@ -985,8 +1060,9 @@ body.homeScr{background:
   <button class="btn alt" id="setSnd">🔊 الأصوات</button>
   <button class="btn alt" id="setNotif">🔔 الإشعارات</button>
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
+  <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 31</div>
+  <div class="ver">الإصدار 32</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1549,7 +1625,7 @@ function drawArt(){
   let k=0;const SK=snk();
   for(const s in SK){
     if(jung){jungSnake(el,+s,+s===revealHead);continue}
-    {const g=document.createElementNS(NS,'g');if(+s===revealHead)g.setAttribute('class','snk-reveal');g.setAttribute('data-h',s);svg.appendChild(g);cur=g}
+    {const g=document.createElementNS(NS,'g');g.setAttribute('class','snk-live'+(+s===revealHead?' snk-reveal':''));g.setAttribute('data-h',s);g.style.animationDelay=(-(+s%7)*.45)+'s';svg.appendChild(g);cur=g}
     const a=xy(+s),z=xy(SK[s]),dx=z.x-a.x,dy=z.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
     const pal=PAL[k++%PAL.length],N=52,waves=Math.max(1.5,len/15),amp=Math.min(3.4,len*.17);
     const P=[];
@@ -1567,9 +1643,10 @@ function drawArt(){
     el('polygon',{points:pts(poly),fill:'#000',opacity:.22,transform:'translate(.5 .7)'});
     const fx=-Tg[0][0],fy=-Tg[0][1],sx=-fy,sy=fx,H=[P[0][0]+fx*.9,P[0][1]+fy*.9];
     const t1=[H[0]+fx*2,H[1]+fy*2],t2=[H[0]+fx*3.5,H[1]+fy*3.5];
-    el('line',{x1:t1[0],y1:t1[1],x2:t2[0],y2:t2[1],stroke:'#e11d48','stroke-width':.35,'stroke-linecap':'round'});
+    const tg=el('g',{class:'snk-tng2'},cur);tg.style.animationDelay=(-(+s%5)*.34)+'s';
+    el('line',{x1:t1[0],y1:t1[1],x2:t2[0],y2:t2[1],stroke:'#e11d48','stroke-width':.35,'stroke-linecap':'round'},tg);
     for(const sg of [1,-1])
-      el('line',{x1:t2[0],y1:t2[1],x2:t2[0]+fx*.9+sx*.6*sg,y2:t2[1]+fy*.9+sy*.6*sg,stroke:'#e11d48','stroke-width':.3,'stroke-linecap':'round'});
+      el('line',{x1:t2[0],y1:t2[1],x2:t2[0]+fx*.9+sx*.6*sg,y2:t2[1]+fy*.9+sy*.6*sg,stroke:'#e11d48','stroke-width':.3,'stroke-linecap':'round'},tg);
     el('polygon',{points:pts(poly),fill:pal[0],stroke:pal[1],'stroke-width':.25,'stroke-linejoin':'round'});
     for(let i=3;i<N-1;i++){
       if(i%4===2){
@@ -1584,7 +1661,8 @@ function drawArt(){
     for(const sg of [1,-1]){
       const ex=H[0]+fx*.8+sx*.95*sg,ey=H[1]+fy*.8+sy*.95*sg;
       el('circle',{cx:ex,cy:ey,r:.55,fill:'#fff'});
-      el('circle',{cx:ex+fx*.15,cy:ey+fy*.15,r:.28,fill:'#111'});
+      const pu=el('circle',{class:'snk-pupil',cx:ex+fx*.15,cy:ey+fy*.15,r:.28,fill:'#111'});
+      pu.dataset.bx=ex;pu.dataset.by=ey;pu.dataset.hx=H[0];pu.dataset.hy=H[1];
     }
   }
   cur=null;if(isTowerMode())drawTowers(el);if(jung)jungBushes(el);renderEyes();
@@ -1756,7 +1834,9 @@ async function handle(m){
       const hb=!!(m.sn&&room&&room.mode==='hidden'),nm=room.players[i]?room.players[i].name:'';
       if(!died){toast(hb?(rv?'🐍 طلعت أفعى من الشجيرة وابتلعت '+nm+'!':'🐍 الأفعى ابتلعت '+nm+'!'):down?'🐍 لدغتك حية!':'🪜 صعدت درج!');
       if(down)sfx.snake();else sfx.ladder()}
-      if(hb){await sleep(rv?850:250);await swallow(i,m.to,m.sn[0]);delete HID[m.sn[0]];syncSnakes()}else{await sleep(350);await slide(i,m.to)}
+      if(hb){await sleep(rv?850:250);await swallow(i,m.to,m.sn[0]);delete HID[m.sn[0]];syncSnakes()}
+      else if(down&&room.mode!=='war'){await sleep(300);await biteSwallow(i,m.to,m.land)}
+      else{await sleep(350);await slide(i,m.to)}
     }
     if(m.supply){
       sfx.ding();
@@ -1931,6 +2011,28 @@ async function swallow(i,to,head){
   try{sBurst(sPct(to),'amb')}catch(e){}
   for(let k=0;k<4;k++){try{s3kick()}catch(e){}await sleep(60)}
   await sleep(150);
+}
+async function biteSwallow(i,to,head){
+  const g=document.querySelector('#lines g.snk-live[data-h="'+head+'"]');
+  if(g){g.classList.remove('snk-bite');void g.getBoundingClientRect();g.classList.add('snk-bite');
+    setTimeout(()=>g.classList.remove('snk-bite'),750)}
+  try{sfx.lunge()}catch(e){}
+  await sleep(260);
+  pawnGulp(i,head);
+  await sleep(430);pawnVis(i,false);
+  const sp=S3.pawns&&S3.pawns[i];if(sp)sp.sw=null;
+  const tk=$('toks').children[i];if(tk)tk.classList.remove('gulp');
+  try{sfx.gulp()}catch(e){}
+  await sleep(520);
+  disp[i]=to;placeToks();
+  const p=S3.pawns&&S3.pawns[i];
+  if(p){p.cx=p.tx;p.cz=p.tz;p.sc=0}
+  const t=$('toks').children[i];
+  if(t){t.style.transition='none';void t.offsetWidth;t.style.transition=''}
+  pawnVis(i,true);
+  try{sBurst(sPct(to),'amb')}catch(e){}
+  for(let k=0;k<4;k++){try{s3kick()}catch(e){}await sleep(60)}
+  await sleep(140);
 }
 async function slide(i,pos){
   if(S3.ok&&$('boardWrap').classList.contains('s3')&&S3.pawns[i]){
@@ -2779,6 +2881,43 @@ function warChar(ty,p){
     cv.getContext('2d').drawImage(e.cv,f*cw,0,cw,ch,0,0,cw,ch);return cv;
   }catch(err){return null}
 }
+// عيون الأفاعي تتبع أقرب لاعب على الرقعة
+function updateSnakeEyes(){
+  const pupils=document.querySelectorAll('#lines .snk-pupil');
+  if(!pupils.length||!room)return;
+  const pts=room.players.map((p,i)=>disp[i]?xy(disp[i]):null).filter(Boolean);
+  pupils.forEach(pu=>{
+    const hx=+pu.dataset.hx,hy=+pu.dataset.hy;
+    let best=null,bd=1e9;
+    pts.forEach(pt=>{const d=(pt.x-hx)*(pt.x-hx)+(pt.y-hy)*(pt.y-hy);if(d<bd){bd=d;best=pt}});
+    if(!best)return;
+    const dx=best.x-hx,dy=best.y-hy,l=Math.hypot(dx,dy)||1;
+    pu.setAttribute('cx',(+pu.dataset.bx+dx/l*.3).toFixed(2));
+    pu.setAttribute('cy',(+pu.dataset.by+dy/l*.3).toFixed(2));
+  });
+}
+// 10) اسم كل لاعب فوق قطعته وهالة نابضة حول صاحب الدور
+function renderTokNames(){
+  const box=$('tokNames');if(!box||!room)return;
+  const show=room.state==='play'||room.state==='done';
+  while(box.children.length>room.players.length+1)box.lastChild.remove();
+  room.players.forEach((p,i)=>{
+    let e=box.children[i];
+    if(!e){e=document.createElement('div');box.appendChild(e)}
+    const n=disp[i]||0,pt=n?xy(n):{x:3+i*5,y:97};
+    e.className='tokname'+(show&&room.state==='play'&&i===room.turn?' turn':'');
+    e.textContent=p.name;e.style.setProperty('--c',p.color);
+    e.style.left=pt.x+'%';e.style.top=pt.y+'%';e.style.display=show?'':'none';
+  });
+  let halo=box.children[room.players.length];
+  if(!halo){halo=document.createElement('div');box.appendChild(halo)}
+  const tp=room.players[room.turn],tn=disp[room.turn]||0;
+  if(show&&room.state==='play'&&tp&&tn){
+    const pt=xy(tn);
+    halo.className='turnhalo';halo.style.setProperty('--c',tp.color);
+    halo.style.left=pt.x+'%';halo.style.top=pt.y+'%';halo.style.display='';
+  }else halo.style.display='none';
+}
 function placeToks(){
   if(!room)return;
   const box=$('toks');
@@ -2817,6 +2956,7 @@ function placeToks(){
     t.style.background=p.color;t.classList.toggle('me',i===room.you);
     t.style.left=(n?pt.x+ox:3+i*5)+'%';t.style.top=(n?pt.y+oy:97)+'%';
   });
+  renderTokNames();updateSnakeEyes();
   try{s3sync()}catch(e){console.error(e)}
 }
 function updateSub(){
@@ -3098,7 +3238,21 @@ const chatBlocked=()=>!!room&&room.game==='mafia'&&room.state==='play'&&!!room.m
     x+=bw+1+r()*3}
   for(let k=0;k<22;k++)st+='<circle cx="'+(r()*400).toFixed(0)+'" cy="'+(r()*38).toFixed(0)+'" r="'+(0.5+r()*0.9).toFixed(1)+'"/>';
   s.innerHTML='<g class="stars">'+st+'</g><g class="bld">'+b+'</g><g class="wnd">'+w+'</g>';
+  s.querySelectorAll('.wnd rect').forEach(rc=>{rc.style.transitionDelay=(Math.random()*1.4)+'s'});
 })();
+// مدينة حية: كل شوية نافذة تنطفي أو تشتغل بالليل والغروب
+setInterval(()=>{
+  const sc=$('mScene');
+  if(!sc||!$('mafia').classList.contains('on'))return;
+  const night=sc.classList.contains('ph-night')||sc.classList.contains('ph-dusk');
+  const rects=document.querySelectorAll('#mSky .wnd rect');
+  if(!rects.length)return;
+  if(!night){rects.forEach(rc=>rc.style.opacity='');return}
+  for(let k=0;k<3;k++){
+    const rc=rects[Math.floor(Math.random()*rects.length)];
+    rc.style.opacity=Math.random()<.55?'.12':'.95';
+  }
+},900);
 function mfRenderNarr(){
   const n=$('mNarr');
   if(!mNarr){n.className='';n.textContent='';return}
@@ -3259,6 +3413,9 @@ function mhShake(f){
   const e=mhFist(f);if(!e)return;
   e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');
   clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('shake'),700);
+  const row=$('hRow');
+  if(row){row.classList.remove('tblShake');void row.offsetWidth;row.classList.add('tblShake');
+    clearTimeout(row._t);row._t=setTimeout(()=>row.classList.remove('tblShake'),600)}
 }
 let hSig='';
 function renderMheibes(){
@@ -3313,7 +3470,7 @@ function renderMheibes(){
     h.fists.filter(f=>(f>>2)===i).forEach(f=>{
       const op=h.opened.includes(f),isRing=h.ring===f;
       const b=mfEl('button','fist'+(op?' opened':'')+(isRing?' ring':'')+(hSel===f?' sel':'')+(h.reveal&&h.reveal.fist===f?' pick':'')+(!op&&(canHide||canSeek||canFx||canSug)?' tgt':'')+(sugs.some(s=>s[1]===f)?' sugd':''));
-      b.id='hf'+f;b.textContent=op?'🖐️':'✊';b.setAttribute('aria-label',mhHand(f,h.per)+' لـ '+nm(f>>2)+(op?' — مفتوحة':'')+(hSel===f?' — مختارة':''));b.append(mfEl('small',null,mhHand(f,h.per)));
+      b.id='hf'+f;const fe=mfEl('span','femo',op?'🖐️':'✊');b.appendChild(fe);b.setAttribute('aria-label',mhHand(f,h.per)+' لـ '+nm(f>>2)+(op?' — مفتوحة':'')+(hSel===f?' — مختارة':''));b.append(mfEl('small',null,mhHand(f,h.per)));
       const sf=sugs.filter(s=>s[1]===f);
       if(sf.length&&!op)b.append(mfEl('span','sg',sf.map(s=>MAV[s[0]%MAV.length]).join('')));
       b.onclick=()=>{
@@ -3741,6 +3898,8 @@ function placeLudo(){
     e.style.background=bt?'transparent':it.color;e.style.left=(it.xy[0]/15*100)+'%';e.style.top=(it.xy[1]/15*100)+'%';
     const ok=!!legal&&it.i===room.you&&legal.has(it.t);
     e.classList.toggle('legal',ok);
+    e.classList.toggle('turn',room.state==='play'&&it.i===room.turn);
+    e.style.setProperty('--c',it.color);
     e.classList.toggle('pair',!!it.pair);
     e.classList.toggle('dim',!!legal&&it.i===room.you&&!ok);
     const tgt=!!(room.acts&&room.state==='play'&&room.turn===room.you&&!animating&&snipeMode&&room.acts.snipe.some(x=>x.i===it.i&&x.tok===it.t));
@@ -3755,7 +3914,23 @@ function placeLudo(){
       selVal=null;tx({t:'lmove',tok:t,val})
     }:null;
   });
+  renderLudoNames(items);
   l3sync(items,box);
+}
+function renderLudoNames(items){
+  const box=$('lTokNames');if(!box||!room)return;
+  const show=room.state==='play'||room.state==='done';
+  while(box.children.length>room.players.length)box.lastChild.remove();
+  room.players.forEach((p,i)=>{
+    let e=box.children[i];
+    if(!e){e=document.createElement('div');box.appendChild(e)}
+    const mine=items.filter(it=>it.i===i);
+    const best=mine.slice().sort((a,b2)=>b2.r-a.r)[0];
+    e.className='tokname'+(show&&room.state==='play'&&i===room.turn?' turn':'');
+    e.textContent=p.name;e.style.setProperty('--c',p.color);
+    if(best&&show){e.style.left=(best.xy[0]/15*100)+'%';e.style.top=(best.xy[1]/15*100)+'%';e.style.display=''}
+    else e.style.display='none';
+  });
 }
 function hopL(i,t){l3hop(i*4+t);const e=$('lToks').children[i*4+t];if(!e)return;e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop');e.addEventListener('animationend',()=>e.classList.remove('hop'),{once:true})}
 function renderLudo(){
@@ -4207,6 +4382,7 @@ function applyDayNight(){
     :dayNightPref==='day'?'☀️ المظهر: نهاري':'🌙 المظهر: ليلي';
   try{if(typeof s3SyncTowers==='function')s3SyncTowers()}catch(e){}
   try{s3kick()}catch(e){}
+  try{applyHomeSky()}catch(e){}
 }
 $('setDayNight').onclick=()=>{
   dayNightPref=dayNightPref==='auto'?'day':dayNightPref==='day'?'night':'auto';
@@ -4216,7 +4392,35 @@ $('setDayNight').onclick=()=>{
 };
 applyDayNight();
 setInterval(applyDayNight,5*60*1000);
+function applyHomeSky(){
+  const h=new Date().getHours();
+  let mode=dayNightPref==='day'?'day':dayNightPref==='night'?'night'
+    :h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<19?'dusk':'night';
+  const P={dawn:['#3a4a8a','#e8906a','#ffb347','62%','16%'],
+           day:['#2f7fd0','#9fd8f5','#ffe45c','12%','8%'],
+           dusk:['#3a2a6a','#e0607e','#ff9d5c','68%','30%'],
+           night:['#0d1233','#1d2450','#fff7c2','78%','7%']}[mode];
+  document.body.style.setProperty('--hsk1',P[0]);
+  document.body.style.setProperty('--hsk2',P[1]);
+  const orb=$('homeOrb');
+  if(orb){orb.style.background=P[2];orb.style.boxShadow='0 0 42px 14px '+P[2]+'88';orb.style.left=P[3];orb.style.top=P[4];
+    orb.style.opacity=mode==='day'?'.9':'.95'}
+  const stars=$('homeStars');
+  if(stars)stars.style.opacity=mode==='night'?'1':mode==='dusk'||mode==='dawn'?'.45':'0';
+}
 (function homeLife(){
+  const sky=$('homeSky');
+  if(sky)for(let i=0;i<3;i++){
+    const c=document.createElement('div');c.className='cloud';
+    c.style.top=(6+i*13)+'%';c.style.animationDuration=(24+i*9)+'s';c.style.animationDelay=(-i*9)+'s';
+    c.style.transform='scale('+(0.75+i*0.25)+')';
+    sky.appendChild(c);
+  }
+  applyHomeSky();setInterval(applyHomeSky,5*60*1000);
+  document.querySelectorAll('.gcard').forEach(b=>{
+    b.addEventListener('pointerdown',()=>{b.classList.remove('tap');void b.offsetWidth;b.classList.add('tap');
+      setTimeout(()=>b.classList.remove('tap'),600)});
+  });
   const box=$('homeStars');
   if(box)for(let i=0;i<42;i++){
     const st=document.createElement('i');
@@ -4373,6 +4577,10 @@ function renderProf(){
   if(social&&social.me&&social.me.photo)return;
   if(window.CHARS&&window.CHARS.length)charPicker(box,myChar,null,v=>{setMyChar(v);renderProf();updProfile()});
   setTimeout(()=>{if($('profp').classList.contains('on'))fillAvatar($('pfAvatarBig'))},1200)}
+let fxOn=localStorage.getItem('sl_fx')!=='0';
+function applyFx(){document.body.classList.toggle('noFx',!fxOn);const b=$('setFx');if(b)b.textContent='🎞️ المؤثرات الحركية: '+(fxOn?'مشغّلة':'مطفية')}
+$('setFx').onclick=()=>{fxOn=!fxOn;try{localStorage.setItem('sl_fx',fxOn?'1':'0')}catch(e){}applyFx();toast(fxOn?'🎞️ المؤثرات الحركية مشغّلة':'🎞️ المؤثرات الحركية مطفية')};
+applyFx();
 $('hSet').onclick=()=>$('setp').classList.add('on');
 $('setSnd').onclick=()=>{$('setp').classList.remove('on');renderSnd();$('sndp').classList.add('on')};
 $('hAccount').addEventListener('click',()=>$('setp').classList.remove('on'));
