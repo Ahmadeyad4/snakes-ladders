@@ -818,10 +818,10 @@ body.homeScr{background:
 .gcard.g3{background:linear-gradient(160deg,#4cc6ff,#1c7fe0)}
 .gcard.g5{background:linear-gradient(160deg,#f43f5e,#881337)}
 #domino{align-items:center;gap:8px;padding-top:6px}
-#dChain{display:flex;gap:3px;overflow-x:auto;max-width:100%;padding:14px 8px;min-height:86px;align-items:center;background:radial-gradient(ellipse at center,#14532d,#052e16);border-radius:18px;border:3px solid #a16207;width:100%}
-.dtile{flex:none;display:flex;background:linear-gradient(160deg,#fffbeb,#fde68a);border-radius:8px;border:2px solid #92400e;box-shadow:0 3px 6px #0007;overflow:hidden}
-.dtile .half{width:30px;height:44px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:4px;align-items:center;justify-items:center}
-.dtile .half:first-child{border-inline-end:2px solid #92400e88}
+#dChain{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:100%;padding:14px 8px;min-height:120px;align-items:center;background:radial-gradient(ellipse at center,#14532d,#052e16);border-radius:18px;border:3px solid #a16207;width:100%}
+.dtile{flex:none;display:flex;flex-direction:column;background:linear-gradient(160deg,#fffbeb,#fde68a);border-radius:8px;border:2px solid #92400e;box-shadow:0 3px 6px #0007;overflow:hidden}
+.dtile .half{width:42px;height:30px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:4px;align-items:center;justify-items:center}
+.dtile .half:first-child{border-bottom:2px solid #92400e88}
 .dtile i{width:7px;height:7px;border-radius:50%;background:#1c1917;visibility:hidden}
 .dtile i.on{visibility:visible}
 #dHand{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px}
@@ -1136,7 +1136,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 60</div>
+  <div class="ver">الإصدار 61</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -4143,7 +4143,6 @@ function renderDomino(){
   const chain=$('dChain');chain.innerHTML='';
   if(!room.dm.chain.length)chain.innerHTML='<div style="color:#fff;font-weight:800;margin:auto">الطاولة فارغة، أول لاعب ينزّل قطعة</div>';
   room.dm.chain.forEach(t=>chain.appendChild(dTile(t)));
-  chain.scrollLeft=chain.scrollWidth;
   const mine=room.state==='play'&&room.turn===room.you;
   const legalMap={};(room.dm.legal||[]).forEach(l=>legalMap[l.idx]=l.ends);
   $('dStat').textContent=room.state!=='play'?'انتهت اللعبة':mine?'دورك، اختر قطعة مضيئة 🁢':'دور '+room.players[room.turn].name;
