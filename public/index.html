@@ -1083,7 +1083,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 42</div>
+  <div class="ver">الإصدار 43</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -2094,7 +2094,7 @@ async function swallow(i,to,head){
 let snakeArtLoading=false;
 function loadSnakeArt(){
   if(snakeArtLoading||window.SNAKE_ART)return;snakeArtLoading=true;
-  const sc=document.createElement('script');sc.src='/snakes-art.js?v=41';
+  const sc=document.createElement('script');sc.src='/snakes-art.js?v=43';
   sc.onload=()=>{try{if(room&&(room.game||'snakes')==='snakes'&&room.mode!=='hidden'&&room.mode!=='war')drawArt()}catch(e){}};
   document.head.appendChild(sc);
 }
