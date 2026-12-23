@@ -1083,7 +1083,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 45</div>
+  <div class="ver">الإصدار 46</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1654,25 +1654,20 @@ function drawArt(){
   const artLayer=$('snakeArt');if(artLayer)artLayer.innerHTML='';
   const useArt=!jung&&!isTowerMode()&&artLayer&&window.SNAKE_ART;
   if(!jung&&!isTowerMode()&&!window.SNAKE_ART)loadSnakeArt();
-  const ART={62:['vert',0,1],87:['diag',0,1],47:['medP',0,1],49:['medO',0,-1],
-    93:['shortP',0,1],95:['shortP',0,-1],98:['shortP',0,1],16:['shortB',-38,1],
-    56:['horiz',0,1],64:['horiz',14,-1]};
+  const ART={"16": ["shortB", 50, 90, 20, 20, -38, 1, 1.2], "47": ["medP", 53.4, 67.7, 20, 40, 45, 1, 1], "49": ["medO", 86.6, 70.4, 19, 38, -17, -1, 1], "56": ["horiz", 60, 45, 38, 12, 0, 1, 1], "62": ["vert", 15, 60, 16, 56, 0, 1, 0.65], "64": ["horiz", 22.2, 40.7, 30, 9.5, -24, -1, 1], "87": ["diag", 59.2, 35.3, 30.3, 53.2, 20, 1, 0.77], "93": ["shortP", 94.3, 29.3, 10, 30, 0, 1, 1], "95": ["shortP", 55, 15, 10, 30, 0, -1, 1], "98": ["shortP", 25, 15, 10, 30, 0, 1, 1]}; // ترتيب المستخدم من محرر الأفاعي
   for(const s in SK){
     if(jung){jungSnake(el,+s,+s===revealHead);continue}
     if(useArt&&ART[+s]){
-      const a=xy(+s),z=xy(SK[s]),cfg=ART[+s];
+      const cfg=ART[+s];
       const d=document.createElement('div');
       d.className='snkimg';d.dataset.h=s;
-      const horiz=cfg[0]==='horiz',vert=cfg[0]==='vert';
-      d.style.width=(vert?16:Math.abs(z.x-a.x)+(horiz?8:10))+'%';
-      d.style.height=(Math.abs(z.y-a.y)+(vert?6:horiz?12:10))+'%';
-      d.style.left=Math.max(17,Math.min(83,(a.x+z.x)/2))+'%';d.style.top=((a.y+z.y)/2)+'%';
-      d.style.setProperty('--rot',cfg[1]+'deg');
-      d.style.setProperty('--flip',cfg[2]);
-      d.style.animationDelay=(-(+s%7)*.5)+'s';
+      d.style.left=cfg[1]+'%';d.style.top=cfg[2]+'%';
+      d.style.width=cfg[3]+'%';d.style.height=cfg[4]+'%';
+      const hz=cfg[0]==='horiz',th=cfg[7]||1;
+      d.style.transform='translate(-50%,-50%) rotate('+cfg[5]+'deg) scaleX('+cfg[6]+') scale('+(hz?1:th)+','+(hz?th:1)+')';
+      d.style.setProperty('--rot',cfg[5]+'deg');d.style.setProperty('--flip',cfg[6]);
       d.style.backgroundImage='url('+window.SNAKE_ART[cfg[0]]+')';
       artLayer.appendChild(d);
-
       continue;
     }
     {const g=document.createElementNS(NS,'g');g.setAttribute('class','snk-live'+(+s===revealHead?' snk-reveal':''));g.setAttribute('data-h',s);g.style.animationDelay=(-(+s%7)*.45)+'s';svg.appendChild(g);cur=g}
