@@ -176,7 +176,7 @@ body.flc #game #ctrl{padding-left:56px}
 .twrimg .own{position:absolute;left:50%;bottom:-4%;transform:translateX(-50%);width:78%;height:9%;border-radius:50%;border:3px solid transparent}
 /* الرقعة تاخذ الشاشة كلها والباقي طبقات فوقها */
 #game,#ludo{position:relative}
-#boardWrap,#lWrap{position:absolute;left:0;right:0;bottom:84px;margin:0 auto}
+#boardWrap,#lWrap{position:absolute;left:0;right:0;bottom:146px;margin:0 auto}
 #top,#lTop{padding:6px 10px}
 #missBar{opacity:.95}
 #ctrl,#lCtrl{position:absolute;bottom:8px;inset-inline:0;z-index:20}
@@ -1153,7 +1153,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 81</div>
+  <div class="ver">الإصدار 82</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1873,7 +1873,7 @@ function fitBoard(){
   let fixed=$(ids[0]).offsetHeight+$(ids[1]).offsetHeight+$(ids[2]).offsetHeight+24+pad+winH;
   let size;
   if(land){size=Math.min(vw-Math.min(340,vw*.3)-24,vh-fixed)}
-  else{size=Math.min(vw-2,vh-(L?112:188)-winH)} // مساحة ثابتة فوق الرقعة حتى ما تصعد وتنزل كل دور
+  else{size=Math.min(vw-2,vh-(L?230:256)-winH)} // مساحة ثابتة فوق الرقعة حتى ما تصعد وتنزل كل دور
   size=Math.max(200,Math.floor(size));
   const w=$(ids[3]);w.style.width=size+'px';w.style.height=size+'px';
   if(!L)$('board').style.fontSize=Math.max(8,size/10*.27)+'px';
@@ -2192,7 +2192,7 @@ async function swallow(i,to,head){
 let towerArtLoading=false;
 function loadTowerArt(){
   if(towerArtLoading||window.TOWER_ART)return;towerArtLoading=true;
-  const sc=document.createElement('script');sc.src='/towers-art.js?v=81';
+  const sc=document.createElement('script');sc.src='/towers-art.js?v=82';
   sc.onload=()=>{try{applyDiceArt();drawArt();if(room&&room.game==='domino')renderDomino();if(room&&room.game==='mafia')renderMafia();if(room&&room.game==='mheibes')renderMheibes();if(room&&room.game==='ludo')drawLudo(room.mode==='battle');if(isTowerMode()){if(S3.towers&&S3.sc){S3.sc.remove(S3.towers);S3.towers=null;S3.towerList=null;S3.amb=null}s3SyncTowers()}}catch(e){}};
   document.head.appendChild(sc);
 }
@@ -3257,7 +3257,7 @@ function render(){
     cb.textContent=stg+': '+room.players[room.cup.pair[0]].name+' ضد '+room.players[room.cup.pair[1]].name+(room.cup.pair.includes(room.you)?'':' — أنت تتفرج هسه');
   }else cb.style.display='none';
   const mb=$('missBar');
-  if(room.miss&&room.state==='play'){mb.style.display='flex';
+  if(false&&room.miss&&room.state==='play'){mb.style.display='flex';
     mb.innerHTML='<span class="missT">🎯</span>'+room.miss.map(m=>{
       const pct=Math.min(100,Math.round(m.have/m.need*100));
       return '<span class="missP'+(m.done?' done':'')+'"><b>'+(m.done?'✅ ':'')+m.text+'</b><i><em style="width:'+pct+'%"></em></i><small>'+Math.min(m.have,m.need)+'/'+m.need+' · +'+m.reward+'🪙</small></span>';
@@ -4667,6 +4667,15 @@ function renderLvlBar(){
 function renderMissions(){
   const box=$('missList');box.innerHTML='';
   if(!profile){box.textContent='جاري التحميل...';return}
+  const mh=document.createElement('h4');mh.textContent='🎯 مهام المباراة (حية ودرج)';mh.style.margin='4px 0';box.appendChild(mh);
+  const mm=(typeof room!=='undefined'&&room&&room.miss)?room.miss:[
+    {text:'اصعد سلمين',reward:30},{text:'ارمِ 6 مرتين',reward:25},{text:'تجاوز خصماً',reward:20},
+    {text:'اوصل لمربع 50',reward:25},{text:'اوصل لمربع 80',reward:40}];
+  mm.forEach(m=>{const r=document.createElement('div');r.className='mrow';
+    r.innerHTML='<span style="font-size:22px">🎯</span><div class="tx"><div></div><small></small></div>';
+    r.querySelector('div div').textContent=(m.done?'✅ ':'')+m.text;
+    r.querySelector('small').textContent=(m.need!=null?Math.min(m.have,m.need)+'/'+m.need+' · ':'')+'الجائزة +'+m.reward+' 🪙 تنضاف فوراً';
+    box.appendChild(r)});
   ['daily','weekly'].forEach(kind=>{
     const h=document.createElement('h4');h.textContent=kind==='daily'?'📅 مهام اليوم':'🗓️ مهام الأسبوع';
     h.style.margin='12px 0 4px';box.appendChild(h);
