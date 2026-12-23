@@ -73,15 +73,28 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 #toast{position:fixed;top:12%;left:50%;transform:translateX(-50%);background:#000c;padding:10px 18px;border-radius:12px;
   font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 #toast.on{opacity:1}
-/* شريط نهاية اللعبة: صغير بأعلى الشاشة، ما يغطي اللوحة ولا الدردشة ولا يعتّم الشاشة */
-#win{position:fixed;top:calc(4px + env(safe-area-inset-top));left:0;right:0;display:none;justify-content:center;padding:0 6px;z-index:40;pointer-events:none}
+/* نتائج نهاية المباراة: لوحة جوّه رقعة اللعب ضمن ترتيب الصفحة، مو فوقها.
+   من تظهر تصغر الرقعة شوية وتنخفي أزرار النرد، فتبقى الرقعة كلها ظاهرة
+   والنتائج والأرقام والإحصائيات تحتها بدون ما تغطي أي خانة. */
+#win{flex:none;display:none;justify-content:center;padding:6px 2px calc(4px + env(safe-area-inset-bottom));z-index:40}
 #win.on{display:flex}
-#win>div{pointer-events:auto;background:var(--panel);border:1px solid #ffffff22;box-shadow:0 6px 18px #0008;border-radius:16px;padding:8px 12px;text-align:center;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;min-width:0;max-width:min(96vw,460px)}
+#win>div{background:var(--panel);border:1px solid #ffffff22;box-shadow:0 6px 18px #0008;border-radius:16px;padding:8px 12px;text-align:center;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;min-width:0;width:min(96vw,560px);max-height:38dvh}
 #win h2{margin:0;font-size:18px}
-#win #winSub{font-size:12px;width:100%;order:5;max-height:20dvh;overflow-y:auto}
+#win #winSub{font-size:12px;width:100%;order:5;max-height:22dvh;overflow-y:auto;line-height:1.7}
 #win #winSub:empty{display:none}
 #win .btn{padding:7px 14px;font-size:14px;border-radius:12px}
 #win #winCoins{font-size:16px}
+#boardWrap,#lWrap{transition:width .25s ease,height .25s ease}
+body:has(#win.on) #boardWrap,body:has(#win.on) #lWrap{width:min(calc(100vw - 8px),46dvh)}
+body:has(#win.on) #ctrl,body:has(#win.on) #lCtrl{display:none}
+@media (max-aspect-ratio:5/4){
+  /* زر الدردشة العائم أسفل اليسار يبقى بمكانه، فلوحة النتائج تترك له مساحته */
+  body.flc:has(#win.on) #win{padding-left:54px}
+}
+@media (min-aspect-ratio:5/4){
+  /* بالعرض الدردشة على الجانب: النتائج أسفل منطقة اللعب فقط، ما تغطي الرقعة ولا الدردشة */
+  #win.on{position:fixed;bottom:0;right:0;left:min(340px,30vw)}
+}
 
 /* الدردشة */
 #chat{display:none;flex-direction:column;gap:6px;height:25dvh;min-height:150px;padding:6px 0}
@@ -953,6 +966,8 @@ body.homeScr{background:
   </section>
 </div>
 
+<div id="win"><div><h2 id="winText"></h2><div id="winSub"></div><p id="winCoins"></p><button class="btn" id="againBtn">لعبة جديدة</button><button class="btn alt" data-leave>خروج</button></div></div>
+
 <div id="chat">
   <button id="chatTog" type="button" aria-label="الدردشة"><span class="ci">💬</span><em>الدردشة</em> <b id="chatUnread"></b><i id="chatArw">▾</i></button>
   <div id="chatPeek"></div>
@@ -969,7 +984,7 @@ body.homeScr{background:
   <button class="btn alt" id="setNotif">🔔 الإشعارات</button>
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 29</div>
+  <div class="ver">الإصدار 30</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1061,7 +1076,6 @@ body.homeScr{background:
 <div class="modal" id="inv"><div class="card"><h3 id="invText"></h3><div class="row"><button class="btn" id="invYes">قبول</button><button class="btn alt" id="invNo">رفض</button></div></div></div>
 <div id="net">⚠️ انقطع الاتصال، جاري إعادة المحاولة...</div>
 <div id="toast"></div>
-<div id="win"><div><h2 id="winText"></h2><div id="winSub"></div><p id="winCoins"></p><button class="btn" id="againBtn">لعبة جديدة</button><button class="btn alt" data-leave>خروج</button></div></div>
 
 <script>
 const SNAKES={16:6,47:26,49:11,56:53,62:19,64:60,87:24,93:73,95:75,98:78};
@@ -1590,7 +1604,9 @@ function fitBoard(){
   const ids=L?['lTop','lChips','lCtrl','lWrap']:['top','chips','ctrl','boardWrap'];
   const vvp=window.visualViewport,vw=Math.min(document.documentElement.clientWidth,document.body.clientWidth||1e5,vvp?vvp.width:1e5),vh=Math.min(window.innerHeight,document.body.clientHeight||1e5,vvp?vvp.height:1e5),land=vw/vh>=1.25;
   const cs=getComputedStyle(document.body),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
-  let fixed=$(ids[0]).offsetHeight+$(ids[1]).offsetHeight+$(ids[2]).offsetHeight+24+pad;
+  // لوحة نتائج نهاية المباراة جوّه الرقعة: نحسب ارتفاعها حتى تصغر الرقعة وتبقى كلها ظاهرة فوقها
+  const winH=$('win').classList.contains('on')?$('win').offsetHeight:0;
+  let fixed=$(ids[0]).offsetHeight+$(ids[1]).offsetHeight+$(ids[2]).offsetHeight+24+pad+winH;
   let size;
   if(land){size=Math.min(vw-Math.min(340,vw*.3)-24,vh-fixed)}
   else{const FL=$('chat').classList.contains('fl');size=Math.min(vw-8,vh-fixed-(FL?8:($('chat').classList.contains('min')?46:(L?130:150))))}
@@ -1602,7 +1618,7 @@ function fitBoard(){
   $('chat').style.height=land?'':Math.max(L?130:150,Math.floor(vh-fixed-size))+'px';
 }
 window.addEventListener('resize',fitBoard);if(window.visualViewport)window.visualViewport.addEventListener('resize',fitBoard);
-if(window.ResizeObserver){const ro=new ResizeObserver(()=>fitBoard());['top','chips','ctrl','lTop','lChips','lCtrl'].forEach(id=>{const e=document.getElementById(id);if(e)ro.observe(e)})}
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>fitBoard());['top','chips','ctrl','lTop','lChips','lCtrl','win'].forEach(id=>{const e=document.getElementById(id);if(e)ro.observe(e)})}
 window.addEventListener('orientationchange',()=>setTimeout(fitBoard,200));
 const turnFlash=document.createElement('div');turnFlash.id='turnFlash';document.body.appendChild(turnFlash);
 function notifyTurn(){
