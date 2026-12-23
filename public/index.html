@@ -849,6 +849,8 @@ body.noFx *,body.noFx *::before,body.noFx *::after{animation:none!important;tran
   transform-origin:50% 8%;filter:drop-shadow(2px 3px 2px rgba(0,0,0,.35));animation:snkImgSway 3.6s ease-in-out infinite}
 @keyframes snkImgSway{0%,100%{transform:translate(-50%,-50%) rotate(calc(var(--rot) - 1deg)) scaleX(var(--flip,1))}
   50%{transform:translate(-50%,-50%) rotate(calc(var(--rot) + 1deg)) scaleX(var(--flip,1))}}
+.snkbulge{position:absolute;width:7.5%;aspect-ratio:1;border-radius:50%;pointer-events:none;z-index:3;
+  transform:translate(-50%,-50%);box-shadow:inset -3px -4px 6px rgba(0,0,0,.35),inset 3px 4px 6px rgba(255,255,255,.45),2px 3px 4px rgba(0,0,0,.3)}
 .snkimg.snk-lunge{animation:snkLunge .8s ease}
 @keyframes snkLunge{0%{transform:translate(-50%,-50%) rotate(var(--rot)) scaleX(var(--flip,1)) scale(1)}
   35%{transform:translate(-50%,-54%) rotate(var(--rot)) scaleX(var(--flip,1)) scale(1.13)}
@@ -982,6 +984,8 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
     <div class="slots" id="slots"></div>
     <div id="lobPick"></div>
     <button class="btn alt" id="inviteBtn">📨 دعوة صديق</button>
+    <button class="btn alt" id="shareBtn">🔗 نسخ رابط الدعوة</button>
+    <button class="btn alt" id="qrBtn">📷 رمز QR للدعوة</button>
     <button class="btn big" id="startBtn">ابدأ اللعب</button>
     <button class="btn alt" data-leave>خروج</button>
   </section>
@@ -1076,7 +1080,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 39</div>
+  <div class="ver">الإصدار 40</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1111,6 +1115,12 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <div class="sub">اكتب رقم صديقك لإرسال طلب صداقة</div>
   <div class="row"><input id="fid" inputmode="numeric" maxlength="6" placeholder="رقم صديقك" autocomplete="off"><button class="btn" id="fadd">إضافة</button></div>
   <div id="freqs"></div><div id="flist"></div>
+  <button class="btn alt" data-close>إغلاق</button>
+</div></div>
+<div class="modal" id="qrp"><div class="card">
+  <h3>📷 امسح للدخول إلى الغرفة</h3>
+  <img id="qrImg" alt="رمز QR" style="width:220px;height:220px;border-radius:12px;background:#fff;padding:8px">
+  <div id="qrCode" style="font-weight:800;letter-spacing:4px;margin:8px 0"></div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="pick"><div class="card">
@@ -1731,7 +1741,23 @@ function connect(){
 }
 function tx(o){o.token=token;if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));else toast('لا يوجد اتصال، انتظر...')}
 function myName(){const n=$('nameIn').value.trim();localStorage.setItem('sl_name',n);return n||'لاعب'}
+try{const rc=new URLSearchParams(location.search).get('room');
+  if(rc)wantRoom=rc.trim().toUpperCase()}catch(e){}
 connect();
+function roomLink(){return location.origin+location.pathname+'?room='+(room?room.code:'')}
+$('shareBtn').onclick=()=>{
+  if(!room)return;
+  const link=roomLink();
+  if(navigator.share)navigator.share({title:'كعدة بلي',text:'تعال العب وياي، الغرفة '+room.code,url:link}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(link).then(()=>toast('🔗 تم نسخ رابط الدعوة'),()=>toast(link));
+  else toast(link);
+};
+$('qrBtn').onclick=()=>{
+  if(!room)return;
+  $('qrImg').src='https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=8&data='+encodeURIComponent(roomLink());
+  $('qrCode').textContent='الغرفة '+room.code;
+  $('qrp').classList.add('on');
+};
 
 function fitBoard(){
   const L=$('ludo').classList.contains('on');
@@ -2065,6 +2091,28 @@ function loadSnakeArt(){
   sc.onload=()=>{try{if(room&&(room.game||'snakes')==='snakes'&&room.mode!=='hidden'&&room.mode!=='war')drawArt()}catch(e){}};
   document.head.appendChild(sc);
 }
+const BULGE_COL={62:'#e0525e',87:'#e0525e',49:'#e8892b',47:'#9a62e0',93:'#9a62e0',95:'#9a62e0',98:'#9a62e0',16:'#3b82c4',56:'#3fae4f',64:'#3fae4f'};
+function bulgeTravel(head,to){
+  return new Promise(res=>{
+    const layer=$('snakeArt');if(!layer||!snakeArtEl(head))return res();
+    const a=xy(head),z=xy(to),mx=(a.x+z.x)/2,my=(a.y+z.y)/2;
+    const dx=z.x-a.x,dy=z.y-a.y,len=Math.hypot(dx,dy)||1;
+    const off=Math.min(7,len*.18)*((head%2)?1:-1);
+    const cx=mx+(-dy/len)*off,cy=my+(dx/len)*off;
+    const b=document.createElement('div');b.className='snkbulge';
+    b.style.background='radial-gradient(circle at 35% 30%,#ffffff88,transparent 45%),'+(BULGE_COL[head]||'#3fae4f');
+    layer.appendChild(b);
+    const t0=performance.now(),dur=950;
+    (function step(t){
+      const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      const x=(1-e)*(1-e)*a.x+2*(1-e)*e*cx+e*e*z.x;
+      const y=(1-e)*(1-e)*a.y+2*(1-e)*e*cy+e*e*z.y;
+      b.style.left=x+'%';b.style.top=y+'%';
+      b.style.width=(7.5-3*e)+'%';
+      if(k<1)requestAnimationFrame(step);else{b.remove();res()}
+    })(t0);
+  });
+}
 function snakeArtEl(head){
   return document.querySelector('#snakeArt .snkimg[data-h="'+head+'"]');
 }
@@ -2084,7 +2132,8 @@ async function biteSwallow(i,to,head){
   const sp=S3.pawns&&S3.pawns[i];if(sp)sp.sw=null;
   const tk=$('toks').children[i];if(tk)tk.classList.remove('gulp');
   try{sfx.gulp()}catch(e){}
-  await sleep(620);
+  await bulgeTravel(head,to);
+  await sleep(160);
   disp[i]=to;placeToks();
   const p=S3.pawns&&S3.pawns[i];
   if(p){p.cx=p.tx;p.cz=p.tz;p.sc=0}
