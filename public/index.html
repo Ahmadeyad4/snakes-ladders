@@ -1150,7 +1150,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 68</div>
+  <div class="ver">الإصدار 69</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -2191,7 +2191,7 @@ async function swallow(i,to,head){
 let towerArtLoading=false;
 function loadTowerArt(){
   if(towerArtLoading||window.TOWER_ART)return;towerArtLoading=true;
-  const sc=document.createElement('script');sc.src='/towers-art.js?v=68';
+  const sc=document.createElement('script');sc.src='/towers-art.js?v=69';
   sc.onload=()=>{try{drawArt();if(isTowerMode()){if(S3.towers&&S3.sc){S3.sc.remove(S3.towers);S3.towers=null;S3.towerList=null;S3.amb=null}s3SyncTowers()}}catch(e){}};
   document.head.appendChild(sc);
 }
@@ -2452,13 +2452,18 @@ function s3GroundTex(){
   if(S3.groundTex)return S3.groundTex;
   const S=2048,cs=S/10,c=document.createElement('canvas');c.width=c.height=S;
   const x=c.getContext('2d');
+  if(window.TOWER_ART&&window.TOWER_ART.ground){const im=new Image();
+    im.onload=()=>{const snap=document.createElement('canvas');snap.width=snap.height=S;
+      snap.getContext('2d').drawImage(c,0,0);x.drawImage(im,0,0,S,S);x.drawImage(snap,0,0);
+      if(S3.groundTex)S3.groundTex.needsUpdate=true;s3kick()};
+    im.src=window.TOWER_ART.ground}
   let seed=1234567;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
   for(let n=1;n<=100;n++){
     const p=xy(n),col=(p.x-5)/10,row=(p.y-5)/10,X=col*cs,Y=row*cs,alt=(col+row)%2;
     const g=x.createLinearGradient(X,Y,X+cs,Y+cs);
     if(n===100){g.addColorStop(0,'#ffe082');g.addColorStop(1,'#e8a91c')}
-    else if(alt){g.addColorStop(0,'#b7ba7d');g.addColorStop(1,'#92965c')}
-    else{g.addColorStop(0,'#e0cb9a');g.addColorStop(1,'#c7ab72')}
+    else if(alt){g.addColorStop(0,'rgba(150,160,90,.45)');g.addColorStop(1,'rgba(120,130,70,.45)')}
+    else{g.addColorStop(0,'rgba(255,240,200,.28)');g.addColorStop(1,'rgba(230,205,160,.28)')}
     x.fillStyle=g;x.fillRect(X,Y,cs,cs);
     for(let i=0;i<130;i++){
       x.fillStyle='rgba('+(rnd()<.5?'255,246,214':'74,58,30')+','+(.05+rnd()*.13)+')';
