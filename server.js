@@ -9,7 +9,7 @@ const wr = require('./snakes_war');
 const economy = require('./economy');
 const progress = require('./progress');
 const push = require('./push');
-const APP_VER = 29;
+const APP_VER = 31;
 const auth = require('./auth');
 let ludo = null;
 try { ludo = require('./ludo'); } catch (e) { console.error('ludo.js غير موجود، لعبة لودو معطلة:', e.message); }
@@ -23,7 +23,9 @@ const COLORS = ['#ff4d6d', '#2ec4b6', '#ffb703', '#4895ef', '#b388ff', '#ff8fab'
 let mheibes = null;
 try { mheibes = require('./mheibes'); } catch (e) { console.error('mheibes.js غير موجود، لعبة المحيبس معطلة:', e.message); }
 const MAFIA_BOT_NAMES = ['حيدر', 'زينب', 'كرار', 'مريم', 'حسن', 'نور', 'عمر', 'سارة', 'علي'];
-const minPlayers = room => (room.game === 'mafia' ? mafia.MIN : room.game === 'mheibes' ? mheibes.MIN : 2);
+const minPlayers = room => (room.game === 'mafia' ? mafia.MIN : room.game === 'mheibes' ? mheibes.MIN : (room.game === 'ludo' && room.mode === 'team' ? 4 : 2));
+// الأوضاع المسموحة لكل لعبة (وضع المعركة «جنود وقدرات» محذوف، أي طلب قديم يتحول كلاسيك)
+const validMode = (game, mode) => ((game === 'ludo' && (mode === 'quick' || mode === 'team')) || (game === 'snakes' && (mode === 'quick' || mode === 'hidden' || mode === 'war')) ? mode : 'classic');
 const EMOJIS = ['😂', '😡', '👏', '😭', '🔥', '👍', '😎', '🙈'];
 const TURN_MS = parseInt(process.env.TURN_MS) || 25000;
 const BOT_MS = parseInt(process.env.BOT_MS) || 1400;
@@ -170,7 +172,7 @@ function socialFor(u) {
     ver: APP_VER,
     me: { id: u.id, name: u.name, photo: u.photo || '', tgp: !!u.tgp, ...progress.publicOf(u) },
     auth: { providers: auth.providers(), linked: Object.fromEntries(Object.entries(u.auth || {}).map(([pv, v]) => [pv, (v && v.name) || ''])) },
-    friends: u.friends.map(pub).filter(Boolean).map(f => ({ id: f.id, name: f.name, photo: f.photo || '', online: isOnline(f.id), ...progress.publicOf(f) })),
+    friends: u.friends.map(pub).filter(Boolean).map(f => ({ id: f.id, name: f.name, photo: f.photo || '', online: isOnline(f.id), h2h: (u.h2h && u.h2h[f.id]) || null, ...progress.publicOf(f) })),
     requests: u.requests.map(pub).filter(Boolean).map(f => ({ id: f.id, name: f.name, photo: f.photo || '' })),
   };
 }
@@ -183,12 +185,33 @@ function pushWallet(u) {
   const s = online.get(u.id);
   if (s && s.size) { const v = economy.walletView(u); s.forEach(w => send(w, v)); }
 }
+// سجل المواجهات بين صديقين: ينحسب بس بالمباريات الثنائية (لاعبان بشريان) المنتهية بفوز حقيقي
+function settleH2H(room) {
+  if (room.h2hSettled || room.endReason !== 'win') return;
+  room.h2hSettled = true;
+  const hum = room.players.map((p, i) => ({ p, i })).filter(x => !x.p.bot && !x.p.left && users[x.p.token]);
+  if (hum.length !== 2) return;
+  const wins = economy.winnersOf(room);
+  const a = hum[0], b = hum[1];
+  if (wins.has(a.i) === wins.has(b.i)) return;   // فريق واحد أو تعادل: ما تنحسب مواجهة
+  const ua = users[a.p.token], ub = users[b.p.token];
+  if (!ua || !ub || ua === ub) return;
+  const bump = (u, otherId, won) => {
+    if (!u.h2h || typeof u.h2h !== 'object') u.h2h = {};
+    const r = u.h2h[otherId] || (u.h2h[otherId] = { w: 0, l: 0 });
+    if (won) r.w++; else r.l++;
+  };
+  bump(ua, ub.id, wins.has(a.i));
+  bump(ub, ua.id, wins.has(b.i));
+  saveData(); pushSocial(ua); pushSocial(ub);
+}
 // تُستدعى مرة وحدة عند انتهاء كل لعبة (من sendRoom)
 function pushProfile(u) {
   const s = online.get(u.id);
   if (s && s.size) { const v = progress.profileView(u); s.forEach(w => send(w, v)); }
 }
 function settleRoom(room) {
+  settleH2H(room);
   const prog = progress.settle(room, tok => users[tok]);
   if (prog.length) {
     saveData();
@@ -270,6 +293,7 @@ function deleteUser(token, u) {
     if (o === u) continue;
     o.friends = o.friends.filter(x => x !== u.id);
     o.requests = o.requests.filter(x => x !== u.id);
+    if (o.h2h) delete o.h2h[u.id];
   }
   if (u.auth) for (const pv in u.auth) if (u.auth[pv] && u.auth[pv].sub) authIdx.delete(pv + ':' + u.auth[pv].sub);
   const socks = online.get(u.id);
@@ -392,7 +416,7 @@ function handleSocial(ws, m, token) {
     const now = Date.now();
     if (now - (ws.lastInvite || 0) < 2000) return true;
     ws.lastInvite = now;
-    const gameName = room.game === 'mheibes' ? 'محيبس' : room.game === 'mafia' ? 'مافيا' : room.game === 'ludo' ? 'لودو' : room.mode === 'war' ? 'حرب الأبراج' : 'حية ودرج';
+    const gameName = room.game === 'mheibes' ? 'محيبس' : room.game === 'mafia' ? 'مافيا' : room.game === 'ludo' ? (room.mode === 'team' ? 'لودو فرق' : room.mode === 'quick' ? 'لودو سريع' : 'لودو') : room.mode === 'war' ? 'حرب الأبراج' : room.mode === 'quick' ? 'حية ودرج سريع' : 'حية ودرج';
     push.notify(t, '📨 دعوة لعب', u.name + ' يدعوك للعب ' + gameName + ' — كود الغرفة ' + room.code);
     if (!socks || socks.size === 0) {
       return send(ws, push.configured() && t.pushTokens && t.pushTokens.length
@@ -942,11 +966,19 @@ function doRoll(room) {
   const p = room.players[i];
   if (!p) return;
   if (room.mode === 'battle') { if (room.phase !== 'act') sbRoll(room); return; }
+  // الوضع السريع: نردان ومجموعهما، والدبل (نفس الرقم) يعطي رمية إضافية،
+  // وإذا تجاوزت 100 ترتد ليورا بمقدار الزيادة (حتى ما تعلق بخانة 99)
+  const quick = room.mode === 'quick';
   const dice = 1 + Math.floor(Math.random() * 6);
+  const dice2 = quick ? 1 + Math.floor(Math.random() * 6) : 0;
+  const steps = dice + dice2;
   const from = p.pos;
-  let land = from + dice;
-  let to = land, sn = null, war = null;
-  if (land > 100) { land = from; to = from; }
+  let land = from + steps;
+  let to = land, sn = null, war = null, bounce = false;
+  if (land > 100) {
+    if (quick) { land = 200 - land; to = land; bounce = true; }
+    else { land = from; to = from; }
+  }
   else if (room.mode === 'hidden') {              // مود الأفعى المختبئة: الأفاعي سرية، تنكشف لما أحد يوقف عليها
     if (room.hid && room.hid[land] != null) {
       to = room.hid[land]; sn = [land, to];
@@ -978,12 +1010,14 @@ function doRoll(room) {
     broadcast(room, { t: 'move', i, dice, from, land, to, war });
     armTimer(room); sendRoom(room); return;
   }
-  broadcast(room, { t: 'move', i, dice, from, land, to, sn: sn || undefined, war: war || undefined, supply: supply || undefined });
+  broadcast(room, { t: 'move', i, dice, dice2: dice2 || undefined, bounce: bounce || undefined, extra: (quick && dice === dice2 && to !== 100) || undefined, from, land, to, sn: sn || undefined, war: war || undefined, supply: supply || undefined });
   if (to === 100) {
     room.state = 'done';
     room.winner = i;
     room.endReason = 'win';
     clearTimeout(room.timer);
+  } else if (quick && dice === dice2) {
+    room.phase = 'roll'; armTimer(room);   // دبل: رمية إضافية لنفس اللاعب
   } else {
     nextTurn(room);
   }
@@ -1020,12 +1054,36 @@ wss.on('connection', (ws, req) => {
     const token = typeof m.token === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(m.token) ? m.token : null;
     if (handleSocial(ws, m, token)) return;
 
-    if (m.t === 'create') {
+    if (m.t === 'challenge') {
+      // تحدي صديق: غرفة ثنائية (أنت وصديقك بس) باللعبة المختارة، والدعوة توصل كتحدي
+      if (!token || !ws.user) return;
+      const u = ws.user, t = byId.get(String(m.id || '').trim());
+      if (!t || !u.friends.includes(t.id)) return send(ws, { t: 'err', msg: 'هذا اللاعب مو صديقك' });
+      const game = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mheibes' && mheibes ? 'mheibes' : 'snakes');
+      const socks = online.get(t.id);
+      const gameName = game === 'mheibes' ? 'محيبس' : game === 'ludo' ? 'لودو' : 'حية ودرج';
+      push.notify(t, '⚔️ تحدي جديد', u.name + ' يتحداك بلعبة ' + gameName + ' بكعدة بلي');
+      if (!socks || socks.size === 0) {
+        return send(ws, push.configured() && t.pushTokens && t.pushTokens.length
+          ? { t: 'ok', msg: 'صديقك مو متصل، أرسلنا له إشعاراً بالتحدي 🔔' }
+          : { t: 'err', msg: 'صديقك مو متصل الآن' });
+      }
+      if (ws.room) detach(ws);
+      const room = { code: makeCode(), max: 2, game, mode: 'classic', challenge: true, players: [], state: 'lobby', host: 0, turn: 0, winner: -1, timer: null, emptySince: null };
+      const player = { token, name: u.name, color: COLORS[0], pos: 0, ws: null, pick: validCls(m.cls) };
+      setChar(room, player, m.char);
+      room.players.push(player);
+      rooms.set(room.code, room);
+      attach(ws, room, player);
+      socks.forEach(w => send(w, { t: 'invite', code: room.code, max: 2, game, mode: 'classic', challenge: true, from: { id: u.id, name: u.name } }));
+      sendRoom(room);
+      send(ws, { t: 'ok', msg: 'أرسلنا التحدي لـ' + t.name + ' ⚔️ بانتظار قبوله' });
+    } else if (m.t === 'create') {
       if (!token) return;
       if (ws.room) detach(ws);
       const game = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mafia' && mafia ? 'mafia' : (m.game === 'mheibes' && mheibes ? 'mheibes' : 'snakes'));
       const max = game === 'ludo' ? 4 : (game === 'mafia' ? mafia.MAX : (game === 'mheibes' ? mheibes.MAX : (m.max === 6 ? 6 : 4)));
-      const mode = (game === 'ludo' && m.mode === 'quick') || (game === 'snakes' && (m.mode === 'hidden' || m.mode === 'war')) ? m.mode : 'classic';   // وضع المعركة (جنود وقدرات) محذوف
+      const mode = validMode(game, m.mode);
       const room = { code: makeCode(), max, game, mode, players: [], state: 'lobby', host: 0, turn: 0, winner: -1, timer: null, emptySince: null };
       const player = { token, name: ws.user ? ws.user.name : cleanName(m.name), color: COLORS[0], pos: 0, ws: null, pick: validCls(m.cls) };
       setChar(room, player, m.char);
@@ -1082,7 +1140,7 @@ wss.on('connection', (ws, req) => {
       if (!token || !ws.user) return;
       if (ws.room) detach(ws);
       const rgame = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mafia' && mafia ? 'mafia' : (m.game === 'mheibes' && mheibes ? 'mheibes' : 'snakes'));
-      const rmode = (rgame === 'ludo' && m.mode === 'quick') || (rgame === 'snakes' && (m.mode === 'hidden' || m.mode === 'war')) ? m.mode : 'classic';
+      const rmode = validMode(rgame, m.mode);
       let room = null;
       for (const r of rooms.values()) {
         if (r.pub && (r.game || 'snakes') === rgame && (r.mode || 'classic') === rmode && r.state === 'lobby' && r.players.length < r.max && !r.players.some(p => p.token === token)) { room = r; break; }
@@ -1114,7 +1172,7 @@ wss.on('connection', (ws, req) => {
     } else if (m.t === 'start') {
       const room = ws.room;
       if (!room || room.state !== 'lobby' || room.players[room.host] !== ws.player) return;
-      if (room.players.length < minPlayers(room)) return send(ws, { t: 'err', msg: room.game === 'mafia' ? 'المافيا تحتاج ' + mafia.MIN + ' لاعبين على الأقل' : room.game === 'mheibes' ? 'المحيبس يحتاج ' + mheibes.MIN + ' لاعبين على الأقل' : 'تحتاج لاعبين اثنين على الأقل' });
+      if (room.players.length < minPlayers(room)) return send(ws, { t: 'err', msg: room.game === 'mafia' ? 'المافيا تحتاج ' + mafia.MIN + ' لاعبين على الأقل' : room.game === 'mheibes' ? 'المحيبس يحتاج ' + mheibes.MIN + ' لاعبين على الأقل' : room.game === 'ludo' && room.mode === 'team' ? 'لودو الفرق يحتاج 4 لاعبين (2 ضد 2)' : 'تحتاج لاعبين اثنين على الأقل' });
       startGame(room);
     } else if (m.t === 'pick') {
       const room = ws.room;

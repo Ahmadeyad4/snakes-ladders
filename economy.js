@@ -164,7 +164,14 @@ function claimDaily(u) {
 // ---------- جوائز نهاية اللعبة ----------
 function winnersOf(room) {
   const w = new Set(), g = room.game || 'snakes';
-  if (g === 'mafia' && room.mf) room.players.forEach((p, i) => { if ((room.mf.winner === 'mafia') === (p.role === 'mafia')) w.add(i); });
+  if (g === 'mafia' && room.mf) {
+    if (room.mf.winner === 'jester') { if (room.winner >= 0) w.add(room.winner); }   // المهرّج يفوز وحده
+    else room.players.forEach((p, i) => { if ((room.mf.winner === 'mafia') === (p.role === 'mafia')) w.add(i); });
+  }
+  else if (g === 'ludo' && room.mode === 'team' && room.winner >= 0 && room.players[room.winner]) {
+    const wt = room.players[room.winner].team;
+    room.players.forEach((p, i) => { if (p.team === wt) w.add(i); });
+  }
   else if (g === 'mheibes' && room.mh) room.players.forEach((p, i) => { if (i % 2 === room.mh.winner) w.add(i); });
   else if (room.winner >= 0) w.add(room.winner);
   return w;

@@ -9,7 +9,8 @@ const T = { reveal: 9000, night: 35000, day: 55000, vote: 30000, dusk: 6000 };
 Object.keys(T).forEach(k => (T[k] = Math.round(T[k] / SPEED)));
 const FAST_MS = Math.round(4000 / SPEED); // مدة المرحلة إذا ما بقى لاعب بشري حي (يتفرج فقط)
 
-const RN = { mafia: ['🕴️', 'مافيا'], citizen: ['👤', 'مواطن'], doctor: ['🩺', 'الطبيب'], detective: ['🕵️', 'المحقق'] };
+const RN = { mafia: ['🕴️', 'مافيا'], citizen: ['👤', 'مواطن'], doctor: ['🩺', 'الطبيب'], detective: ['🕵️', 'المحقق'],
+  guard: ['🛡️', 'الحارس'], jester: ['🤡', 'المهرّج'], sniper: ['🎯', 'القنّاص'] };
 const roleTxt = r => RN[r][0] + ' ' + RN[r][1];
 
 let api = { sendRoom() {}, broadcast() {}, send() {}, destroy() {} };
@@ -30,7 +31,7 @@ const narr = (room, text, kind) => api.broadcast(room, { t: 'mnarr', text, kind:
 // ---------- التهيئة ----------
 function resetPlayer(p) {
   p.role = null; p.alive = true; p.left = false; p.sel = null; p.vote = undefined;
-  p.ready = false; p.known = {}; p.lastSave = -1; p.revealed = false; p.locked = false;
+  p.ready = false; p.known = {}; p.lastSave = -1; p.revealed = false; p.locked = false; p.bullets = 0;
 }
 function clearBots(room) {
   const mf = room.mf;
@@ -51,9 +52,13 @@ function init(room) {
   const roles = [];
   for (let k = 0; k < mafiaCount(n); k++) roles.push('mafia');
   roles.push('doctor', 'detective');
+  // أدوار إضافية حسب عدد اللاعبين حتى ما تخرب الموازنة بالمباريات الصغيرة
+  if (n >= 6) roles.push('guard');      // الحارس: يموت بدل من يحرسه
+  if (n >= 7) roles.push('jester');     // المهرّج: يفوز وحده إذا طرده الأهالي بالتصويت
+  if (n >= 8) roles.push('sniper');     // القنّاص: رصاصة وحدة طول اللعبة
   while (roles.length < n) roles.push('citizen');
   shuffle(roles);
-  room.players.forEach((p, i) => { resetPlayer(p); p.role = roles[i]; });
+  room.players.forEach((p, i) => { resetPlayer(p); p.role = roles[i]; if (p.role === 'sniper') p.bullets = 1; });
   room.turn = -1; room.winner = -1; room.phase = null;
   room.mf = { phase: 'reveal', day: 0, seq: 0, deadline: 0, total: 0, botT: [], closing: false, winner: null, mafiaN: mafiaCount(n) };
   setPhase(room, 'reveal', T.reveal);
@@ -140,11 +145,31 @@ function resolveNight(room) {
   const doc = ps.find(p => p.alive && p.role === 'doctor' && p.sel != null);
   const saved = doc ? doc.sel : -1;
   ps.forEach(p => { if (p.role === 'doctor') p.lastSave = p.alive && p.sel != null ? p.sel : -1; });
+  const guard = ps.find(p => p.alive && p.role === 'guard' && p.sel != null && p.sel >= 0);
+  const sniper = ps.find(p => p.alive && p.role === 'sniper' && p.sel != null && p.sel >= 0 && p.bullets > 0);
+  const deaths = [];   // { i, how: 'mafia'|'guard'|'sniper' }
   if (victim >= 0 && ps[victim] && ps[victim].alive && victim !== saved) {
-    kill(room, victim);
-    narr(room, '☀️ أصبح الصباح... وُجد ' + nameOf(room, victim) + ' مقتولاً 💀 وكان ' + roleTxt(ps[victim].role), 'death');
+    if (guard && guard.sel === victim && ps.indexOf(guard) !== victim) {
+      deaths.push({ i: ps.indexOf(guard), how: 'guard', savedWho: victim });   // الحارس مات بدل المحمي
+    } else deaths.push({ i: victim, how: 'mafia' });
+  }
+  if (sniper) {
+    sniper.bullets = 0;
+    const t = sniper.sel;
+    if (ps[t] && ps[t].alive && t !== saved && !deaths.some(d => d.i === t)) deaths.push({ i: t, how: 'sniper' });
+  }
+  deaths.forEach(d => kill(room, d.i));
+  if (deaths.length) {
+    const parts = deaths.map(d => d.how === 'guard'
+      ? '🛡️ وُجد ' + nameOf(room, d.i) + ' مقتولاً وهو يحرس ' + nameOf(room, d.savedWho) + '... كان الحارس ومات بداله'
+      : d.how === 'sniper'
+        ? '🎯 وُجد ' + nameOf(room, d.i) + ' مقتولاً برصاصة قنّاص! وكان ' + roleTxt(ps[d.i].role)
+        : '💀 وُجد ' + nameOf(room, d.i) + ' مقتولاً وكان ' + roleTxt(ps[d.i].role));
+    narr(room, '☀️ أصبح الصباح... ' + parts.join('، و'), 'death');
   } else if (victim >= 0 && victim === saved) {
     narr(room, '☀️ أصبح الصباح... المافيا حاولت تقتل أحدهم لكن الطبيب أنقذه! ما مات أحد 🩺', 'save');
+  } else if (sniper && sniper.sel === saved) {
+    narr(room, '☀️ أصبح الصباح... انطلقت رصاصة بالليل لكن الطبيب أنقذ المصاب! ما مات أحد 🩺', 'save');
   } else {
     narr(room, '☀️ أصبح الصباح... ليلة هادئة، ما مات أحد', 'info');
   }
@@ -166,6 +191,11 @@ function resolveVote(room) {
   if (tied.length === 1 && tied[0] !== -1 && best > 0 && ps[tied[0]] && ps[tied[0]].alive) {
     const v = tied[0];
     kill(room, v);
+    if (ps[v].role === 'jester') {
+      narr(room, '🤡 قرر الأهالي طرد ' + nameOf(room, v) + '... وطلع المهرّج! ضحك عليكم وفاز وحده 🎉', 'death');
+      finish(room, 'jester', v);
+      return;
+    }
     narr(room, '⚖️ قرر الأهالي طرد ' + nameOf(room, v) + '... وكان ' + roleTxt(ps[v].role) + (ps[v].role === 'mafia' ? ' 🎉' : ' 😢'), 'death');
   } else {
     narr(room, '🤝 تعادل أو تخطّي، ما انطرد أحد اليوم', 'info');
@@ -184,14 +214,15 @@ function checkWin(room) {
   finish(room, w);
   return true;
 }
-function finish(room, w) {
+function finish(room, w, winnerIdx) {
   const mf = room.mf;
   mf.winner = w; mf.phase = 'done'; mf.seq++;
   clearTimeout(room.timer); room.timer = null;
   clearBots(room);
   room.state = 'done'; room.endReason = 'win';
   room.players.forEach(p => { p.revealed = true; });
-  room.winner = Math.max(0, room.players.findIndex(p => (w === 'mafia') === (p.role === 'mafia')));
+  room.winner = winnerIdx != null ? winnerIdx
+    : Math.max(0, room.players.findIndex(p => (w === 'mafia') === (p.role === 'mafia')));
   api.sendRoom(room);
 }
 
@@ -199,7 +230,7 @@ function finish(room, w) {
 const validTarget = (room, t) => Number.isInteger(t) && t >= 0 && t < room.players.length && room.players[t].alive;
 
 function checkNightDone(room) {
-  const need = room.players.filter(q => q.alive && present(q) && (q.role === 'mafia' || q.role === 'doctor' || q.role === 'detective'));
+  const need = room.players.filter(q => q.alive && present(q) && (q.role === 'mafia' || q.role === 'doctor' || q.role === 'detective' || q.role === 'guard' || (q.role === 'sniper' && q.bullets > 0)));
   if (need.length && need.every(q => q.sel != null)) close(room, 1600);
 }
 function checkVoteDone(room) {
@@ -224,6 +255,13 @@ function handle(room, p, m) {
   if (m.t === 'mact') {
     if (mf.phase !== 'night') return;
     const t = parseInt(m.target);
+    if (t === -1 && (p.role === 'sniper' || p.role === 'guard')) {   // تخطّي: القنّاص يحتفظ برصاصته، الحارس ما يحرس أحد
+      if (p.locked) return;
+      p.sel = -1; p.locked = true;
+      checkNightDone(room);
+      api.sendRoom(room);
+      return;
+    }
     if (!validTarget(room, t)) return;
     const tp = room.players[t];
     if (p.role === 'mafia') {
@@ -237,6 +275,12 @@ function handle(room, p, m) {
       if (p.locked || t === i) return;
       p.sel = t; p.locked = true; p.known[t] = tp.role === 'mafia';
       api.send(p.ws, { t: 'mpriv', text: '🔍 نتيجة التحقيق: ' + tp.name + (tp.role === 'mafia' ? ' ← مافيا 🔴' : ' ← بريء ✅') });
+    } else if (p.role === 'guard') {
+      if (p.locked || t === i) return;
+      p.sel = t; p.locked = true;
+    } else if (p.role === 'sniper') {
+      if (p.locked || t === i || !(p.bullets > 0)) return;
+      p.sel = t; p.locked = true;
     } else return;
     checkNightDone(room);
   } else if (m.t === 'mvote') {
@@ -314,6 +358,16 @@ function botNight(room, b) {
     if (!pool.length) return;
     const t = pick(pool);
     b.sel = t; b.locked = true; b.known[t] = room.players[t].role === 'mafia';
+  } else if (b.role === 'guard') {
+    const opts = al.filter(k => k !== i);
+    if (!opts.length) return;
+    b.sel = pick(opts); b.locked = true;
+  } else if (b.role === 'sniper') {
+    if (!(b.bullets > 0)) return;
+    const opts = al.filter(k => k !== i);
+    // القنّاص الجهاز يحتفظ برصاصته غالباً، ويطلقها أحياناً على مشتبه عشوائي
+    b.sel = opts.length && Math.random() < 0.35 ? pick(opts) : -1;
+    b.locked = true;
   } else return;
   checkNightDone(room);
   api.sendRoom(room);
@@ -370,7 +424,7 @@ function view(room, i) {
   return {
     phase: mf.phase, day: mf.day, left: Math.max(0, mf.deadline - Date.now()), total: mf.total,
     role: me.role, alive: !!me.alive, mafiaN: mf.mafiaN, winner: mf.winner,
-    sel: me.sel == null ? -1 : me.sel, locked: !!me.locked, vote: me.vote === undefined ? null : me.vote, ready: !!me.ready,
+    sel: me.sel == null ? -1 : me.sel, locked: !!me.locked, vote: me.vote === undefined ? null : me.vote, ready: !!me.ready, bullets: me.role === 'sniper' ? (me.bullets || 0) : null,
     last: me.role === 'doctor' ? me.lastSave : -1,
     known: me.role === 'detective' ? me.known : null,
     msel: mate ? room.players.map(p => (p.role === 'mafia' && p.alive && p.sel != null ? p.sel : -1)) : null,

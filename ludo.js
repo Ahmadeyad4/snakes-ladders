@@ -15,6 +15,8 @@ function init(room) {
   const seats = seatsFor(room.players.length);
   room.players.forEach((p, i) => {
     p.seat = seats[i];
+    // وضع الفرق (2 ضد 2): الأول والثالث فريق، والثاني والرابع فريق
+    p.team = room.mode === 'team' ? i % 2 : null;
     // الوضع السريع: قطعة وحدة تبدأ جاهزة على مربع البداية، والفوز بإدخال قطعتين
     p.tokens = room.mode === 'quick' ? [0, -1, -1, -1] : [-1, -1, -1, -1];
     p.color = SEAT_COLORS[p.seat];
@@ -66,6 +68,7 @@ function capturable(room, pi, ri) {
   if (isSafe(ri)) return out;
   room.players.forEach((q, qi) => {
     if (qi === pi) return;
+    if (room.mode === 'team' && q.team != null && q.team === room.players[pi].team) return;   // صاحبك بالفريق ما ينأكل
     const here = [];
     q.tokens.forEach((r, qt) => { if (r >= 0 && r <= 50 && ringIndex(q.seat, r) === ri) here.push({ i: qi, tok: qt }); });
     if (here.length === 1) out.push(here[0]);   // قطعة منفردة فقط
@@ -88,8 +91,15 @@ function applyMove(room, pi, ti, dice) {
 }
 
 // كلاسيك: كل القطع الأربع للبيت. سريع: قطعتان فقط.
+// فرق: الفريق يفوز من يدخل 4 قطع بالمجموع بين الشريكين (أي توزيع، تكدر تكمل عن صاحبك).
 const needHome = room => (room.mode === 'quick' ? 2 : room.mode === 'battle' ? 3 : 4);
-const hasWon = (room, p) => p.tokens.filter(r => r === FINISH).length >= needHome(room);
+const homeCount = p => p.tokens.filter(r => r === FINISH).length;
+function hasWon(room, p) {
+  if (room.mode === 'team' && p.team != null) {
+    return room.players.filter(q => q.team === p.team).reduce((n, q) => n + homeCount(q), 0) >= 4;
+  }
+  return homeCount(p) >= needHome(room);
+}
 
 // اختيار الجهاز: الوصول للبيت > الأكل > الدخول للممر > إخراج قطعة > التقدم
 // يختار أفضل (رقم، قطعة) من الأرقام المخزّنة
