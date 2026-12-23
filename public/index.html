@@ -1065,7 +1065,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 33</div>
+  <div class="ver">الإصدار 34</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -4236,6 +4236,32 @@ $('dice').onclick=()=>{if($('dice').classList.contains('go')){extraFor=-1;tx({t:
 $('rollBtn').onclick=()=>$('dice').click();
 $('againBtn').onclick=()=>tx({t:'again'});
 document.querySelectorAll('[data-leave]').forEach(b=>b.onclick=()=>{if(room&&room.state==='play'&&!confirm('الخروج يعني انسحابك من اللعبة. متأكد؟'))return;tx({t:'leave'});wantRoom=null;room=null;inviteQueue=[];$('log').innerHTML='';$('win').classList.remove('on');openMenu(curGame)});
+// ---------- زر رجوع الهاتف: يرجع داخل اللعبة بدل ما يطلع منها ----------
+let backArmed=false,lastHomeBack=0;
+function armBack(){if(backArmed)return;try{history.pushState({kb:1},'');backArmed=true}catch(e){}}
+armBack();
+window.addEventListener('popstate',()=>{
+  backArmed=false;
+  const modal=document.querySelector('.modal.on');
+  if(modal){modal.classList.remove('on');armBack();return}
+  const scr=document.querySelector('.screen.on'),id=scr?scr.id:'home';
+  if(id==='menu'){show('home');armBack();return}
+  if(id!=='home'){
+    const leaveBtn=(scr&&scr.querySelector('[data-leave]'))||document.querySelector('#win [data-leave]');
+    if(leaveBtn)leaveBtn.click();else show('home');
+    armBack();return;
+  }
+  const now=Date.now();
+  if(now-lastHomeBack<2500){toast('👋 إلى اللقاء');return} // الضغطة الجاية تطلع من التطبيق
+  lastHomeBack=now;toast('اضغط رجوع مرة ثانية للخروج');
+});
+// أي تنقّل أو فتح قائمة يعيد تفعيل حماية الرجوع
+const _show=show;
+show=function(id){_show(id);if(id!=='home')armBack()};
+if(window.MutationObserver){
+  const mo=new MutationObserver(ms=>{ms.forEach(m=>{if(m.target.classList.contains('on'))armBack()})});
+  document.querySelectorAll('.modal').forEach(m=>mo.observe(m,{attributes:true,attributeFilter:['class']}));
+}
 // ---------- كتم لاعب ----------
 let mutedP=new Set(),mutedPRoom='';
 function isMuted(i){if(!room||mutedPRoom!==room.code)return false;return mutedP.has(i)&&i!==room.you}
