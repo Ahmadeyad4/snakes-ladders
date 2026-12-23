@@ -1139,7 +1139,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 62</div>
+  <div class="ver">الإصدار 63</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -2284,7 +2284,7 @@ function s3avEl(i,p){
     const hb=c.head||[64,16,128,80];cv.getContext('2d').drawImage(e.cv,hb[0],hb[1],hb[2]-hb[0],hb[3]-hb[1],0,0,64,64);S3C.av[k]=cv.toDataURL('image/png')}
   const im=document.createElement('img');im.className='av';im.src=S3C.av[k];im.alt='';im.style.borderColor=p.color;return im;
 }
-const S3={ok:false,fail:false,pawns:[],raf:0,last:0,N:10,Hc:6,K:1.05,M:{l:1,r:1,t:1.3,b:.85},
+const S3={ok:false,fail:false,pawns:[],raf:0,last:0,N:10,Hc:6,K:1.05,M:{l:1,r:1,t:2.2,b:.85},
   camMode:'full',camF:{x:5,z:4.775},camT:{x:5,z:4.775},camV:12,camVT:12,followPawn:null};
 function s3init(){
   if(S3.ok)return true;
@@ -2735,10 +2735,10 @@ function s3SyncTowers(){
   if(S3.towers)S3.towers.visible=on;
   if(S3.hemi&&S3.dl){                          // مظهر الحلبة حسب النهاري/الليلي
     const night=typeof isNightNow==='function'?isNightNow():true;
-    if(on&&night){S3.hemi.color.set(0x8fb4e8);S3.hemi.groundColor.set(0x2c2a3a);S3.hemi.intensity=.62;
-      S3.dl.color.set(0xbdd3ff);S3.dl.intensity=.55}
-    else{S3.hemi.color.set(0xeaf4ff);S3.hemi.groundColor.set(0x8a7a60);S3.hemi.intensity=on?.7:.95;
-      S3.dl.color.set(0xfff2d8);S3.dl.intensity=on?.75:1.05}
+    if(on&&night){S3.hemi.color.set(0x8fb4e8);S3.hemi.groundColor.set(0x2c2a3a);S3.hemi.intensity=.95;
+      S3.dl.color.set(0xbdd3ff);S3.dl.intensity=.9}
+    else{S3.hemi.color.set(0xeaf4ff);S3.hemi.groundColor.set(0x8a7a60);S3.hemi.intensity=on?1.05:1.1;
+      S3.dl.color.set(0xfff2d8);S3.dl.intensity=on?1.15:1.2}
     if(S3.nightGroup)S3.nightGroup.visible=night;
     if(S3.sunSprite)S3.sunSprite.visible=!night;
   }
