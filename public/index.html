@@ -181,6 +181,10 @@ body.flc #game #ctrl{padding-left:56px}
 #game.warTheme #boardWrap{top:14.55%;bottom:auto;left:4.55%;right:auto;width:90.9%!important;height:auto!important;aspect-ratio:1/1}
 #game.classicTheme #boardWrap{top:13.85%;bottom:auto;left:4.7%;right:auto;width:90.6%!important;height:auto!important;aspect-ratio:1/1;border:0;background:transparent;transform:none}
 #game.hiddenTheme #boardWrap{top:14.15%;bottom:auto;left:6.45%;right:auto;width:87.1%!important;height:auto!important;aspect-ratio:1/1;border:0;background:transparent;transform:none}
+#game #ctrl{position:fixed;right:12px;left:auto;bottom:calc(14px + env(safe-area-inset-bottom));width:auto;height:auto;z-index:22;padding:0;margin:0;flex-direction:column;gap:6px}
+#game #sSide{flex:none;height:auto}
+#game #sStat{background:#10143bd9;border-radius:999px;padding:5px 12px;color:#fff;box-shadow:0 2px 10px #0007}
+#game #rollBtn{display:none}
 #game.warTheme .cell,#game.classicTheme .cell,#game.hiddenTheme .cell{background:transparent!important;box-shadow:none!important}
 #game.warTheme #warDecor{display:none!important}
 #game.warTheme #boardWrap.war::after{display:none}
@@ -1160,7 +1164,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 86</div>
+  <div class="ver">الإصدار 87</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -2199,7 +2203,7 @@ async function swallow(i,to,head){
 let towerArtLoading=false;
 function loadTowerArt(){
   if(towerArtLoading||window.TOWER_ART)return;towerArtLoading=true;
-  const sc=document.createElement('script');sc.src='/towers-art.js?v=86';
+  const sc=document.createElement('script');sc.src='/towers-art.js?v=87';
   sc.onload=()=>{try{applyDiceArt();applyWarTheme();drawArt();if(room&&room.game==='domino')renderDomino();if(room&&room.game==='mafia')renderMafia();if(room&&room.game==='mheibes')renderMheibes();if(room&&room.game==='ludo')drawLudo(room.mode==='battle');if(isTowerMode()){if(S3.towers&&S3.sc){S3.sc.remove(S3.towers);S3.towers=null;S3.towerList=null;S3.amb=null}s3SyncTowers()}}catch(e){}};
   document.head.appendChild(sc);
 }
@@ -2945,7 +2949,7 @@ function s3sync(){
     const t=box.children[i],n=disp[i]||0;
     if(n&&t){
       p.tx=parseFloat(t.style.left)/10;p.tz=parseFloat(t.style.top)/10;
-      p.sct=t.style.width?parseFloat(t.style.width)/4.6:1;
+      p.sct=(t.style.width?parseFloat(t.style.width)/4.6:1)*1.22;
     }else{p.tx=.6+i*.62;p.tz=10.3;p.sct=1}   // اللي ما بدأ بعد: واقف على حافة اللوحة
     if(p.cx==null){p.cx=p.tx;p.cz=p.tz;p.sc=p.sct}
   });
