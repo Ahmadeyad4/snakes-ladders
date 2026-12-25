@@ -179,7 +179,7 @@ body.flc #game #ctrl{padding-left:56px}
 #boardWrap,#lWrap{position:absolute;left:0;right:0;bottom:178px;margin:0 auto}
 #game.warTheme,#game.classicTheme,#game.hiddenTheme{background-size:100% 100%;background-position:center;background-repeat:no-repeat}
 #game.warTheme #boardWrap{top:14.55%;bottom:auto;left:4.55%;right:auto;width:90.9%!important;height:auto!important;aspect-ratio:1/1}
-#game.classicTheme #boardWrap{top:16.2%;bottom:auto;left:3.8%;right:auto;width:92%!important;height:auto!important;aspect-ratio:1/1;border:0;background:transparent;transform:none}
+#game.classicTheme #boardWrap{top:16.2%;bottom:auto;left:3.8%;right:auto;width:92%!important;height:auto!important;aspect-ratio:1/1;border:0!important;box-shadow:none!important;background:transparent;transform:none}
 #game.hiddenTheme #boardWrap{top:14.15%;bottom:auto;left:6.45%;right:auto;width:87.1%!important;height:auto!important;aspect-ratio:1/1;border:0;background:transparent;transform:none}
 #game #ctrl{position:fixed;right:12px;left:auto;bottom:calc(14px + env(safe-area-inset-bottom));width:auto;height:auto;z-index:22;padding:0;margin:0;flex-direction:column-reverse;gap:6px}
 #game #sSide{flex:none;height:auto}
@@ -1167,7 +1167,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 115</div>
+  <div class="ver">الإصدار 116</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -2210,7 +2210,7 @@ async function swallow(i,to,head){
 let towerArtLoading=false;
 function loadTowerArt(){
   if(towerArtLoading||window.TOWER_ART)return;towerArtLoading=true;
-  const sc=document.createElement('script');sc.src='/towers-art.js?v=115';
+  const sc=document.createElement('script');sc.src='/towers-art.js?v=116';
   sc.onload=()=>{try{applyDiceArt();applyWarTheme();drawArt();if(room&&room.game==='domino')renderDomino();if(room&&room.game==='mafia')renderMafia();if(room&&room.game==='mheibes')renderMheibes();if(room&&room.game==='ludo')drawLudo(room.mode==='battle');if(isTowerMode()){if(S3.towers&&S3.sc){S3.sc.remove(S3.towers);S3.towers=null;S3.towerList=null;S3.amb=null}s3SyncTowers()}}catch(e){}};
   document.head.appendChild(sc);
 }
