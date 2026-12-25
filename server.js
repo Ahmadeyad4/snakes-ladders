@@ -3,13 +3,10 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
-const sb = require('./snakes_battle');
-const hd = require('./snakes_hidden');
-const wr = require('./snakes_war');
 const economy = require('./economy');
 const progress = require('./progress');
 const push = require('./push');
-const APP_VER = 122;
+const APP_VER = 123;
 const auth = require('./auth');
 let ludo = null;
 try { ludo = require('./ludo'); } catch (e) { console.error('ludo.js غير موجود، لعبة لودو معطلة:', e.message); }
@@ -24,9 +21,10 @@ const COLORS = ['#ff4d6d', '#2ec4b6', '#ffb703', '#4895ef', '#b388ff', '#ff8fab'
 let mheibes = null;
 try { mheibes = require('./mheibes'); } catch (e) { console.error('mheibes.js غير موجود، لعبة المحيبس معطلة:', e.message); }
 const MAFIA_BOT_NAMES = ['حيدر', 'زينب', 'كرار', 'مريم', 'حسن', 'نور', 'عمر', 'سارة', 'علي'];
-const minPlayers = room => (room.game === 'mafia' ? mafia.MIN : room.game === 'mheibes' ? mheibes.MIN : ((room.game === 'ludo' && room.mode === 'team') || room.mode === 'cup' ? 4 : 2));
+const minPlayers = room => (room.game === 'mafia' ? mafia.MIN : room.game === 'mheibes' ? mheibes.MIN : ((room.game === 'ludo' && room.mode === 'team') ? 4 : 2));
 // الأوضاع المسموحة لكل لعبة (وضع المعركة «جنود وقدرات» محذوف، أي طلب قديم يتحول كلاسيك)
-const validMode = (game, mode) => ((game === 'ludo' && (mode === 'quick' || mode === 'team')) || (game === 'snakes' && (mode === 'quick' || mode === 'hidden' || mode === 'war' || mode === 'cup')) ? mode : 'classic');
+// حية ودرج: كلاسيك فقط (أُعيد بناؤها من الصفر). بنية المودات باقية لإضافة مودات لاحقاً بخلفياتها.
+const validMode = (game, mode) => ((game === 'ludo' && (mode === 'quick' || mode === 'team')) ? mode : 'classic');
 const EMOJIS = ['😂', '😡', '👏', '😭', '🔥', '👍', '😎', '🙈'];
 const TURN_MS = parseInt(process.env.TURN_MS) || 15000;
 const BOT_MS = parseInt(process.env.BOT_MS) || 1400;
@@ -417,7 +415,7 @@ function handleSocial(ws, m, token) {
     const now = Date.now();
     if (now - (ws.lastInvite || 0) < 2000) return true;
     ws.lastInvite = now;
-    const gameName = room.game === 'mheibes' ? 'محيبس' : room.game === 'mafia' ? 'مافيا' : room.game === 'ludo' ? (room.mode === 'team' ? 'لودو فرق' : room.mode === 'quick' ? 'لودو سريع' : 'لودو') : room.mode === 'war' ? 'حرب الأبراج' : room.mode === 'quick' ? 'حية ودرج سريع' : 'حية ودرج';
+    const gameName = room.game === 'mheibes' ? 'محيبس' : room.game === 'mafia' ? 'مافيا' : room.game === 'ludo' ? (room.mode === 'team' ? 'لودو فرق' : room.mode === 'quick' ? 'لودو سريع' : 'لودو') : 'حية ودرج';
     push.notify(t, '📨 دعوة لعب', u.name + ' يدعوك للعب ' + gameName + ' — كود الغرفة ' + room.code);
     if (!socks || socks.size === 0) {
       return send(ws, push.configured() && t.pushTokens && t.pushTokens.length
@@ -589,20 +587,9 @@ function sendRoom(room) {
       mh: room.game === 'mheibes' && mheibes ? mheibes.view(room, i) : null,
       dm: room.game === 'domino' ? domino.view(room, i) : null,
       acts: room.game === 'ludo' && room.mode === 'battle' && room.state === 'play'
-        ? { snipe: ludo.snipeTargets(room, room.turn).map(t => ({ i: t.i, tok: t.tok })), trap: ludo.canTrap(room, room.turn) } : (room.game !== 'ludo' && room.mode === 'battle' && room.state === 'play'
-        ? { snipe: sb.snipeTargets(room, room.turn).map(t => ({ i: t.i })), trap: sb.canTrap(room, room.turn) } : null),
-      hs: room.mode === 'hidden' ? hd.view(room) : null,
-      hn: room.mode === 'hidden' && room.hid ? Object.keys(room.hid).length : null,
-      hiss: room.mode === 'hidden' && room.state === 'play' && room.turn === i ? hd.hiss(room, i) : false,
-      war: room.mode === 'war' && room.state === 'play' && room.phase === 'aim' ? room.war : null,
-      wtowers: room.mode === 'war' ? (room.warTowers || null) : null,
-      wsupply: room.mode === 'war' ? (room.warSupply || null) : null,
-      towners: room.mode === 'war' ? (room.towerOwner || null) : null,
-      wstats: room.mode === 'war' ? (room.wstats || null) : null,
-      wmax: room.mode === 'war' ? (room.wmax || null) : null,
+        ? { snipe: ludo.snipeTargets(room, room.turn).map(t => ({ i: t.i, tok: t.tok })), trap: ludo.canTrap(room, room.turn) } : null,
       phase: room.phase || null,
       turnEndsAt: room.turnEndsAt || null,
-      cup: room.cup || null,
       miss: (room.players[i] && room.players[i].miss) || null,
       dice: room.dice || 0,
       legal: room.legal || [],
@@ -669,20 +656,6 @@ function removePlayerInGame(room, player, why) {
   if (room.turn >= room.players.length) room.turn = 0;
   if (idx < room.host) room.host--; else if (idx === room.host) room.host = 0;
   if (room.winner > idx) room.winner--; else if (room.winner === idx) room.winner = -1;
-  if (room.mode === 'war') {
-    if (room.wstats) room.wstats.splice(idx, 1);
-    if (room.towerOwner) Object.keys(room.towerOwner).forEach(sq => {
-      if (room.towerOwner[sq] === idx) delete room.towerOwner[sq];
-      else if (room.towerOwner[sq] > idx) room.towerOwner[sq]--;
-    });
-    if (room.wmax) {
-      if (room.wmax.i === idx || room.wmax.target === idx) room.wmax = null;
-      else { if (room.wmax.i > idx) room.wmax.i--; if (room.wmax.target > idx) room.wmax.target--; }
-    }
-  }
-  if (wasPlaying && room.mode === 'war' && room.phase === 'aim' && !wasTurn && room.players.length >= 2 && !wr.targets(room, room.turn).length) {
-    room.war = null; nextTurn(room); sendRoom(room); return;
-  }
   if (wasPlaying) {
     const humans = room.players.filter(p => !p.bot);
     if (room.players.length < 2 || humans.length < 1) {
@@ -765,15 +738,10 @@ function initGame(room) {
       p.miss = pool.map(m => ({ ...m, have: 0, done: false }));
     });
   }
-  if (room.mode === 'cup') room.cup = { stage: 'semi1', pair: [0, 1], finalists: [] };
-  else room.cup = null;
   if (room.game === 'ludo') ludo.init(room);
   else if (room.game === 'mafia') mafia.init(room);
   else if (room.game === 'mheibes') mheibes.init(room);
   else if (room.game === 'domino') domino.init(room);
-  else if (room.mode === 'battle') sb.init(room);
-  else if (room.mode === 'hidden') { room.players.forEach(p => (p.pos = 0)); room.hid = hd.gen(LADDERS); room.rev = []; }
-  else if (room.mode === 'war') wr.init(room, LADDERS);
   else room.players.forEach(p => (p.pos = 0));
 }
 function startGame(room) {
@@ -807,7 +775,7 @@ function armTimer(room) {
   if (room.state !== 'play') return;
   const cur = room.players[room.turn];
   const botDelay = room.game === 'ludo' && room.phase === 'move' ? Math.round(BOT_MS * 0.7) : BOT_MS;
-  const delay = cur && cur.bot ? botDelay : (room.mode === 'battle' || room.phase === 'aim' ? 20000 : TURN_MS);
+  const delay = cur && cur.bot ? botDelay : TURN_MS;
   room.turnEndsAt = cur && !cur.bot ? Date.now() + delay : null;
   room.timer = setTimeout(() => autoAct(room), delay);
 }
@@ -827,7 +795,7 @@ function autoAct(room) {
     if (room.state === 'play') nextTurn(room);
     sendRoom(room); return;
   }
-  if ((room.game || 'snakes') === 'snakes' && curP && !curP.bot && room.phase !== 'aim') {
+  if ((room.game || 'snakes') === 'snakes' && curP && !curP.bot) {
     broadcast(room, { t: 'sys', text: '⏱️ ' + curP.name + ' تأخر، راح دوره' });
     nextTurn(room); sendRoom(room); return;
   }
@@ -843,35 +811,20 @@ function autoAct(room) {
       if (c) ludoMove(room, c.tok, c.val); else { nextTurn(room); sendRoom(room); }
     } else if (room.rollsLeft > 0) ludoRoll(room);
     else { nextTurn(room); sendRoom(room); }
-  } else if (room.mode === 'war' && room.phase === 'aim') warAuto(room);
-  else if (room.mode === 'battle' && room.phase === 'act') sbAuto(room);
+  }
   else doRoll(room);
 }
 
 function nextTurn(room) {
-  room.phase = 'roll'; room.sixes = 0; room.extra = false; room.legal = []; room.war = null;
-  if (room.mode === 'cup' && room.cup && room.state === 'play') {
-    const pair = room.cup.pair;
-    room.turn = pair[0] === room.turn ? pair[1] : pair[0];
-    armTimer(room); return;
-  }
+  room.phase = 'roll'; room.sixes = 0; room.extra = false; room.legal = [];
   room.legalBy = {}; room.pend = []; room.rollsLeft = 1;
   if (!room.players.some(p => p.ws)) { clearTimeout(room.timer); return; }
   const n = room.players.length;
   for (let k = 1; k <= n * 2; k++) {
     const j = (room.turn + k) % n;
     if (!(room.players[j].ws || room.players[j].bot)) continue;
-    if (room.mode === 'war' && room.players[j].stun > 0) {
-      room.players[j].stun--;
-      broadcast(room, { t: 'wfx', kind: 'stun', i: j });
-      continue;
-    }
     room.turn = j;
-    if (room.mode === 'battle') (room.game === 'ludo' ? ludo : sb).resetTurn(room);
-    if (room.mode === 'war') {
-      const ev = wr.turnStart(room, j);
-      if (ev) broadcast(room, Object.assign({ t: 'wfx', kind: 'burn' }, ev));
-    }
+    if (room.game === 'ludo' && room.mode === 'battle') ludo.resetTurn(room);
     armTimer(room); return;
   }
   clearTimeout(room.timer);
@@ -964,139 +917,28 @@ function ludoMove(room, ti, val) {
   ludoAdvance(room);
 }
 
-// ===== وضع المعركة لحية ودرج =====
-function sbRoll(room) {
-  const i = room.turn, dice = 1 + Math.floor(Math.random() * 6);
-  const r = sb.move(room, i, dice, SNAKES, LADDERS);
-  const extra = !!r.rush && r.to !== 100;       // السته ما تعطي رمية إضافية؛ فقط قتل المندفع
-  broadcast(room, { t: 'move', i, dice, from: r.from, land: r.land, to: r.to, hits: r.hits, trap: r.trap, extra });
-  if (r.to === 100) {
-    room.state = 'done'; room.winner = i; room.endReason = 'win';
-    clearTimeout(room.timer); sendRoom(room); return;
-  }
-  room.extra = extra;                           // قتل المندفع = رمية إضافية
-  if (sb.hasActs(room, i)) { room.phase = 'act'; armTimer(room); } else sbEnd(room);
-  sendRoom(room);
-}
-function sbEnd(room) {
-  if (room.extra) { room.extra = false; room.phase = 'roll'; armTimer(room); }
-  else nextTurn(room);
-}
-function sbAfterAct(room) {
-  if (sb.hasActs(room, room.turn)) armTimer(room); else sbEnd(room);
-  sendRoom(room);
-}
-function sbShoot(room, qi) {
-  if (room.state !== 'play' || room.mode !== 'battle' || room.phase !== 'act') return;
-  const h = sb.snipe(room, room.turn, qi);
-  if (!h) return;
-  broadcast(room, { t: 'sbhit', i: room.turn, hit: h });
-  sbAfterAct(room);
-}
-function sbTrap(room) {
-  if (room.state !== 'play' || room.mode !== 'battle' || room.phase !== 'act') return;
-  if (!sb.placeTrap(room, room.turn)) return;
-  broadcast(room, { t: 'ltrapset', i: room.turn });
-  sbAfterAct(room);
-}
-function sbAuto(room) {
-  if (sb.canTrap(room, room.turn)) return sbTrap(room);
-  const tg = sb.snipeTargets(room, room.turn);
-  if (tg.length) return sbShoot(room, tg[0].i);
-  sbEnd(room); sendRoom(room);
-}
-
-// ===== مود الحرب لحية ودرج: أبراج بدل الأفاعي =====
-function warShoot(room, qi) {
-  if (room.state !== 'play' || room.mode !== 'war' || room.phase !== 'aim') return;
-  const shot = wr.shoot(room, room.turn, qi);
-  if (!shot) return;
-  broadcast(room, Object.assign({ t: 'wshot' }, shot));
-  nextTurn(room);
-  sendRoom(room);
-}
-function warAuto(room) {                    // الجهاز، أو انتهى وقت اختيار الهدف: اضرب المتصدّر
-  const qi = wr.autoTarget(room, room.turn);
-  if (qi >= 0) { warShoot(room, qi); return; }
-  room.war = null; nextTurn(room); sendRoom(room);
-}
-
+// ===== حية ودرج كلاسيك (إعادة بناء من الصفر) =====
 function doRoll(room) {
-  if (room.state !== 'play') return;
-  const i = room.turn;
-  const p = room.players[i];
+  if (room.state !== 'play' || (room.game || 'snakes') !== 'snakes') return;
+  const i = room.turn, p = room.players[i];
   if (!p) return;
-  if (room.mode === 'battle') { if (room.phase !== 'act') sbRoll(room); return; }
-  // الوضع السريع: نردان ومجموعهما، والدبل (نفس الرقم) يعطي رمية إضافية،
-  // وإذا تجاوزت 100 ترتد ليورا بمقدار الزيادة (حتى ما تعلق بخانة 99)
-  const quick = room.mode === 'quick';
   const dice = 1 + Math.floor(Math.random() * 6);
-  const dice2 = quick ? 1 + Math.floor(Math.random() * 6) : 0;
-  const steps = dice + dice2;
   const from = p.pos;
-  let land = from + steps;
-  let to = land, sn = null, war = null, bounce = false;
-  if (land > 100) {
-    if (quick) { land = 200 - land; to = land; bounce = true; }
-    else { land = from; to = from; }
-  }
-  else if (room.mode === 'hidden') {              // مود الأفعى المختبئة: الأفاعي سرية، تنكشف لما أحد يوقف عليها
-    if (room.hid && room.hid[land] != null) {
-      to = room.hid[land]; sn = [land, to];
-      // الأفعى ما تبقى منكشفة: بعد اللدغة تنتقل لمكان مخفي جديد (تُرسل للواجهة بس بحركة اللدغ)
-      hd.relocate(room, LADDERS, land);
-    } else if (LADDERS[land]) to = LADDERS[land];
-  }
-  else if (room.mode === 'war') {              // مود الحرب: لا أفاعي، الأبراج تضرب الخصوم
-    const tw = wr.towerAt(room, land);
-    if (tw) war = Object.assign({ sq: land }, tw);
-    else if (LADDERS[land]) to = LADDERS[land];
-  }
+  let land = from + dice, to = land;
+  if (land > 100) { land = from; to = from; }        // الفوز عند 100 بالضبط
   else if (SNAKES[land]) to = SNAKES[land];
   else if (LADDERS[land]) to = LADDERS[land];
   p.pos = to;
-  if (room.mode === 'war' && land !== from) {
-    // مرّ يم برج محتل من عدو؟ ينضرب تلقائياً بنصف القوة وما يكمل للخانة
-    const autoShot = wr.passShot(room, i, from, land);
-    if (autoShot) {
-      broadcast(room, { t: 'move', i, dice, from, land, to: land, autoShot });
-      nextTurn(room); sendRoom(room); return;
-    }
-    if (war) wr.capture(room, i, land);       // احتلال البرج: يتلوّن بعلم الواصل
-  }
-  let supply = null;
-  if (room.mode === 'war' && land !== from && !war) supply = wr.grantSupply(room, i, to);
-  if (war && wr.targets(room, i).length) {     // وصل برج وفيه خصم ينضرب: يختار الهدف
-    war.aim = true; room.war = war; room.phase = 'aim';
-    broadcast(room, { t: 'move', i, dice, from, land, to, war });
-    armTimer(room); sendRoom(room); return;
-  }
-  broadcast(room, { t: 'move', i, dice, dice2: dice2 || undefined, bounce: bounce || undefined, extra: (quick && dice === dice2 && to !== 100) || undefined, from, land, to, sn: sn || undefined, war: war || undefined, supply: supply || undefined });
-  if (dice === 6 || dice2 === 6) missionEvent(room, i, 'six');
+  broadcast(room, { t: 'move', i, dice, from, land, to });
+  if (dice === 6) missionEvent(room, i, 'six');
   if (LADDERS[land] && to > land) missionEvent(room, i, 'ladder');
   if (room.players.some((q, qi) => qi !== i && from < q.pos && to > q.pos)) missionEvent(room, i, 'pass');
   if (to >= 50) missionEvent(room, i, 'reach50');
   if (to >= 80) missionEvent(room, i, 'reach80');
-  if (to === 100 && room.mode === 'cup' && room.cup && room.cup.stage !== 'final') {
-    room.cup.finalists.push(i);
-    broadcast(room, { t: 'sys', text: '🏆 ' + p.name + ' فاز بنصف النهائي وصعد للنهائي!' });
-    if (room.cup.stage === 'semi1') { room.cup.stage = 'semi2'; room.cup.pair = [2, 3]; }
-    else { room.cup.stage = 'final'; room.cup.pair = room.cup.finalists.slice(0, 2); }
-    room.players.forEach(q => (q.pos = 0));
-    room.turn = room.cup.pair[0];
-    armTimer(room); sendRoom(room); return;
-  }
   if (to === 100) {
-    if (room.mode === 'cup') broadcast(room, { t: 'sys', text: '👑 ' + p.name + ' بطل البطولة!' });
-    room.state = 'done';
-    room.winner = i;
-    room.endReason = 'win';
+    room.state = 'done'; room.winner = i; room.endReason = 'win';
     clearTimeout(room.timer);
-  } else if (quick && dice === dice2) {
-    room.phase = 'roll'; armTimer(room);   // دبل: رمية إضافية لنفس اللاعب
-  } else {
-    nextTurn(room);
-  }
+  } else nextTurn(room);
   sendRoom(room);
 }
 
@@ -1158,7 +1000,7 @@ wss.on('connection', (ws, req) => {
       if (!token) return;
       if (ws.room) detach(ws);
       const game = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mafia' && mafia ? 'mafia' : (m.game === 'mheibes' && mheibes ? 'mheibes' : (m.game === 'domino' ? 'domino' : 'snakes')));
-      const max = game === 'ludo' || game === 'domino' ? 4 : (game === 'mafia' ? mafia.MAX : (game === 'mheibes' ? mheibes.MAX : (m.max === 6 ? 6 : 4)));
+      const max = game === 'ludo' || game === 'domino' ? 4 : (game === 'mafia' ? mafia.MAX : (game === 'mheibes' ? mheibes.MAX : 4));
       const mode = validMode(game, m.mode);
       const room = { code: makeCode(), max, game, mode, players: [], state: 'lobby', host: 0, turn: 0, winner: -1, timer: null, emptySince: null };
       const player = { token, name: ws.user ? ws.user.name : cleanName(m.name), color: COLORS[0], pos: 0, ws: null, pick: validCls(m.cls) };
@@ -1250,26 +1092,10 @@ wss.on('connection', (ws, req) => {
       if (!room || room.state !== 'lobby' || room.players[room.host] !== ws.player) return;
       if (room.players.length < minPlayers(room)) return send(ws, { t: 'err', msg: room.game === 'mafia' ? 'المافيا تحتاج ' + mafia.MIN + ' لاعبين على الأقل' : room.game === 'mheibes' ? 'المحيبس يحتاج ' + mheibes.MIN + ' لاعبين على الأقل' : room.game === 'ludo' && room.mode === 'team' ? 'لودو الفرق يحتاج 4 لاعبين (2 ضد 2)' : 'تحتاج لاعبين اثنين على الأقل' });
       startGame(room);
-    } else if (m.t === 'pick') {
-      const room = ws.room;
-      if (!room || room.state !== 'lobby' || room.game === 'ludo' || room.game === 'mafia' || room.game === 'mheibes' || room.mode !== 'battle' || !room.players.includes(ws.player)) return;
-      ws.player.pick = validCls(m.cls); sendRoom(room);
     } else if (m.t === 'pchar') {
       const room = ws.room;
       if (!room || room.state !== 'lobby' || (room.game || 'snakes') !== 'snakes' || !room.players.includes(ws.player)) return;
       setChar(room, ws.player, m.char); sendRoom(room);
-    } else if (m.t === 'sshoot') {
-      const room = ws.room;
-      if (!room || room.game === 'ludo' || room.players[room.turn] !== ws.player) return;
-      sbShoot(room, parseInt(m.i));
-    } else if (m.t === 'strap') {
-      const room = ws.room;
-      if (!room || room.game === 'ludo' || room.players[room.turn] !== ws.player) return;
-      sbTrap(room);
-    } else if (m.t === 'send') {
-      const room = ws.room;
-      if (!room || room.state !== 'play' || room.mode !== 'battle' || room.game === 'ludo' || room.phase !== 'act' || room.players[room.turn] !== ws.player) return;
-      sbEnd(room); sendRoom(room);
     } else if (m.t === 'lroll') {
       const room = ws.room;
       if (!room || room.game !== 'ludo' || room.players[room.turn] !== ws.player) return;
@@ -1315,14 +1141,9 @@ wss.on('connection', (ws, req) => {
         if (room.state === 'play') nextTurn(room);
       }
       sendRoom(room);
-    } else if (m.t === 'wshoot') {
-      const room = ws.room;
-      if (!room || room.state !== 'play' || room.mode !== 'war' || room.phase !== 'aim' || room.players[room.turn] !== ws.player) return;
-      warShoot(room, parseInt(m.i));
     } else if (m.t === 'roll') {
       const room = ws.room;
       if (!room || room.state !== 'play' || (room.game || 'snakes') !== 'snakes' || room.players[room.turn] !== ws.player) return;
-      if (room.mode === 'war' && room.phase === 'aim') return;
       doRoll(room);
     } else if (m.t === 'again') {
       const room = ws.room;
@@ -1338,7 +1159,7 @@ wss.on('connection', (ws, req) => {
         return;
       }
       room.state = 'lobby';
-      room.phase = 'roll'; room.war = null;
+      room.phase = 'roll';
       room.winner = -1;
       room.players = room.players.filter(p => p.ws);
       room.players.forEach(p => (p.pos = 0));
