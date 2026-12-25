@@ -133,7 +133,7 @@ body.flc #game #ctrl,body.flc #ludo #lCtrl{margin-top:10px;margin-bottom:auto;pa
 body.flc #game #boardWrap,body.flc #ludo #lWrap{margin-top:auto}
 body.flc #game #ctrl{padding-left:56px}
 }
-#turnFlash{position:fixed;inset:0;pointer-events:none;z-index:18;opacity:0;border:6px solid var(--gold);border-radius:10px;box-shadow:inset 0 0 40px 8px rgba(255,207,74,.75)}
+#turnFlash{display:none;position:fixed;inset:0;pointer-events:none;z-index:18;opacity:0;border:6px solid var(--gold);border-radius:10px;box-shadow:inset 0 0 40px 8px rgba(255,207,74,.75)}
 #turnFlash.on{animation:tflash 1.1s ease-out}
 @keyframes tflash{0%{opacity:0}15%{opacity:1}35%{opacity:.25}55%{opacity:.9}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#turnFlash.on{animation:none;opacity:0}}
@@ -1167,7 +1167,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 110</div>
+  <div class="ver">الإصدار 111</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -2210,7 +2210,7 @@ async function swallow(i,to,head){
 let towerArtLoading=false;
 function loadTowerArt(){
   if(towerArtLoading||window.TOWER_ART)return;towerArtLoading=true;
-  const sc=document.createElement('script');sc.src='/towers-art.js?v=110';
+  const sc=document.createElement('script');sc.src='/towers-art.js?v=111';
   sc.onload=()=>{try{applyDiceArt();applyWarTheme();drawArt();if(room&&room.game==='domino')renderDomino();if(room&&room.game==='mafia')renderMafia();if(room&&room.game==='mheibes')renderMheibes();if(room&&room.game==='ludo')drawLudo(room.mode==='battle');if(isTowerMode()){if(S3.towers&&S3.sc){S3.sc.remove(S3.towers);S3.towers=null;S3.towerList=null;S3.amb=null}s3SyncTowers()}}catch(e){}};
   document.head.appendChild(sc);
 }
