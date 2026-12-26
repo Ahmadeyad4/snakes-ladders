@@ -2157,7 +2157,7 @@ function loadTowerArt(){
 let snakeArtLoading=false;
 function loadSnakeArt(){
   if(snakeArtLoading||window.SNAKE_ART)return;snakeArtLoading=true;
-  const sc=document.createElement('script');sc.src='/snakes-art.js?v=45';
+  const sc=document.createElement('script');sc.src='/snakes-art.js?v=46';
   sc.onload=()=>{try{drawArt();applyWarTheme()}catch(e){}};
   document.head.appendChild(sc);
 }
@@ -2334,7 +2334,9 @@ function s3CamFull(){
 }
 function s3CamApply(){
   if(!S3.ok)return;
-  const cam=S3.cam,v=S3.camV,vh=v*12.15/12,f=S3.camF;
+  const cam=S3.cam,v=S3.camV,M=S3.M,f=S3.camF;
+  // بالكلاسيك لازم الكاميرا تطابق حجم الكانفاس بالضبط، وإلا تطلع الشخصيات أعلى من مربعها
+  const vh=isTowerMode()?v*12.15/12:v*(S3.N+M.t+M.b)/(S3.N+M.l+M.r);
   cam.left=f.x-v/2-5;cam.right=f.x+v/2-5;
   cam.top=5-f.z+vh/2;cam.bottom=5-f.z-vh/2;
   cam.near=.1;cam.far=S3.Hc+8;
@@ -2366,7 +2368,7 @@ function s3resize(){
   cs.left=(-M.l/N*100)+'%';cs.top=(-M.t/N*100)+'%';cs.width=(W/N*100)+'%';cs.height=(H/N*100)+'%';
   S3.r.setPixelRatio(Math.min(window.devicePixelRatio||1,isTowerMode()?3:2));
   S3.r.setSize(w*W/N,w*H/N,false);
-  if(!isTowerMode()){S3.camF={x:5,z:4.775};S3.camT={x:5,z:4.775};S3.camV=12;S3.camVT=12;S3.followPawn=null}
+  if(!isTowerMode()){const cz=(S3.N+M.b-M.t)/2;S3.camF={x:5,z:cz};S3.camT={x:5,z:cz};S3.camV=12;S3.camVT=12;S3.followPawn=null}
   s3CamApply();s3kick();
 }
 // ===== أبراج مود الحرب ثلاثية الأبعاد (Three.js): برج حجري + سلاح مجسّم + علم + حلبة =====
@@ -2896,15 +2898,19 @@ function s3sync(){
     if(!p||p.type!==ty||p.col!==pl_.color||p.styled!==!!S3C.atl[ty]){s3free(p);p=S3.pawns[i]=s3build(ty,pl_.color)}
     const t=box.children[i],n=disp[i]||0;
     if(n&&t){
-      p.tx=parseFloat(t.style.left)/10;p.tz=parseFloat(t.style.top)/10+.12;
-      p.sct=(t.style.width?parseFloat(t.style.width)/4.6:1)*1.22;
+      p.tx=parseFloat(t.style.left)/10;p.tz=parseFloat(t.style.top)/10+S3FOOT;
+      p.sct=(t.style.width?parseFloat(t.style.width)/4.6:1)*.82;
     }else{p.tx=.6+i*.62;p.tz=10.3;p.sct=1}   // اللي ما بدأ بعد: واقف على حافة اللوحة
     if(p.cx==null){p.cx=p.tx;p.cz=p.tz;p.sc=p.sct}
   });
   s3kick();
 }
 function s3hop(i){const p=S3.pawns[i];if(p){p.hop=performance.now();s3kick()}}
+const S3FOOT=.38; // الأقدام تحت منتصف المربع حتى يبين الجسم داخل مربعه
 function s3snakePath(s){
+  // إذا أكو صورة للأفعى، النزول على جسمها المرسوم
+  const art=((window.SNAKE_ART&&window.SNAKE_ART.snakes)||[]).find(e=>e.head===+s);
+  if(art&&art.path){const h=xy(+s),t=xy(snk()[s]);return[[h.x/10,h.y/10],...art.path,[t.x/10,t.y/10]]}
   const a=xy(+s),z=xy(snk()[s]),dx=z.x-a.x,dy=z.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
   const N=52,waves=Math.max(1.5,len/15),amp=Math.min(3.4,len*.17),P=[];
   for(let i=0;i<=N;i++){const t=i/N,off=Math.sin(t*waves*2*Math.PI)*amp*Math.min(1,t*6);P.push([(a.x+ux*len*t+nx*off)/10,(a.y+uy*len*t+ny*off)/10])}
@@ -2914,7 +2920,7 @@ function s3snakePath(s){
 function s3slide(i,from,to){
   const p=S3.pawns[i];if(!p)return 0;
   const snake=snk()[from]===to,a=xy(from),b=xy(to);
-  const path=snake?s3snakePath(from):[[a.x/10,a.y/10],[b.x/10,b.y/10]];
+  const path=(snake?s3snakePath(from):[[a.x/10,a.y/10],[b.x/10,b.y/10]]).map(q=>[q[0],q[1]+S3FOOT]);
   const cum=[0];for(let k=1;k<path.length;k++)cum.push(cum[k-1]+Math.hypot(path[k][0]-path[k-1][0],path[k][1]-path[k-1][1]));
   const len=cum[cum.length-1],dur=snake?Math.min(2200,700+len*170):Math.min(2600,900+len*230);
   p.sl={path,cum,len,t0:performance.now(),dur,kind:(snake||to<from)?'slide':'climb'};p.cx=path[0][0];p.cz=path[0][1];
