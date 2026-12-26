@@ -15,8 +15,8 @@ let mafia = null;
 try { mafia = require('./mafia'); } catch (e) { console.error('mafia.js غير موجود، لعبة المافيا معطلة:', e.message); }
 
 const PORT = process.env.PORT || 3000;
-const SNAKES = { 16: 6, 47: 26, 49: 11, 56: 53, 62: 19, 64: 60, 87: 24, 93: 73, 95: 75, 98: 78 };
-const LADDERS = { 1: 38, 4: 14, 9: 31, 21: 42, 28: 84, 36: 44, 51: 67, 71: 91, 80: 100 };
+const SNAKES = {99:62,93:68,85:27,71:50,58:54,48:17,41:2,37:3,15:8};
+const LADDERS = {9:29,23:43,30:49,42:61,69:92,80:100};
 const COLORS = ['#ff4d6d', '#2ec4b6', '#ffb703', '#4895ef', '#b388ff', '#ff8fab', '#8ac926', '#ff924c', '#4cc9f0', '#c9a227'];
 let mheibes = null;
 try { mheibes = require('./mheibes'); } catch (e) { console.error('mheibes.js غير موجود، لعبة المحيبس معطلة:', e.message); }

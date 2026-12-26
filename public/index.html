@@ -997,7 +997,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
 
 /* ===== حية ودرج كلاسيك 123: رقعة نظيفة على الخلفية الخشبية ===== */
 #game.classicTheme{background-size:100% 100%;background-position:center;background-repeat:no-repeat}
-#game.classicTheme #boardWrap{top:18.9%;bottom:auto;left:4.3%;right:auto;width:91.4%!important;height:auto!important;aspect-ratio:1.057/1;border:0!important;box-shadow:none!important;background:transparent!important;transform:none!important;margin:0}
+#game.classicTheme #boardWrap{top:21.47%;bottom:auto;left:6.39%;right:auto;width:87.38%!important;height:40.68%!important;aspect-ratio:auto;border:0!important;box-shadow:none!important;background:transparent!important;transform:none!important;margin:0}
 #game.classicTheme #boardWrap #board{box-shadow:none!important;border-radius:0}
 #game.classicTheme .cell{background:transparent!important;box-shadow:none!important;font-size:.78em;padding:2px 4px;color:#5a3a1a;font-weight:800}
 #game.classicTheme #warDecor,#game.classicTheme #snakeArt,#game.classicTheme #tokNames,#game.classicTheme #sTraps,#game.classicTheme #missBar{display:none!important}
@@ -1285,8 +1285,8 @@ body.flc #chat{width:min(52vw,270px)}
 <div id="toast"></div>
 
 <script>
-const SNAKES={16:6,47:26,49:11,56:53,62:19,64:60,87:24,93:73,95:75,98:78};
-const LADDERS={1:38,4:14,9:31,21:42,28:84,36:44,51:67,71:91,80:100};
+const SNAKES={99:62,93:68,85:27,71:50,58:54,48:17,41:2,37:3,15:8};
+const LADDERS={9:29,23:43,30:49,42:61,69:92,80:100};
 // حية ودرج كلاسيك فقط. بنية المودات باقية: مود جديد لاحقاً يضيف خلفيته ورسمه هنا.
 const HID={};let revealHead=null;
 let WAR_TOWERS={},WAR_SUPPLY=[];
@@ -1719,34 +1719,17 @@ function drawTowers(el){
     t.textContent='📦';
   });
 }
-// صور الأفاعي والسلالم: نمد الصورة من وسط خانة البداية لوسط خانة النهاية
-function placeArt(art,a,z,width,par){
-  const dx=z.x-a.x,dy=z.y-a.y,len=Math.hypot(dx,dy),sy=len/(art.ty-art.hy),sx=width/art.w;
-  const im=document.createElementNS('http://www.w3.org/2000/svg','image');
-  const at={href:art.src,x:-art.ax*sx,y:-art.hy*sy,width:art.w*sx,height:art.h*sy,preserveAspectRatio:'none',
-    transform:`translate(${a.x} ${a.y}) rotate(${(Math.atan2(-dx,dy)*180/Math.PI).toFixed(2)})`};
-  for(const k in at)im.setAttribute(k,at[k]);
-  par.appendChild(im);
-}
-// ترتيب أشكال الأفاعي (0..4) حسب رأس كل أفعى
-const SNAKE_PICK={16:0,47:1,49:3,56:4,62:2,64:4,87:0,93:1,95:3,98:2};
+// صور الأفاعي والسلالم مقصوصة من التصميم، كل وحدة بمكانها (بوحدات اللوحة 0..100)
 function drawImageArt(svg){
-  const A=window.SNAKE_ART,NS='http://www.w3.org/2000/svg';
-  const group=()=>svg.appendChild(document.createElementNS(NS,'g'));
-  for(const s in LADDERS){
-    const a=xy(+s),z=xy(LADDERS[s]),len=Math.hypot(z.x-a.x,z.y-a.y);
-    // 0=أربع درجات، 1=خمس، 2=سبع، 3=إحدى عشرة
-    const art=A.ladders[len<18?0:len<28?1:len<45?2:3];
-    placeArt(art,z,a,6.2,group()); // أعلى الصورة على الخانة العالية
-  }
-  for(const s in SNAKES){
-    const a=xy(+s),z=xy(SNAKES[s]),len=Math.hypot(z.x-a.x,z.y-a.y),art=A.snakes[SNAKE_PICK[s]||0];
-    const g=group();g.setAttribute('class','snk-live');g.setAttribute('data-h',s);
-    // العرض يتبع الطول بحدود، حتى لا تنحف القصيرة ولا تنفخ الطويلة
-    const natural=art.w*len/(art.ty-art.hy);
-    const min=art.w/art.h>1?8:6.5,max=art.w/art.h>.5?16:11;
-    placeArt(art,a,z,Math.max(min,Math.min(max,natural)),g);
-  }
+  const NS='http://www.w3.org/2000/svg';
+  const put=(e,par)=>{const im=document.createElementNS(NS,'image');
+    const at={href:e.src,x:e.x,y:e.y,width:e.w,height:e.h,preserveAspectRatio:'none'};
+    for(const k in at)im.setAttribute(k,at[k]);par.appendChild(im)};
+  window.SNAKE_ART.ladders.forEach(e=>put(e,svg));
+  window.SNAKE_ART.snakes.forEach(e=>{
+    const g=svg.appendChild(document.createElementNS(NS,'g'));
+    g.setAttribute('class','snk-live');g.setAttribute('data-h',e.head);put(e,g);
+  });
 }
 function drawArt(){
   // رقعة كلاسيك نظيفة: سلالم وأفاعي بالكود، كل رأس/طرف بوسط خانته وداخلها
@@ -2174,8 +2157,8 @@ function loadTowerArt(){
 let snakeArtLoading=false;
 function loadSnakeArt(){
   if(snakeArtLoading||window.SNAKE_ART)return;snakeArtLoading=true;
-  const sc=document.createElement('script');sc.src='/snakes-art.js?v=44';
-  sc.onload=()=>{try{if(room&&(room.game||'snakes')==='snakes'&&room.mode!=='hidden'&&room.mode!=='war')drawArt()}catch(e){}};
+  const sc=document.createElement('script');sc.src='/snakes-art.js?v=45';
+  sc.onload=()=>{try{drawArt();applyWarTheme()}catch(e){}};
   document.head.appendChild(sc);
 }
 const BULGE_COL={62:'#e0525e',87:'#e0525e',49:'#e8892b',47:'#9a62e0',93:'#9a62e0',95:'#9a62e0',98:'#9a62e0',16:'#3b82c4',56:'#3fae4f',64:'#3fae4f'};
@@ -4485,10 +4468,11 @@ function applyWarTheme(){
   // الخلفية الخشبية البنفسجية للكلاسك فقط؛ مود لاحق يضيف خلفيته الخاصة هنا
   const g=$('game');if(!g)return;
   const art=window.TOWER_ART||{};
-  const classic=room&&(room.game||'snakes')==='snakes'&&art.classicTheme;
+  const bg=(window.SNAKE_ART&&window.SNAKE_ART.bg)||art.classicTheme;
+  const classic=room&&(room.game||'snakes')==='snakes'&&bg;
   g.classList.toggle('classicTheme',!!classic);
   g.classList.remove('warTheme','hiddenTheme');
-  g.style.backgroundImage=classic?'url('+art.classicTheme+')':'';
+  g.style.backgroundImage=classic?'url('+bg+')':'';
   if(!window.TOWER_ART)loadTowerArt();
 }
 function applyDiceArt(){
