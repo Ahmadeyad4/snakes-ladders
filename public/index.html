@@ -922,6 +922,7 @@ body.noFx *,body.noFx *::before,body.noFx *::after{animation:none!important;tran
   35%{transform:translate(-50%,-54%) rotate(var(--rot)) scaleX(var(--flip,1)) scale(1.13)}
   100%{transform:translate(-50%,-50%) rotate(var(--rot)) scaleX(var(--flip,1)) scale(1)}}
 .snk-live{transform-box:fill-box;transform-origin:50% 0%;animation:snkSway 3.4s ease-in-out infinite}
+#lines g.snk-live:not(.snk-bite){animation:none}
 @keyframes snkSway{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
 .snk-tng2{transform-box:fill-box;transform-origin:50% 0%;animation:tng2 1.7s steps(1) infinite}
 @keyframes tng2{0%,55%,100%{opacity:0}60%,85%{opacity:1}}
@@ -1718,12 +1719,43 @@ function drawTowers(el){
     t.textContent='📦';
   });
 }
+// صور الأفاعي والسلالم: نمد الصورة من وسط خانة البداية لوسط خانة النهاية
+function placeArt(art,a,z,width,par){
+  const dx=z.x-a.x,dy=z.y-a.y,len=Math.hypot(dx,dy),sy=len/(art.ty-art.hy),sx=width/art.w;
+  const im=document.createElementNS('http://www.w3.org/2000/svg','image');
+  const at={href:art.src,x:-art.ax*sx,y:-art.hy*sy,width:art.w*sx,height:art.h*sy,preserveAspectRatio:'none',
+    transform:`translate(${a.x} ${a.y}) rotate(${(Math.atan2(-dx,dy)*180/Math.PI).toFixed(2)})`};
+  for(const k in at)im.setAttribute(k,at[k]);
+  par.appendChild(im);
+}
+// ترتيب أشكال الأفاعي (0..4) حسب رأس كل أفعى
+const SNAKE_PICK={16:0,47:1,49:3,56:4,62:2,64:4,87:0,93:1,95:3,98:2};
+function drawImageArt(svg){
+  const A=window.SNAKE_ART,NS='http://www.w3.org/2000/svg';
+  const group=()=>svg.appendChild(document.createElementNS(NS,'g'));
+  for(const s in LADDERS){
+    const a=xy(+s),z=xy(LADDERS[s]),len=Math.hypot(z.x-a.x,z.y-a.y);
+    // 0=أربع درجات، 1=خمس، 2=سبع، 3=إحدى عشرة
+    const art=A.ladders[len<18?0:len<28?1:len<45?2:3];
+    placeArt(art,z,a,6.2,group()); // أعلى الصورة على الخانة العالية
+  }
+  for(const s in SNAKES){
+    const a=xy(+s),z=xy(SNAKES[s]),len=Math.hypot(z.x-a.x,z.y-a.y),art=A.snakes[SNAKE_PICK[s]||0];
+    const g=group();g.setAttribute('class','snk-live');g.setAttribute('data-h',s);
+    // العرض يتبع الطول بحدود، حتى لا تنحف القصيرة ولا تنفخ الطويلة
+    const natural=art.w*len/(art.ty-art.hy);
+    const min=art.w/art.h>1?8:6.5,max=art.w/art.h>.5?16:11;
+    placeArt(art,a,z,Math.max(min,Math.min(max,natural)),g);
+  }
+}
 function drawArt(){
   // رقعة كلاسيك نظيفة: سلالم وأفاعي بالكود، كل رأس/طرف بوسط خانته وداخلها
   const NS='http://www.w3.org/2000/svg',svg=$('lines');if(!svg)return;svg.innerHTML='';
   const al=$('snakeArt');if(al)al.innerHTML='';const ll=$('ladLayer');if(ll)ll.innerHTML='';
   const el=(t,a,par)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(par||svg).appendChild(e);return e};
   const pts=a=>a.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ');
+  if(window.SNAKE_ART&&window.SNAKE_ART.snakes){drawImageArt(svg);return}
+  loadSnakeArt(); // لحد ما تتحمل الصور يبقى الرسم القديم
   for(const s in LADDERS){
     const a=xy(+s),z=xy(LADDERS[s]),dx=z.x-a.x,dy=z.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,px=-uy*.85,py=ux*.85;
     const x1=a.x+ux*1.6,y1=a.y+uy*1.6,x2=z.x-ux*1.6,y2=z.y-uy*1.6,L=len-3.2;
@@ -2142,7 +2174,7 @@ function loadTowerArt(){
 let snakeArtLoading=false;
 function loadSnakeArt(){
   if(snakeArtLoading||window.SNAKE_ART)return;snakeArtLoading=true;
-  const sc=document.createElement('script');sc.src='/snakes-art.js?v=43';
+  const sc=document.createElement('script');sc.src='/snakes-art.js?v=44';
   sc.onload=()=>{try{if(room&&(room.game||'snakes')==='snakes'&&room.mode!=='hidden'&&room.mode!=='war')drawArt()}catch(e){}};
   document.head.appendChild(sc);
 }
