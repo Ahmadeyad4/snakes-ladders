@@ -1006,6 +1006,47 @@ body.flc #chat{width:min(52vw,270px)}
 </style>
 <script src="/chars.js?v=9"></script>
 <script src="/three.min.js" async onload="try{l3ready()}catch(e){}try{s3ready()}catch(e){}"></script>
+<style>
+.gcard.g6{background:linear-gradient(160deg,#5b4b8a,#241b3a)}
+#guTop{display:flex;align-items:center;gap:8px;padding:6px 10px}
+#guTop [data-leave]{background:var(--panel)!important;color:var(--bad)!important;border-radius:10px;margin-inline:8px}
+#guRole{flex:1;text-align:center;font-weight:800}
+#guProg{height:8px;margin:2px 12px;border-radius:4px;background:#0003;overflow:hidden}
+#guProg i{display:block;height:100%;background:linear-gradient(90deg,#2ec4b6,#8ac926);transition:width .4s}
+#guTasks{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:4px 8px}
+#guTasks span{background:#10143bcc;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+#guTasks span.done{opacity:.45;text-decoration:line-through}
+#guWrap{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
+#guStage{position:relative}
+#guMap{position:absolute;inset:0;width:100%;height:100%;border-radius:14px}
+#guDark{position:absolute;inset:0;border-radius:14px;pointer-events:none;display:none;z-index:5}
+.guP{position:absolute;width:11%;transform:translate(-50%,-92%);z-index:6;pointer-events:none;text-align:center}
+.guP img{width:100%;display:block;filter:drop-shadow(0 3px 3px #0009)}
+.guP i{display:block;width:55%;height:8px;margin:-4px auto 0;border-radius:50%;border:2px solid #fff}
+.guP.dead{opacity:.35;filter:grayscale(1)}
+.guT{position:absolute;transform:translate(-50%,-50%);z-index:4;font-size:20px;background:#ffd60acc;border:2px solid #fff;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;animation:guPulse 1.2s ease-in-out infinite}
+.guT.done{background:#2ec4b6aa;animation:none}
+@keyframes guPulse{50%{transform:translate(-50%,-50%) scale(1.18)}}
+.guBody{position:absolute;transform:translate(-50%,-50%);z-index:5;font-size:26px}
+#guCtrl{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:8;display:flex;flex-direction:column;align-items:center;gap:8px}
+#guBtns{display:flex;flex-direction:column;gap:8px}
+#guBtns button{min-width:86px;padding:12px 10px;border-radius:16px;border:2px solid #fff8;font-weight:800;font-size:15px;color:#fff;background:#3a2d63e6;box-shadow:0 4px 10px #0008}
+#guBtns button:disabled{opacity:.35}
+#guBtns button.kill{background:#b91c1ce6}
+#guJoy{width:112px;height:112px;border-radius:50%;background:#10143b99;border:2px solid #fff6;position:relative;touch-action:none}
+#guKnob{width:48px;height:48px;border-radius:50%;background:#fffdf5;position:absolute;left:32px;top:32px;box-shadow:0 3px 8px #000a}
+#guMeet{position:absolute;inset:auto 8px calc(8px + env(safe-area-inset-bottom)) 8px;z-index:9;background:#171233f2;border:2px solid #ffd60a;border-radius:18px;padding:10px;display:none}
+#guMeet.on{display:block}
+#guMeet h3{margin:2px 0 8px;text-align:center;color:#fff}
+#guVotes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#guVotes button{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;border:2px solid #fff5;background:#2a2150;color:#fff;font-weight:800}
+#guVotes button:disabled{opacity:.45}
+#guVotes button.mine{border-color:#ffd60a;background:#4a3a12}
+#guVotes .dot{width:16px;height:16px;border-radius:50%;border:2px solid #fff;flex:none}
+#guEnd{position:absolute;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:#0b0820cc}
+#guEnd.on{display:flex}
+#guEnd .card{text-align:center;color:#fff;background:#241b3a;border-radius:20px;padding:22px;max-width:88%}
+</style>
 </head>
 <body class="homeScr">
 <div id="screens">
@@ -1035,7 +1076,8 @@ body.flc #chat{width:min(52vw,270px)}
         <button class="gcard big g2" data-game="ludo"><span class="gic">🎲</span><span class="glb">لودو</span></button>
         <button class="gcard g4" data-game="mheibes"><span class="gic">💍</span><span class="glb">محيبس</span></button>
         <button class="gcard g3" data-game="mafia"><span class="gic">🕵️</span><span class="glb">مافيا</span></button>
-        <button class="gcard g5" data-game="domino" style="grid-column:span 2;aspect-ratio:3.4/1"><span class="gic">🁢</span><span class="glb">دومينو</span></button>
+        <button class="gcard g5" data-game="domino"><span class="gic">🁢</span><span class="glb">دومينو</span></button>
+        <button class="gcard g6" data-game="guest" style="grid-column:span 2;aspect-ratio:3.4/1"><span class="gic">🕵️</span><span class="glb">الضيف الخفي</span></button>
       </div>
     </div>
 
@@ -1155,6 +1197,26 @@ body.flc #chat{width:min(52vw,270px)}
       <button id="rollBtn" type="button">رمي النرد</button>
     </div>
   </section>
+  <section id="guest" class="screen">
+    <div id="guTop"><span id="gucode"></span><div id="guRole"></div><button data-leave>خروج</button></div>
+    <div id="guProg"><i></i></div>
+    <div id="guTasks"></div>
+    <div id="guWrap">
+      <div id="guStage"><img id="guMap" alt="خريطة القصر"><div id="guDark"></div><div id="guLayer"></div></div>
+      <div id="guCtrl">
+        <div id="guBtns">
+          <button id="guTaskBtn">🛠️ مهمة</button>
+          <button id="guReportBtn">🚨 إبلاغ</button>
+          <button id="guBellBtn">🔔 الجرس</button>
+          <button id="guKillBtn" class="kill" style="display:none">🕵️ إقصاء</button>
+          <button id="guSaboBtn" style="display:none">🌑 إطفاء الكهرباء</button>
+        </div>
+        <div id="guJoy"><div id="guKnob"></div></div>
+      </div>
+      <div id="guMeet"><h3 id="guMeetTitle">🔔 اجتماع — منو الضيف الخفي؟</h3><div id="guVotes"></div></div>
+      <div id="guEnd"><div class="card"><h2 id="guEndTitle"></h2><p id="guEndSub"></p><button class="btn" id="guAgain">لعبة جديدة</button><button class="btn alt" data-leave>خروج</button></div></div>
+    </div>
+  </section>
 </div>
 
 <div id="win"><div><h2 id="winText"></h2><div id="winSub"></div><p id="winCoins"></p><button class="btn" id="againBtn">لعبة جديدة</button><button class="btn alt" data-leave>خروج</button></div></div>
@@ -1176,7 +1238,7 @@ body.flc #chat{width:min(52vw,270px)}
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 124</div>
+  <div class="ver">الإصدار 125</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -1856,7 +1918,7 @@ function setChatMin(v){const c=$('chat'),fl=c.classList.contains('fl');if(!fl){c
 if(chatPref==='1')$('chat').classList.add('min');
 $('chatTog').onclick=()=>setChatMin(!$('chat').classList.contains('min'));
 function updateFl(){
-  const c=$('chat'),inG=$('game').classList.contains('on')||$('ludo').classList.contains('on');
+  const c=$('chat'),inG=$('game').classList.contains('on')||$('ludo').classList.contains('on')||$('guest').classList.contains('on');
   const fl=inG&&innerWidth/innerHeight<1.25,was=c.classList.contains('fl');
   c.classList.toggle('fl',fl);document.body.classList.toggle('flc',fl);
   if(fl&&!was)c.classList.add('min');
@@ -1868,7 +1930,7 @@ function show(id){chatAutoMin(id);
   document.documentElement.classList.toggle('lock',id==='game');if(id==='game')window.scrollTo(0,0);
   if(id!=='game'&&id!=='ludo'){$('chat').style.height='';$('chat').style.minHeight=''}else fitBoard();
   $('chat').classList.toggle('on',id!=='home'&&id!=='menu');
-  $('chat').classList.toggle('gm',id==='game'||id==='ludo'||id==='mafia'||id==='mheibes');$('chat').classList.toggle('mf',id==='mafia');$('chat').classList.toggle('hm',id==='mheibes');
+  $('chat').classList.toggle('gm',id==='game'||id==='ludo'||id==='mafia'||id==='mheibes'||id==='guest');$('chat').classList.toggle('mf',id==='mafia');$('chat').classList.toggle('hm',id==='mheibes');
   if(id!=='mafia'){$('chatIn').disabled=false;$('chatSend').disabled=false;$('chatIn').placeholder='اكتب رسالة'}
   updateFl();fitBoard()}
 window.addEventListener('resize',()=>{updateFl()});
@@ -2067,7 +2129,7 @@ async function handle(m){
     onReward(m);
   }else if(m.t==='invite'){
     pendingInvite=m;sfx.ding();notifySys('📨 دعوة لعب',m.from.name+' يدعوك للعب');
-    $('invText').textContent=(m.challenge?'⚔️ '+m.from.name+' يتحداك بلعبة ':'📨 '+m.from.name+' يدعوك للعب ')+(m.game==='mheibes'?'محيبس 💍':m.game==='mafia'?'مافيا 🕵️':m.game==='ludo'?(m.mode==='quick'?'لودو سريع ⚡':m.mode==='team'?'لودو فرق 🤝':m.mode==='battle'?'لودو معركة ⚔️':'لودو 🎲'):'حية ودرج 🐍')+(m.challenge?' — مباراة ثنائية بينكم بس':' (حتى '+m.max+' لاعبين)');
+    $('invText').textContent=(m.challenge?'⚔️ '+m.from.name+' يتحداك بلعبة ':'📨 '+m.from.name+' يدعوك للعب ')+(m.game==='guest'?'الضيف الخفي 🕵️':m.game==='mheibes'?'محيبس 💍':m.game==='mafia'?'مافيا 🕵️':m.game==='ludo'?(m.mode==='quick'?'لودو سريع ⚡':m.mode==='team'?'لودو فرق 🤝':m.mode==='battle'?'لودو معركة ⚔️':'لودو 🎲'):'حية ودرج 🐍')+(m.challenge?' — مباراة ثنائية بينكم بس':' (حتى '+m.max+' لاعبين)');
     $('inv').classList.add('on');
   }else if(m.t==='mnarr'){
     mNarr=m;addSys(m.text);mfRenderNarr();
@@ -2150,7 +2212,7 @@ async function swallow(i,to,head){
 let towerArtLoading=false;
 function loadTowerArt(){
   if(towerArtLoading||window.TOWER_ART)return;towerArtLoading=true;
-  const sc=document.createElement('script');sc.src='/towers-art.js?v=124';
+  const sc=document.createElement('script');sc.src='/towers-art.js?v=125';
   sc.onload=()=>{try{applyDiceArt();applyWarTheme();drawArt();if(room&&room.game==='domino')renderDomino();if(room&&room.game==='mafia')renderMafia();if(room&&room.game==='mheibes')renderMheibes();if(room&&room.game==='ludo')drawLudo(room.mode==='battle');if(isTowerMode()){if(S3.towers&&S3.sc){S3.sc.remove(S3.towers);S3.towers=null;S3.towerList=null;S3.amb=null}s3SyncTowers()}}catch(e){}};
   document.head.appendChild(sc);
 }
@@ -3168,14 +3230,14 @@ function updateSub(){
     if(room.players.length<mn)s.textContent='🔍 جاري البحث عن لاعبين...'+(mn>2?' (نحتاج '+mn+' على الأقل)':'');
     else if(room._dl){s.textContent='🎮 تبدأ اللعبة خلال '+Math.max(0,Math.ceil((room._dl-Date.now())/1000))+' ثانية'}
     else s.textContent='...';
-  }else s.textContent=room.game==='mafia'||room.game==='mheibes'?'ادعُ أصدقاءك ثم ابدأ (من '+(room.min||4)+' إلى '+room.max+' لاعبين)'+(room.game==='mheibes'?' — الفرق بالتناوب 🔴🔵 وتبدأ حسب العدد (1ض1، 2ض1، 2ض2)':''):'ادعُ أصدقاءك ثم ابدأ (حتى '+room.max+' لاعبين)';
+  }else s.textContent=room.game==='mafia'||room.game==='mheibes'||room.game==='guest'?'ادعُ أصدقاءك ثم ابدأ (من '+(room.min||4)+' إلى '+room.max+' لاعبين)'+(room.game==='mheibes'?' — الفرق بالتناوب 🔴🔵 وتبدأ حسب العدد (1ض1، 2ض1، 2ض2)':''):'ادعُ أصدقاءك ثم ابدأ (حتى '+room.max+' لاعبين)';
 }
 setInterval(updateSub,500);
 function render(){
   if(!room)return;
   if(room.state==='lobby'){
     show('lobby');
-    $('lobTitle').textContent=(room.game==='mheibes'?'💍 محيبس':room.game==='mafia'?'🕵️ مافيا':room.game==='ludo'?(room.mode==='quick'?'🎲 لودو ⚡ سريع':room.mode==='team'?'🤝 لودو فرق 2 ضد 2':room.mode==='battle'?'⚔️ لودو معركة':'🎲 لودو'):'🐍 حية ودرج')+' — '+(room.pub?'لعب عشوائي':'غرفتك');
+    $('lobTitle').textContent=(room.game==='guest'?'🕵️ الضيف الخفي':room.game==='mheibes'?'💍 محيبس':room.game==='mafia'?'🕵️ مافيا':room.game==='ludo'?(room.mode==='quick'?'🎲 لودو ⚡ سريع':room.mode==='team'?'🤝 لودو فرق 2 ضد 2':room.mode==='battle'?'⚔️ لودو معركة':'🎲 لودو'):'🐍 حية ودرج')+' — '+(room.pub?'لعب عشوائي':'غرفتك');
     const s=$('slots');s.innerHTML='';
     for(let i=0;i<room.max;i++){
       const p=room.players[i],d=document.createElement('div');d.className='slot'+(p?'':' empty');
@@ -3192,6 +3254,7 @@ function render(){
     updateSub();
     return;
   }
+  if(room.game==='guest'){renderGuest();return}
   if(room.game==='domino'){renderDomino();return}
   if(room.game==='mheibes'){renderMheibes();return}
   if(room.game==='mafia'){renderMafia();return}
@@ -3379,6 +3442,7 @@ function renderWarAct(){
   });
 }
 function updateEnd(){
+  if(room&&room.game==='guest'){$('win').classList.remove('on');return}
   $('winSub').style.whiteSpace='';
   if(room.state==='done'&&!animating&&room.winner>=0){
     const w=room.players[room.winner];
@@ -4360,14 +4424,14 @@ function setMode(m){curMode=m;document.querySelectorAll('.mbtn').forEach(b=>b.cl
 document.querySelectorAll('.mbtn').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 function openMenu(g){
   curGame=g;
-  $('menuTitle').textContent=g==='ludo'?'🎲 لودو':g==='mafia'?'🕵️ مافيا':g==='mheibes'?'💍 محيبس':g==='domino'?'🁢 دومينو':'🐍 حية ودرج';
+  $('menuTitle').textContent=g==='ludo'?'🎲 لودو':g==='mafia'?'🕵️ مافيا':g==='mheibes'?'💍 محيبس':g==='domino'?'🁢 دومينو':g==='guest'?'🕵️ الضيف الخفي':'🐍 حية ودرج';
   $('modeRow').classList.toggle('on',g==='ludo');if(g==='snakes')setMode('classic');
   $('mfRulesBtn').style.display=g==='mafia'?'':'none';
   $('mhRulesBtn').style.display=g==='mheibes'?'':'none';
   const showBtn=(mode,ok)=>{document.querySelector('.mbtn[data-mode="'+mode+'"]').style.display=ok?'':'none';if(!ok&&curMode===mode)setMode('classic')};
   showBtn('quick',g==='ludo');
   showBtn('team',g==='ludo');
-  if(g==='mafia'||g==='mheibes'||g==='domino')setMode('classic');
+  if(g==='mafia'||g==='mheibes'||g==='domino'||g==='guest')setMode('classic');
   $('modeRow').classList.toggle('four',g==='ludo');
   document.querySelector('.mbtn[data-mode="classic"] small').textContent=g==='ludo'?'٤ قطع للبيت':'حية ودرج عادية';
   document.querySelector('.mbtn[data-mode="quick"] small').textContent=g==='ludo'?'قطعتان فقط':'نردان ودبل';
@@ -4379,8 +4443,8 @@ function renderBotChar(){
 function openBots(){
   renderBotChar();
   const box=$('botBtns');box.innerHTML='';
-  (curGame==='domino'?[1,2,3]:curGame==='ludo'&&curMode==='team'?[3]:curGame==='ludo'?[1,2,3]:curGame==='mafia'?[3,5,7,9]:curGame==='mheibes'?[1,2,3]:[1,2,3]).forEach(n=>{
-    const b=document.createElement('button');b.className='btn';b.textContent=curGame==='ludo'&&curMode==='team'?'🤝 فرق: أنت وجهاز ضد جهازين (2 ضد 2)':curGame==='mheibes'?(n===1?'ضد جهاز واحد (1 ضد 1)':n===2?'مع جهازين (2 ضد 1)':'مع 3 أجهزة (2 ضد 2)'):curGame==='mafia'?'مع '+n+' أجهزة ('+(n+1)+' لاعبين)':(n===1?'ضد جهاز واحد':'ضد '+n+' أجهزة');
+  (curGame==='domino'?[1,2,3]:curGame==='ludo'&&curMode==='team'?[3]:curGame==='ludo'?[1,2,3]:curGame==='mafia'?[3,5,7,9]:curGame==='guest'?[3,5,7]:curGame==='mheibes'?[1,2,3]:[1,2,3]).forEach(n=>{
+    const b=document.createElement('button');b.className='btn';b.textContent=curGame==='ludo'&&curMode==='team'?'🤝 فرق: أنت وجهاز ضد جهازين (2 ضد 2)':curGame==='mheibes'?(n===1?'ضد جهاز واحد (1 ضد 1)':n===2?'مع جهازين (2 ضد 1)':'مع 3 أجهزة (2 ضد 2)'):curGame==='mafia'||curGame==='guest'?'مع '+n+' أجهزة ('+(n+1)+' لاعبين)':(n===1?'ضد جهاز واحد':'ضد '+n+' أجهزة');
     b.onclick=()=>{$('botp').classList.remove('on');tx({t:'create',game:curGame,mode:curMode,cls:myCls,char:myChar,max:4,bots:n,name:myName()})};
     box.appendChild(b);
   });
@@ -4598,6 +4662,7 @@ const PHRASES={
   mafia:['أنا بريء 😇','هو المافيا! 🕵️','صوّتوا عليه 🗳️','الدكتور وينك؟ 💉','ما أصدقك 😏'],
   mheibes:HPHRASES,
   domino:['سكّرت عليك! 🁢','اسحب من السوق 😏','عندي لعبة 🔥','قفلت اللعبة 🔒','عفية عليك 👏'],
+  guest:['أنا بريء 😇','شفته يم الكهرباء! ⚡','وين كنت؟ 🕵️','صوّتوا عليه 🗳️','ما أصدقك 😏'],
 };
 let phrasesGame='';
 function renderPhrases(){
@@ -4607,7 +4672,7 @@ function renderPhrases(){
   em.querySelectorAll('.phr').forEach(b=>b.remove());
   (PHRASES[g]||PHRASES.snakes).forEach(p=>{
     const b=document.createElement('button');b.type='button';b.className='phr';b.textContent=p;
-    b.onclick=()=>{if(chatBlocked())return toast('🌙 بالليل المافيا فقط يحجون');tx({t:'chat',phrase:p})};
+    b.onclick=()=>{if(chatBlocked())return toast('🌙 بالليل المافيا فقط يحجون');if(room&&room.game==='guest')tx({t:'chat',text:p});else tx({t:'chat',phrase:p})};
     em.appendChild(b);
   });
 }
@@ -4985,6 +5050,121 @@ function applyTheme(){
   drawArt();
 }
 applyTheme();
+// ---------- الضيف الخفي ----------
+let guArtLoaded=false,guRoleShown='',guMeetTimer=null;
+function loadGuestArt(){if(guArtLoaded||window.GUEST_ART){guArtLoaded=true;if(window.GUEST_ART)$('guMap').src=window.GUEST_ART.map;return}
+  guArtLoaded=true;const sc=document.createElement('script');sc.src='/guest-art.js?v=125';
+  sc.onload=()=>{if(window.GUEST_ART)$('guMap').src=window.GUEST_ART.map};document.head.appendChild(sc)}
+const guSpriteCache={};
+function guSprite(i,p){
+  if(!window.CHARS||!window.CHARS.length)return null;
+  const ty=charOf(i),k=ty+p.color;
+  if(!guSpriteCache[k]){const c=window.CHARS[ty],at=s3atlas(ty,p.color);if(!at)return null;
+    const cv=document.createElement('canvas');cv.width=c.cw;cv.height=c.ch;
+    const f=(c.ex&&c.ex.idle)||0;cv.getContext('2d').drawImage(at.cv,f*c.cw,3*c.ch,c.cw,c.ch,0,0,c.cw,c.ch);
+    guSpriteCache[k]=cv.toDataURL('image/png')}
+  return guSpriteCache[k];
+}
+function fitGuest(){const w=$('guWrap'),st=$('guStage');if(!w||!st||!$('guest').classList.contains('on'))return;
+  const ar=957/1643,W=w.clientWidth,H=w.clientHeight;let sw=W,sh=W/ar;if(sh>H){sh=H;sw=H*ar}
+  st.style.width=sw+'px';st.style.height=sh+'px'}
+window.addEventListener('resize',fitGuest);
+function guNear(a,b,r){return Math.hypot(a.x-b.x,a.y-b.y)<=r}
+function renderGuest(){
+  show('guest');loadGuestArt();fitGuest();
+  $('gucode').textContent='الغرفة '+room.code;
+  const gu=room.gu;if(!gu)return;
+  const me=gu.pos[room.you];
+  $('guRole').textContent=!gu.alive?'👻 أنت مقصي — تفرّج':gu.role==='guest'?'🕵️ أنت الضيف الخفي! خرب واقصي بدون ما تنكشف':'🏰 أنت صديق — كمّل مهامك واكشف الضيف';
+  if(guRoleShown!==room.code+gu.role){guRoleShown=room.code+gu.role;
+    toast(gu.role==='guest'?'🕵️ أنت الضيف الخفي!':'🏰 أنت صديق، كمّل المهام')}
+  const pr=gu.progress;$('guProg').firstElementChild.style.width=(pr.total?Math.round(pr.done/pr.total*100):0)+'%';
+  const tb=$('guTasks');tb.innerHTML='';
+  gu.tasks.forEach(t=>{const s=document.createElement('span');s.textContent=t.icon+' '+t.text+' · '+t.room+(t.done?' ✅':'');if(t.done)s.className='done';tb.appendChild(s)});
+  if(gu.sabo){const s=document.createElement('span');s.textContent='⚡ صلّح الكهرباء بغرفة الكهرباء';tb.appendChild(s)}
+  const layer=$('guLayer');layer.innerHTML='';
+  // علامات المهام (مهامي + إصلاح الكهرباء)
+  const marks=gu.tasks.filter(t=>!t.done);
+  if(gu.sabo&&!marks.some(t=>t.id==='power'))marks.push(gu.allTasks[0]);
+  marks.forEach(t=>{const d=document.createElement('div');d.className='guT';d.textContent=t.icon;
+    d.style.left=t.x+'%';d.style.top=t.y+'%';layer.appendChild(d)});
+  gu.bodies.forEach(b=>{const d=document.createElement('div');d.className='guBody';d.textContent='💀';
+    d.style.left=b.x+'%';d.style.top=b.y+'%';layer.appendChild(d)});
+  room.players.forEach((p,i)=>{const q=gu.pos[i];if(!q)return;
+    const d=document.createElement('div');d.className='guP'+(q.alive?'':' dead');
+    d.style.left=q.x+'%';d.style.top=q.y+'%';d.style.zIndex=6+Math.round(q.y/10);
+    const src=guSprite(i,p);
+    if(src){const im=document.createElement('img');im.src=src;im.alt='';d.appendChild(im)}
+    const ring=document.createElement('i');ring.style.background=p.color;
+    if(i===room.you)ring.style.borderColor='#ffd60a';
+    d.appendChild(ring);layer.appendChild(d)});
+  // إظلام التخريب: الأصدقاء يشوفون حولهم بس
+  const dark=$('guDark');
+  if(gu.sabo&&gu.role!=='guest'&&gu.alive&&me){dark.style.display='block';
+    dark.style.background='radial-gradient(circle at '+me.x+'% '+me.y+'%, transparent 12%, rgba(2,0,18,.88) 30%)'}
+  else dark.style.display='none';
+  // أزرار
+  const play=gu.phase==='play'&&gu.alive&&room.state==='play';
+  const nearTask=me?marks.find(t=>guNear(me,t,9)):null;
+  const tb2=$('guTaskBtn');tb2.disabled=!play||!nearTask||!!gu.doing;
+  tb2.textContent=gu.doing?'⏳ جاري...':nearTask?nearTask.icon+' '+nearTask.text:'🛠️ مهمة';
+  tb2.onclick=()=>{if(nearTask)tx({t:'gtask',id:nearTask.id})};
+  const rb=$('guReportBtn');rb.disabled=!play||!me||!gu.bodies.some(b=>guNear(me,b,9));
+  rb.onclick=()=>tx({t:'greport'});
+  const bb=$('guBellBtn');bb.disabled=!play||gu.bellUsed||!me||!guNear(me,gu.bell,9);
+  bb.textContent=gu.bellUsed?'🔔 استخدمت الجرس':'🔔 الجرس';
+  bb.onclick=()=>tx({t:'gbell'});
+  const kb=$('guKillBtn'),sb=$('guSaboBtn');
+  kb.style.display=sb.style.display=gu.role==='guest'?'':'none';
+  const foeNear=me&&gu.pos.some((q,i)=>i!==room.you&&q&&q.alive&&guNear(me,q,7));
+  kb.disabled=!play||gu.killIn>0||!foeNear;
+  kb.textContent=gu.killIn>0?'🕵️ إقصاء ('+Math.ceil(gu.killIn/1000)+')':'🕵️ إقصاء';
+  kb.onclick=()=>tx({t:'gkill'});
+  sb.disabled=!play||gu.sabo||gu.saboIn>0;
+  sb.textContent=gu.sabo?'🌑 الكهرباء مطفية':gu.saboIn>0?'🌑 تخريب ('+Math.ceil(gu.saboIn/1000)+')':'🌑 إطفاء الكهرباء';
+  sb.onclick=()=>tx({t:'gsabo'});
+  $('guCtrl').style.display=gu.phase==='meeting'?'none':'flex';
+  // الاجتماع والتصويت
+  const meet=$('guMeet');meet.classList.toggle('on',gu.phase==='meeting');
+  if(gu.phase==='meeting'){
+    const left=gu.meetEndsAt?Math.max(0,Math.ceil((gu.meetEndsAt-Date.now())/1000)):0;
+    $('guMeetTitle').textContent='🔔 اجتماع — منو الضيف الخفي؟ ('+left+' ث) · صوّت '+gu.votesIn;
+    const vb=$('guVotes');vb.innerHTML='';
+    room.players.forEach((p,i)=>{const q=gu.pos[i];if(!q||!q.alive)return;
+      const b=document.createElement('button');b.disabled=!gu.alive||gu.myVote!=null||i===room.you;
+      if(gu.myVote===i)b.className='mine';
+      const dot=document.createElement('span');dot.className='dot';dot.style.background=p.color;
+      b.append(dot,document.createTextNode(p.name+(i===room.you?' (أنت)':'')));
+      b.onclick=()=>tx({t:'gvote',i});vb.appendChild(b)});
+    const sk=document.createElement('button');sk.textContent='⏭️ تخطي';
+    sk.disabled=!gu.alive||gu.myVote!=null;if(gu.myVote===-1)sk.className='mine';
+    sk.onclick=()=>tx({t:'gvote',i:-1});vb.appendChild(sk);
+    clearTimeout(guMeetTimer);guMeetTimer=setTimeout(()=>{if(room&&room.game==='guest')renderGuest()},1000);
+  }
+  // النهاية
+  const end=$('guEnd');end.classList.toggle('on',room.state==='done');
+  if(room.state==='done'){
+    const mine=(gu.winner==='guest')===(gu.role==='guest');
+    $('guEndTitle').textContent=mine?'🏆 فزت!':'😔 خسرت';
+    const impP=gu.imp!=null?room.players[gu.imp]:null;
+    $('guEndSub').textContent=(gu.winner==='guest'?'🕵️ فاز الضيف الخفي':'🏆 فاز الأصدقاء')+(impP?' — الضيف كان '+impP.name:'');
+  }
+}
+$('guAgain').onclick=()=>tx({t:'again'});
+// عصا التحكم
+(function(){const joy=$('guJoy'),knob=$('guKnob');let pid=null,lastSent='';
+  function send(dx,dy){const k=dx.toFixed(2)+','+dy.toFixed(2);if(k===lastSent)return;lastSent=k;tx({t:'gmove',dx,dy})}
+  function move(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
+    const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}
+    if(len<0.18){dx=0;dy=0}
+    knob.style.left=(32+dx*30)+'px';knob.style.top=(32+dy*30)+'px';send(dx,dy)}
+  function stop(){pid=null;knob.style.left='32px';knob.style.top='32px';send(0,0)}
+  joy.addEventListener('pointerdown',e=>{pid=e.pointerId;joy.setPointerCapture(pid);move(e);e.preventDefault()});
+  joy.addEventListener('pointermove',e=>{if(e.pointerId===pid)move(e)});
+  joy.addEventListener('pointerup',stop);joy.addEventListener('pointercancel',stop);
+})();
+
 </script>
 </body>
 </html>

@@ -1,0 +1,313 @@
+// «الضيف الخفي»: أصدقاء بقصر، بينهم ضيف خفي واحد يخرب ويقصي. الخادم هو الحكم بالأدوار والإقصاء والتصويت.
+const MIN = 4, MAX = 8;
+// إحداثيات normalized 0..100 على صورة الخريطة (957×1643)
+const WALK = [
+  [3, 3, 57, 27],    // حديقة
+  [60, 3, 97, 27],   // غرفة نوم
+  [3, 29, 30, 62],   // مطبخ
+  [32, 29, 68, 90],  // صالة
+  [70, 29, 97, 62],  // مكتبة
+  [3, 64, 30, 87],   // كهرباء
+  [70, 64, 97, 87],  // مخزن
+  [42, 24, 52, 32],  // باب الحديقة للصالة
+  [78, 25, 88, 32],  // باب غرفة النوم للمكتبة
+  [28, 42, 34, 50],  // باب المطبخ
+  [66, 42, 72, 50],  // باب المكتبة
+  [28, 72, 34, 80],  // باب الكهرباء
+  [66, 72, 72, 80],  // باب المخزن
+];
+const TASKS = [
+  { id: 'power', icon: '⚡', text: 'شغّل المولّد', room: 'غرفة الكهرباء', x: 16, y: 74 },
+  { id: 'books', icon: '📚', text: 'رتّب كتب المكتبة', room: 'المكتبة', x: 83, y: 40 },
+  { id: 'cook', icon: '🍳', text: 'حضّر العشاء', room: 'المطبخ', x: 16, y: 40 },
+  { id: 'fountain', icon: '⛲', text: 'نظّف النافورة', room: 'الحديقة', x: 30, y: 17 },
+  { id: 'crates', icon: '📦', text: 'رتّب صناديق المخزن', room: 'المخزن', x: 83, y: 74 },
+  { id: 'lamp', icon: '🛏️', text: 'رتّب غرفة النوم', room: 'غرفة النوم', x: 79, y: 15 },
+];
+const BELL = { x: 50, y: 35 };
+const SPAWN = [[50, 55], [44, 60], [56, 60], [44, 48], [56, 48], [50, 68], [40, 55], [60, 55]];
+const SPEED = 16;            // وحدة/ثانية
+const KILL_RANGE = 7, KILL_CD = 25000, SABO_CD = 30000, MEET_MS = 45000, TASK_MS = 2000;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const walkable = (x, y) => WALK.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]);
+const shuffle = a => a.slice().sort(() => Math.random() - .5);
+
+function init(room, api) {
+  room._gapi = api;
+  const n = room.players.length;
+  const imp = Math.floor(Math.random() * n);
+  room.guest = {
+    phase: 'play', imp, sabo: false, saboCdAt: 0, meetEndsAt: 0, votes: {}, lastEject: null,
+    winner: null, reason: '', tick: null, bodies: [],
+  };
+  room.players.forEach((p, i) => {
+    const s = SPAWN[i % SPAWN.length];
+    p.g = {
+      x: s[0], y: s[1], dx: 0, dy: 0, alive: true, left: false,
+      role: i === imp ? 'guest' : 'friend',
+      tasks: shuffle(TASKS).slice(0, 3).map(t => t.id), done: [],
+      killAt: Date.now() + 10000, bellUsed: false, doing: null, botT: 0, botGoal: null,
+    };
+  });
+  startTick(room);
+}
+function reset(room) { stopTick(room); room.guest = null; room.players.forEach(p => (p.g = null)); }
+function stopTick(room) { if (room.guest && room.guest.tick) { clearInterval(room.guest.tick); room.guest.tick = null; } }
+function startTick(room) {
+  stopTick(room);
+  room.guest.tick = setInterval(() => { try { tick(room); } catch (e) { console.error('guest tick', e); } }, 200);
+  if (room.guest.tick.unref) room.guest.tick.unref();
+}
+function resume(room) { if (room.guest && room.state === 'play' && !room.guest.tick) startTick(room); }
+
+function aliveFriends(room) { return room.players.filter(p => p.g && p.g.alive && p.g.role === 'friend'); }
+function progress(room) {
+  let done = 0, total = 0;
+  room.players.forEach(p => { if (p.g && p.g.role === 'friend') { total += p.g.tasks.length; done += p.g.done.length; } });
+  return { done, total };
+}
+function finish(room, winner, reason) {
+  const g = room.guest; if (!g || g.winner) return;
+  g.winner = winner; g.reason = reason; g.phase = 'done';
+  room.state = 'done'; room.endReason = reason;
+  room.winner = winner === 'guest' ? g.imp : room.players.findIndex(p => p.g && p.g.role === 'friend');
+  stopTick(room);
+  room._gapi.broadcast(room, { t: 'sys', text: winner === 'guest' ? '🕵️ فاز الضيف الخفي!' : '🏆 فاز الأصدقاء!' });
+  room._gapi.sendRoom(room);
+}
+function checkWin(room) {
+  const g = room.guest; if (!g || g.winner) return true;
+  const impP = room.players[g.imp];
+  if (!impP || !impP.g.alive) { finish(room, 'friends', 'ejected'); return true; }
+  const pr = progress(room);
+  if (pr.total > 0 && pr.done >= pr.total) { finish(room, 'friends', 'tasks'); return true; }
+  if (aliveFriends(room).length <= 1) { finish(room, 'guest', 'parity'); return true; }
+  return false;
+}
+
+function movePlayer(room, p, dx, dy, dt) {
+  const len = Math.hypot(dx, dy); if (!len) return;
+  const vx = dx / len * SPEED * dt, vy = dy / len * SPEED * dt;
+  if (walkable(p.g.x + vx, p.g.y)) p.g.x += vx;
+  if (walkable(p.g.x, p.g.y + vy)) p.g.y += vy;
+}
+// توجيه البوتات عبر أبواب الغرف والصالة
+const ZONES=[[3,3,57,27],[60,3,97,27],[3,29,30,62],[32,29,68,90],[70,29,97,62],[3,64,30,87],[70,64,97,87]];
+const DOORS=[{x:47,y:28},{x:83,y:28},{x:31,y:46},{x:50,y:55},{x:69,y:46},{x:31,y:76},{x:69,y:76}];
+const zoneOf=p=>ZONES.findIndex(r=>p.x>=r[0]&&p.x<=r[2]&&p.y>=r[1]&&p.y<=r[3]);
+function botStep(room, p, goal, dt) {
+  const cur={x:p.g.x,y:p.g.y}, cz=zoneOf(cur), gz=zoneOf(goal);
+  let target=goal;
+  if(cz!==gz){
+    if(cz!==3&&cz>=0) target=dist(cur,DOORS[cz])<3?{x:50,y:DOORS[cz].y}:DOORS[cz];
+    else if(gz!==3&&gz>=0) target=dist(cur,DOORS[gz])<3?goal:DOORS[gz];
+  }
+  movePlayer(room,p,target.x-cur.x,target.y-cur.y,dt);
+  return dist(cur,goal);
+}
+function tick(room) {
+  const g = room.guest;
+  if (!g || room.state !== 'play') { stopTick(room); return; }
+  const now = Date.now(), dt = 0.2;
+  let changed = false;
+  if (g.phase === 'meeting') {
+    // بوتات تصوّت بعد مهلة قصيرة
+    room.players.forEach((p, i) => {
+      if (!p.bot || !p.g.alive || g.votes[i] != null) return;
+      if (!p.g.voteAt) p.g.voteAt = now + 4000 + Math.random() * 8000;
+      if (now >= p.g.voteAt) { castVote(room, i, botVoteChoice(room, i)); changed = true; }
+    });
+    if (now >= g.meetEndsAt) { tally(room); return; }
+    if (changed) room._gapi.sendRoom(room);
+    return;
+  }
+  room.players.forEach((p, i) => {
+    if (!p.g || !p.g.alive) return;
+    if (p.bot) {
+      if (p.g.doing) { /* يكمل مهمته بمكانها */ }
+      else if (p.g.role === 'guest') {
+        // الضيف البوت: يلاحق أقرب صديق وحده، ويقصي من تنتهي التهدئة
+        const foes = aliveFriends(room).sort((a, b) => dist(p.g, a.g) - dist(p.g, b.g));
+        const near = foes[0];
+        if (near && dist(p.g, near.g) > 4) { botStep(room, p, near.g, dt); changed = true; }
+        const witness = foes.some(q => q !== near && dist(p.g, q.g) < 13);
+        if (near && !witness && dist(p.g, near.g) <= KILL_RANGE && now >= p.g.killAt && Math.random() < 0.03) doKill(room, i);
+        if (!g.sabo && now >= g.saboCdAt && Math.random() < 0.004) doSabo(room, i);
+      } else {
+        if (g.sabo) { if (botStep(room, p, TASKS[0], dt) < 6) doTask(room, i, 'power'); changed = true; }
+        else {
+          const next = p.g.tasks.find(id => !p.g.done.includes(id));
+          if (next) {
+            const t = TASKS.find(x => x.id === next);
+            if (botStep(room, p, t, dt) < 6) doTask(room, i, next);
+            changed = true;
+          }
+        }
+        // بوت يلقى جثة قريبة يبلّغ
+        const body = g.bodies.find(b => dist(p.g, b) < 8);
+        if (body && Math.random() < 0.5) { startMeeting(room, i, 'report'); return; }
+      }
+    } else if (p.g.dx || p.g.dy) {
+      movePlayer(room, p, p.g.dx, p.g.dy, dt); changed = true;
+    }
+    // إكمال مهمة جارية
+    if (p.g.doing && now >= p.g.doing.until) {
+      const t = TASKS.find(x => x.id === p.g.doing.id);
+      p.g.doing = null;
+      if (t && dist(p.g, t) < 9) completeTask(room, i, t);
+      changed = true;
+    }
+  });
+  if (checkWin(room)) return;
+  if (changed) room._gapi.sendRoom(room);
+}
+
+function completeTask(room, i, t) {
+  const g = room.guest, p = room.players[i];
+  if (t.id === 'power' && g.sabo) {
+    g.sabo = false;
+    room._gapi.broadcast(room, { t: 'sys', text: '💡 ' + p.name + ' صلّح الكهرباء' });
+  }
+  if (p.g.role === 'friend' && p.g.tasks.includes(t.id) && !p.g.done.includes(t.id)) p.g.done.push(t.id);
+  checkWin(room);
+}
+function doTask(room, i, id) {
+  const g = room.guest, p = room.players[i];
+  if (!g || g.phase !== 'play' || !p.g || !p.g.alive || p.g.doing) return false;
+  const t = TASKS.find(x => x.id === id);
+  if (!t || dist(p.g, t) > 9) return false;
+  if (t.id === 'power' && g.sabo) { /* إصلاح الكهرباء مسموح لأي صديق */ }
+  else if (!p.g.tasks.includes(id) || p.g.done.includes(id)) return false;
+  p.g.doing = { id, until: Date.now() + TASK_MS };
+  room._gapi.sendRoom(room);
+  return true;
+}
+function doKill(room, i) {
+  const g = room.guest, p = room.players[i], now = Date.now();
+  if (!g || g.phase !== 'play' || !p.g || p.g.role !== 'guest' || !p.g.alive || now < p.g.killAt) return false;
+  const foes = aliveFriends(room).filter(q => dist(p.g, q.g) <= KILL_RANGE)
+    .sort((a, b) => dist(p.g, a.g) - dist(p.g, b.g));
+  if (!foes.length) return false;
+  const victim = foes[0];
+  victim.g.alive = false; victim.g.doing = null;
+  g.bodies.push({ i: room.players.indexOf(victim), x: victim.g.x, y: victim.g.y });
+  p.g.killAt = now + KILL_CD;
+  room._gapi.send(victim.ws, { t: 'sys', text: '👻 أقصاك الضيف الخفي! تقدر تتفرج وتحجي ويا المقصيين.' });
+  if (!checkWin(room)) room._gapi.sendRoom(room);
+  return true;
+}
+function doSabo(room, i) {
+  const g = room.guest, p = room.players[i], now = Date.now();
+  if (!g || g.phase !== 'play' || !p.g || p.g.role !== 'guest' || !p.g.alive || g.sabo || now < g.saboCdAt) return false;
+  g.sabo = true; g.saboCdAt = now + SABO_CD;
+  room._gapi.broadcast(room, { t: 'sys', text: '🌑 انطفأت كهرباء القصر! صلّحوها من غرفة الكهرباء ⚡' });
+  room._gapi.sendRoom(room);
+  return true;
+}
+function startMeeting(room, i, why) {
+  const g = room.guest, p = room.players[i];
+  if (!g || g.phase !== 'play' || !p.g || !p.g.alive) return false;
+  if (why === 'bell') {
+    if (p.g.bellUsed || dist(p.g, BELL) > 9) return false;
+    p.g.bellUsed = true;
+  } else {
+    if (!g.bodies.some(b => dist(p.g, b) < 9)) return false;
+  }
+  g.phase = 'meeting'; g.votes = {}; g.meetEndsAt = Date.now() + MEET_MS; g.bodies = [];
+  room.players.forEach(q => { if (q.g) { q.g.dx = q.g.dy = 0; q.g.doing = null; q.g.voteAt = 0; } });
+  room._gapi.broadcast(room, { t: 'sys', text: why === 'bell' ? '🔔 ' + p.name + ' دك جرس الاجتماع!' : '🚨 ' + p.name + ' لكى واحد مقصي وبلّغ!' });
+  room._gapi.sendRoom(room);
+  return true;
+}
+function botVoteChoice(room, i) {
+  const g = room.guest, me = room.players[i];
+  const alive = room.players.map((q, qi) => qi).filter(qi => qi !== i && room.players[qi].g.alive);
+  if (!alive.length) return -1;
+  if (me.g.role === 'guest') return alive[Math.floor(Math.random() * alive.length)];
+  // صديق بوت: يصوّت عشوائياً، وأحياناً يتخطى
+  if (Math.random() < 0.2) return -1;
+  return alive[Math.floor(Math.random() * alive.length)];
+}
+function castVote(room, i, target) {
+  const g = room.guest, p = room.players[i];
+  if (!g || g.phase !== 'meeting' || !p.g || !p.g.alive || g.votes[i] != null) return false;
+  if (target !== -1 && (!room.players[target] || !room.players[target].g.alive || target === i)) return false;
+  g.votes[i] = target;
+  const aliveN = room.players.filter(q => q.g && q.g.alive).length;
+  if (Object.keys(g.votes).length >= aliveN) { tally(room); return true; }
+  room._gapi.sendRoom(room);
+  return true;
+}
+function tally(room) {
+  const g = room.guest;
+  if (!g || g.phase !== 'meeting') return;
+  const counts = {};
+  Object.values(g.votes).forEach(v => { if (v >= 0) counts[v] = (counts[v] || 0) + 1; });
+  let top = -1, topN = 0, tie = false;
+  Object.entries(counts).forEach(([k, v]) => {
+    if (v > topN) { top = +k; topN = v; tie = false; } else if (v === topN) tie = true;
+  });
+  g.phase = 'play'; g.votes = {}; g.meetEndsAt = 0;
+  if (top >= 0 && !tie) {
+    const out = room.players[top];
+    out.g.alive = false;
+    g.lastEject = { i: top, role: out.g.role, at: Date.now() };
+    room._gapi.broadcast(room, { t: 'sys', text: '🗳️ خرج ' + out.name + (out.g.role === 'guest' ? ' — وكان هو الضيف الخفي! 🕵️' : ' — وكان صديقاً بريئاً 😔') });
+  } else {
+    g.lastEject = { i: -1, role: null, at: Date.now() };
+    room._gapi.broadcast(room, { t: 'sys', text: '🗳️ تعادل أو تخطي — ما خرج أحد' });
+  }
+  // بعد الاجتماع الكل يرجع للصالة
+  room.players.forEach((p, i) => { if (p.g && p.g.alive) { p.g.x = SPAWN[i % SPAWN.length][0]; p.g.y = SPAWN[i % SPAWN.length][1]; } });
+  if (!checkWin(room)) room._gapi.sendRoom(room);
+}
+function leave(room, player) {
+  const g = room.guest, i = room.players.indexOf(player);
+  if (player.g) { player.g.alive = false; player.g.left = true; }
+  if (g && room.state === 'play') {
+    room._gapi.broadcast(room, { t: 'sys', text: '🚪 ' + player.name + ' خرج من القصر' });
+    if (g.phase === 'meeting' && i >= 0 && g.votes[i] == null) castVote(room, i, -1);
+    checkWin(room);
+    if (room.state === 'play') room._gapi.sendRoom(room);
+  }
+}
+function handle(room, player, m) {
+  const i = room.players.indexOf(player), g = room.guest;
+  if (i < 0 || !g || !player.g) return;
+  if (m.t === 'gmove') {
+    if (g.phase !== 'play' || !player.g.alive) { player.g.dx = player.g.dy = 0; return; }
+    const dx = Math.max(-1, Math.min(1, +m.dx || 0)), dy = Math.max(-1, Math.min(1, +m.dy || 0));
+    player.g.dx = dx; player.g.dy = dy;
+  } else if (m.t === 'gtask') doTask(room, i, String(m.id || ''));
+  else if (m.t === 'gkill') doKill(room, i);
+  else if (m.t === 'gsabo') doSabo(room, i);
+  else if (m.t === 'gbell') startMeeting(room, i, 'bell');
+  else if (m.t === 'greport') startMeeting(room, i, 'report');
+  else if (m.t === 'gvote') castVote(room, i, parseInt(m.i));
+}
+function chatRoute(room, player) {
+  const g = room.guest;
+  if (!g || room.state !== 'play') return { scope: null, to: room.players };
+  if (!player.g || !player.g.alive) return { scope: 'dead', to: room.players.filter(q => q.g && !q.g.alive) };
+  if (g.phase === 'meeting') return { scope: null, to: room.players };
+  return null; // أثناء اللعب الأحياء ما يحجون (حتى ما ينكشف الضيف)
+}
+function view(room, i) {
+  const g = room.guest, me = room.players[i];
+  if (!g || !me || !me.g) return null;
+  const pr = progress(room);
+  return {
+    phase: g.phase, role: me.g.role, alive: me.g.alive,
+    tasks: me.g.tasks.map(id => { const t = TASKS.find(x => x.id === id); return { ...t, done: me.g.done.includes(id) }; }),
+    allTasks: TASKS, bell: BELL, progress: pr, sabo: g.sabo,
+    killIn: me.g.role === 'guest' ? Math.max(0, me.g.killAt - Date.now()) : 0,
+    saboIn: me.g.role === 'guest' ? Math.max(0, g.saboCdAt - Date.now()) : 0,
+    bellUsed: me.g.bellUsed, doing: me.g.doing ? me.g.doing.id : null,
+    meetEndsAt: g.meetEndsAt || null, votesIn: Object.keys(g.votes).length,
+    myVote: g.votes[i] != null ? g.votes[i] : null,
+    bodies: g.bodies, lastEject: g.lastEject,
+    winner: g.winner, reason: g.reason, imp: g.winner ? g.imp : null,
+    pos: room.players.map(p => p.g ? { x: +p.g.x.toFixed(1), y: +p.g.y.toFixed(1), alive: p.g.alive, left: !!p.g.left } : null),
+  };
+}
+module.exports = { MIN, MAX, TASKS, init, reset, resume, leave, handle, chatRoute, view };

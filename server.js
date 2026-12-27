@@ -6,11 +6,13 @@ const { WebSocketServer } = require('ws');
 const economy = require('./economy');
 const progress = require('./progress');
 const push = require('./push');
-const APP_VER = 124;
+const APP_VER = 125;
 const auth = require('./auth');
 let ludo = null;
 try { ludo = require('./ludo'); } catch (e) { console.error('ludo.js غير موجود، لعبة لودو معطلة:', e.message); }
 const domino = require('./domino');
+let guest = null;
+try { guest = require('./guest'); } catch (e) { console.error('guest.js غير موجود، لعبة الضيف الخفي معطلة:', e.message); }
 let mafia = null;
 try { mafia = require('./mafia'); } catch (e) { console.error('mafia.js غير موجود، لعبة المافيا معطلة:', e.message); }
 
@@ -21,7 +23,7 @@ const COLORS = ['#ff4d6d', '#2ec4b6', '#ffb703', '#4895ef', '#b388ff', '#ff8fab'
 let mheibes = null;
 try { mheibes = require('./mheibes'); } catch (e) { console.error('mheibes.js غير موجود، لعبة المحيبس معطلة:', e.message); }
 const MAFIA_BOT_NAMES = ['حيدر', 'زينب', 'كرار', 'مريم', 'حسن', 'نور', 'عمر', 'سارة', 'علي'];
-const minPlayers = room => (room.game === 'mafia' ? mafia.MIN : room.game === 'mheibes' ? mheibes.MIN : ((room.game === 'ludo' && room.mode === 'team') ? 4 : 2));
+const minPlayers = room => (room.game === 'mafia' ? mafia.MIN : room.game === 'mheibes' ? mheibes.MIN : room.game === 'guest' ? guest.MIN : ((room.game === 'ludo' && room.mode === 'team') ? 4 : 2));
 // الأوضاع المسموحة لكل لعبة (وضع المعركة «جنود وقدرات» محذوف، أي طلب قديم يتحول كلاسيك)
 // حية ودرج: كلاسيك فقط (أُعيد بناؤها من الصفر). بنية المودات باقية لإضافة مودات لاحقاً بخلفياتها.
 const validMode = (game, mode) => ((game === 'ludo' && (mode === 'quick' || mode === 'team')) ? mode : 'classic');
@@ -507,7 +509,7 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=604800' });
       res.end(data);
     });
-  } else if (req.url === '/three.min.js' || req.url === '/chars.js' || req.url.startsWith('/chars.js?') || req.url.startsWith('/snakes-art.js') || req.url.startsWith('/towers-art.js')) {
+  } else if (req.url === '/three.min.js' || req.url === '/chars.js' || req.url.startsWith('/chars.js?') || req.url.startsWith('/snakes-art.js') || req.url.startsWith('/towers-art.js') || req.url.startsWith('/guest-art.js')) {
     fs.readFile(path.join(__dirname, 'public', req.url.split('?')[0].slice(1)), (err, data) => {
       if (err) { res.writeHead(404); return res.end('not found'); }
       res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=604800' });
@@ -586,6 +588,7 @@ function sendRoom(room) {
       mf: room.game === 'mafia' && mafia ? mafia.view(room, i) : null,
       mh: room.game === 'mheibes' && mheibes ? mheibes.view(room, i) : null,
       dm: room.game === 'domino' ? domino.view(room, i) : null,
+      gu: room.game === 'guest' && guest ? guest.view(room, i) : null,
       acts: room.game === 'ludo' && room.mode === 'battle' && room.state === 'play'
         ? { snipe: ludo.snipeTargets(room, room.turn).map(t => ({ i: t.i, tok: t.tok })), trap: ludo.canTrap(room, room.turn) } : null,
       phase: room.phase || null,
@@ -631,6 +634,12 @@ function attach(ws, room, player) {
 function removePlayerInGame(room, player, why) {
   const idx = room.players.indexOf(player);
   if (idx < 0) return;
+  if (room.game === 'guest' && room.state === 'play') {      // الضيف الخفي: يبقى مكانه (مقصي) حتى ما تتغير الأرقام
+    clearTimeout(player.dcTimer); player.dcTimer = null;
+    if (player.ws) { player.ws.room = null; player.ws.player = null; player.ws = null; }
+    guest.leave(room, player);
+    return;
+  }
   if (room.game === 'mafia' && room.state === 'play') {      // المافيا: يبقى مكانه (ميت) حتى ما تتغير الأرقام
     clearTimeout(player.dcTimer); player.dcTimer = null;
     if (player.ws) { player.ws.room = null; player.ws.player = null; player.ws = null; }
@@ -697,7 +706,7 @@ function detach(ws) {
         if (!player.ws && rooms.has(room.code) && room.players.includes(player)) removePlayerInGame(room, player, 'dc');
       }, DC_GRACE);
     }
-    if (room.game !== 'mafia' && room.game !== 'mheibes' && room.players[room.turn] === player) nextTurn(room);
+    if (room.game !== 'mafia' && room.game !== 'mheibes' && room.game !== 'guest' && room.players[room.turn] === player) nextTurn(room);
   }
   if (room.state === 'lobby') checkAutoStart(room);
   sendRoom(room);
@@ -742,6 +751,7 @@ function initGame(room) {
   else if (room.game === 'mafia') mafia.init(room);
   else if (room.game === 'mheibes') mheibes.init(room);
   else if (room.game === 'domino') domino.init(room);
+  else if (room.game === 'guest') guest.init(room, { sendRoom, broadcast, send });
   else room.players.forEach(p => (p.pos = 0));
 }
 function startGame(room) {
@@ -770,7 +780,7 @@ function checkAutoStart(room) {
 }
 
 function armTimer(room) {
-  if (room.game === 'mafia' || room.game === 'mheibes') return;   // المافيا والمحيبس لها مؤقتاتها الخاصة (mafia.js)
+  if (room.game === 'mafia' || room.game === 'mheibes' || room.game === 'guest') return;   // لها مؤقتاتها الخاصة
   clearTimeout(room.timer);
   if (room.state !== 'play') return;
   const cur = room.players[room.turn];
@@ -999,8 +1009,8 @@ wss.on('connection', (ws, req) => {
     } else if (m.t === 'create') {
       if (!token) return;
       if (ws.room) detach(ws);
-      const game = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mafia' && mafia ? 'mafia' : (m.game === 'mheibes' && mheibes ? 'mheibes' : (m.game === 'domino' ? 'domino' : 'snakes')));
-      const max = game === 'ludo' || game === 'domino' ? 4 : (game === 'mafia' ? mafia.MAX : (game === 'mheibes' ? mheibes.MAX : 4));
+      const game = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mafia' && mafia ? 'mafia' : (m.game === 'mheibes' && mheibes ? 'mheibes' : (m.game === 'domino' ? 'domino' : (m.game === 'guest' && guest ? 'guest' : 'snakes'))));
+      const max = game === 'ludo' || game === 'domino' ? 4 : (game === 'mafia' ? mafia.MAX : (game === 'mheibes' ? mheibes.MAX : (game === 'guest' ? guest.MAX : 4)));
       const mode = validMode(game, m.mode);
       const room = { code: makeCode(), max, game, mode, players: [], state: 'lobby', host: 0, turn: 0, winner: -1, timer: null, emptySince: null };
       const player = { token, name: ws.user ? ws.user.name : cleanName(m.name), color: COLORS[0], pos: 0, ws: null, pick: validCls(m.cls) };
@@ -1008,8 +1018,8 @@ wss.on('connection', (ws, req) => {
       room.players.push(player);
       rooms.set(room.code, room);
       let nb = Math.max(0, Math.min(max - 1, parseInt(m.bots) || 0));
-      if ((game === 'mafia' || game === 'mheibes') && nb > 0 && nb < minPlayers(room) - 1) nb = minPlayers(room) - 1;
-      const botNames = game === 'mafia' || game === 'mheibes' ? MAFIA_BOT_NAMES.slice().sort(() => Math.random() - 0.5) : null;
+      if ((game === 'mafia' || game === 'mheibes' || game === 'guest') && nb > 0 && nb < minPlayers(room) - 1) nb = minPlayers(room) - 1;
+      const botNames = game === 'mafia' || game === 'mheibes' || game === 'guest' ? MAFIA_BOT_NAMES.slice().sort(() => Math.random() - 0.5) : null;
       if (nb > 0) {
         room.solo = true;
         for (let k = 0; k < nb; k++) {
@@ -1039,6 +1049,7 @@ wss.on('connection', (ws, req) => {
           if (wasOff && !room.solo) broadcast(room, { t: 'sys', text: '✅ ' + player.name + ' رجع للعبة' });
           if (room.game === 'mafia') mafia.resume(room);
           else if (room.game === 'mheibes') mheibes.resume(room);
+          else if (room.game === 'guest') guest.resume(room);
           else {
             const cur = room.players[room.turn];
             if (!cur || (!cur.ws && !cur.bot)) nextTurn(room); else armTimer(room);
@@ -1057,14 +1068,14 @@ wss.on('connection', (ws, req) => {
     } else if (m.t === 'random') {
       if (!token || !ws.user) return;
       if (ws.room) detach(ws);
-      const rgame = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mafia' && mafia ? 'mafia' : (m.game === 'mheibes' && mheibes ? 'mheibes' : (m.game === 'domino' ? 'domino' : 'snakes')));
+      const rgame = m.game === 'ludo' && ludo ? 'ludo' : (m.game === 'mafia' && mafia ? 'mafia' : (m.game === 'mheibes' && mheibes ? 'mheibes' : (m.game === 'domino' ? 'domino' : (m.game === 'guest' && guest ? 'guest' : 'snakes'))));
       const rmode = validMode(rgame, m.mode);
       let room = null;
       for (const r of rooms.values()) {
         if (r.pub && (r.game || 'snakes') === rgame && (r.mode || 'classic') === rmode && r.state === 'lobby' && r.players.length < r.max && !r.players.some(p => p.token === token)) { room = r; break; }
       }
       if (!room) {
-        room = { code: makeCode(), max: rgame === 'mafia' ? mafia.MAX : rgame === 'mheibes' ? mheibes.MAX : 4, game: rgame, mode: rmode, pub: true, players: [], state: 'lobby', host: 0, turn: 0, winner: -1, timer: null, emptySince: null };
+        room = { code: makeCode(), max: rgame === 'mafia' ? mafia.MAX : rgame === 'mheibes' ? mheibes.MAX : rgame === 'guest' ? guest.MAX : 4, game: rgame, mode: rmode, pub: true, players: [], state: 'lobby', host: 0, turn: 0, winner: -1, timer: null, emptySince: null };
         rooms.set(room.code, room);
       }
       const player = { token, name: ws.user.name, color: pickColor(room), pos: 0, ws: null, pick: validCls(m.cls) };
@@ -1090,7 +1101,7 @@ wss.on('connection', (ws, req) => {
     } else if (m.t === 'start') {
       const room = ws.room;
       if (!room || room.state !== 'lobby' || room.players[room.host] !== ws.player) return;
-      if (room.players.length < minPlayers(room)) return send(ws, { t: 'err', msg: room.game === 'mafia' ? 'المافيا تحتاج ' + mafia.MIN + ' لاعبين على الأقل' : room.game === 'mheibes' ? 'المحيبس يحتاج ' + mheibes.MIN + ' لاعبين على الأقل' : room.game === 'ludo' && room.mode === 'team' ? 'لودو الفرق يحتاج 4 لاعبين (2 ضد 2)' : 'تحتاج لاعبين اثنين على الأقل' });
+      if (room.players.length < minPlayers(room)) return send(ws, { t: 'err', msg: room.game === 'guest' ? 'الضيف الخفي يحتاج ' + guest.MIN + ' لاعبين على الأقل' : room.game === 'mafia' ? 'المافيا تحتاج ' + mafia.MIN + ' لاعبين على الأقل' : room.game === 'mheibes' ? 'المحيبس يحتاج ' + mheibes.MIN + ' لاعبين على الأقل' : room.game === 'ludo' && room.mode === 'team' ? 'لودو الفرق يحتاج 4 لاعبين (2 ضد 2)' : 'تحتاج لاعبين اثنين على الأقل' });
       startGame(room);
     } else if (m.t === 'pchar') {
       const room = ws.room;
@@ -1124,6 +1135,10 @@ wss.on('connection', (ws, req) => {
       const room = ws.room;
       if (!room || room.game !== 'mheibes' || room.state !== 'play' || !ws.player) return;
       mheibes.handle(room, ws.player, m);
+    } else if (m.t === 'gmove' || m.t === 'gtask' || m.t === 'gkill' || m.t === 'gsabo' || m.t === 'gbell' || m.t === 'greport' || m.t === 'gvote') {
+      const room = ws.room;
+      if (!room || room.game !== 'guest' || room.state !== 'play' || !ws.player) return;
+      guest.handle(room, ws.player, m);
     } else if (m.t === 'dmove' || m.t === 'ddraw' || m.t === 'dpass') {
       const room = ws.room;
       if (!room || room.game !== 'domino' || room.state !== 'play' || room.players[room.turn] !== ws.player) return;
@@ -1150,6 +1165,7 @@ wss.on('connection', (ws, req) => {
       if (!room || room.state !== 'done' || !room.players.includes(ws.player)) return;
       room.endReason = null;
       if (room.game === 'mafia') mafia.reset(room);
+      if (room.game === 'guest') guest.reset(room);
       if (room.game === 'mheibes') mheibes.reset(room);
       if (room.solo) {
         room.state = 'play'; room.turn = 0; room.winner = -1;
@@ -1185,7 +1201,12 @@ wss.on('connection', (ws, req) => {
         if (!text) return;
         payload = { t: 'chat', i, text, emoji: false };
       }
-      if (room.game === 'mafia' && room.state === 'play') {
+      if (room.game === 'guest' && room.state === 'play') {
+        const r = guest.chatRoute(room, ws.player);
+        if (!r) return send(ws, { t: 'err', msg: '🕵️ أثناء اللعب ما يصير حجي، انتظر الاجتماع' });
+        payload.scope = r.scope;
+        r.to.forEach(q => send(q.ws, payload));
+      } else if (room.game === 'mafia' && room.state === 'play') {
         const r = mafia.chatRoute(room, ws.player);
         if (!r) return;                               // بالليل غير المافيا ما يحجون
         payload.scope = r.scope;
