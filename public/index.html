@@ -5109,10 +5109,11 @@ const GU_WALK=[[23,5,61,20],[5,13,29,19.3],[71,5,95,19.3],[5,25,30,38],[71.5,24,
 const GU_SPEED=14,GU_ASPECT=1024/1536;
 const guInput={dx:0,dy:0};
 const guWalkable=(x,y)=>GU_WALK.some(r=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]);
-function guPredict(d,dt){
+function guPredict(d,dt,ghost){
   const len=Math.hypot(guInput.dx,guInput.dy);if(!len)return;
   const mag=Math.min(1,len);
   const vx=guInput.dx/len*GU_SPEED*mag*dt,vy=guInput.dy/len*GU_SPEED*mag*GU_ASPECT*dt;
+  if(ghost){d.x=Math.max(2,Math.min(98,d.x+vx));d.y=Math.max(2,Math.min(98,d.y+vy));return}
   if(guWalkable(d.x+vx,d.y))d.x+=vx;
   if(guWalkable(d.x,d.y+vy))d.y+=vy;
 }
@@ -5128,9 +5129,9 @@ function guFrame(ts){
     const q=room.gu&&room.gu.pos[i],n=guNodes[i];if(!q||!n)return;
     let d=guDisp[i];if(!d)d=guDisp[i]={x:q.x,y:q.y,face:1,ph:Math.random()*8};
     const px=d.x,py=d.y;
-    if(i===room.you&&q.alive&&room.gu.phase==='play'&&room.state==='play'){
+    if(i===room.you&&room.gu.phase==='play'&&room.state==='play'){
       // شخصيتي: تتحرك فوراً مع إصبعي، والخادم يصحّح بلطف إذا ابتعدت عنه
-      guPredict(d,dt);
+      guPredict(d,dt,!q.alive);
       const ex=q.x-d.x,ey=q.y-d.y,ed=Math.hypot(ex,ey);
       if(ed>9){d.x=q.x;d.y=q.y}
       else if(ed>4.5){const c=1-Math.exp(-dt*3);d.x+=ex*c;d.y+=ey*c}
@@ -5181,9 +5182,9 @@ function renderGuest(){
   $('gucode').textContent='الغرفة '+room.code;
   const gu=room.gu;if(!gu)return;
   const me=gu.pos[room.you];
-  $('guRole').textContent=!gu.alive?'👻 أنت مقصي — تفرّج':gu.role==='guest'?'🕵️ أنت الضيف الخفي! خرب واقصي بدون ما تنكشف':'🏰 أنت صديق — كمّل مهامك واكشف الضيف';
+  $('guRole').textContent=!gu.alive?'👻 أنت شبح — تجوّل وكمّل مهامك':gu.role==='guest'?'🕵️ أنت الضيف الخفي! خرب واقصي بدون ما تنكشف':'🏰 أنت صديق — كمّل مهامك واكشف الضيف';
   if(guRoleShown!==room.code+gu.role){guRoleShown=room.code+gu.role;
-    $('guRole').style.visibility='';setTimeout(()=>$('guRole').style.visibility='hidden',5000);
+    $('guRole').style.visibility='';setTimeout(()=>{if(room&&room.gu&&room.gu.alive)$('guRole').style.visibility='hidden'},5000);
     toast(gu.role==='guest'?'🕵️ أنت الضيف الخفي!':'🏰 أنت صديق، كمّل المهام')}
   const pr=gu.progress;$('guTasksBtn').textContent=(gu.sabo?'⚡ الكهرباء طافية · ':'')+'📋 مهامي '+gu.tasks.filter(t=>t.done).length+'/'+gu.tasks.length;$('guProg').firstElementChild.style.width=(pr.total?Math.round(pr.done/pr.total*100):0)+'%';
   const tb=$('guTasks'),tk=gu.tasks.map(t=>t.id+(t.done?1:0)).join(',')+(gu.sabo?'S':'');
@@ -5215,6 +5216,9 @@ function renderGuest(){
     const ring=n.lastElementChild;ring.style.background=p.color;
     ring.style.borderColor=i===room.you?'#ffd60a':'#fff';});
   Object.keys(guNodes).forEach(i=>{if(!room.players[i]){guNodes[i].remove();delete guNodes[i];delete guDisp[i]}});
+  // الأحياء ما يشوفون الأشباح
+  room.players.forEach((p,i)=>{const q=gu.pos[i];if(q&&guNodes[i])guNodes[i].style.display=!q.alive&&gu.alive&&room.state==='play'?'none':''});
+  if(!gu.alive)$('guRole').style.visibility='';
   guStartLoop();
   // إظلام التخريب: الأصدقاء يشوفون حولهم بس
   const dark=$('guDark');
@@ -5229,8 +5233,9 @@ function renderGuest(){
   const meD=guDisp[room.you]||me; // موضعي المعروض فورياً، حتى تظهر الأزرار بمكان شخصيتي لا متأخرة عنها
   const nearTask=meD?marks.find(t=>guNear(meD,t,7)):null;
   const tb2=$('guTaskBtn');
-  setBtn(tb2,play&&(!!nearTask||!!gu.doing),gu.doing?'⏳':nearTask?nearTask.icon:'🛠️',gu.doing?'جاري...':'مهمة');
-  tb2.disabled=!play||!nearTask||!!gu.doing;
+  const canTask=gu.phase==='play'&&room.state==='play'&&(gu.alive||gu.role==='friend');
+  setBtn(tb2,canTask&&(!!nearTask||!!gu.doing),gu.doing?'⏳':nearTask?nearTask.icon:'🛠️',gu.doing?'جاري...':'مهمة');
+  tb2.disabled=!canTask||!nearTask||!!gu.doing;
   tb2.onclick=()=>{if(nearTask)tx({t:'gtask',id:nearTask.id})};
   const rb=$('guReportBtn');
   setBtn(rb,play&&!!meD&&gu.bodies.some(b=>guNear(meD,b,7)),'🚨','إبلاغ');
