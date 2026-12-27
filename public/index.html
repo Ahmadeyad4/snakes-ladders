@@ -1239,7 +1239,7 @@ body.flc #chat{width:min(52vw,270px)}
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 126</div>
+  <div class="ver">الإصدار 127</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -5054,7 +5054,7 @@ applyTheme();
 // ---------- الضيف الخفي ----------
 let guArtLoaded=false,guRoleShown='',guMeetTimer=null;
 function loadGuestArt(){if(guArtLoaded||window.GUEST_ART){guArtLoaded=true;if(window.GUEST_ART)$('guMap').src=window.GUEST_ART.map;return}
-  guArtLoaded=true;const sc=document.createElement('script');sc.src='/guest-art.js?v=126';
+  guArtLoaded=true;const sc=document.createElement('script');sc.src='/guest-art.js?v=127';
   sc.onload=()=>{if(window.GUEST_ART)$('guMap').src=window.GUEST_ART.map};document.head.appendChild(sc)}
 // شخصية واحدة مرسومة بالكود، لون عباءتها لون اللاعب. موضع الاستبدال: هذه الدالة فقط.
 function guCharSVG(color){
@@ -5066,12 +5066,13 @@ function guCharSVG(color){
   +'<path d="M50 8 C28 8 20 30 21 52 L16 108 Q50 118 84 108 L79 52 C80 30 72 8 50 8Z" fill="'+color+'"/>'
   +'<path d="M50 8 C28 8 20 30 21 52 L16 108 Q50 118 84 108 L79 52 C80 30 72 8 50 8Z" fill="url(#guShade)"/>'
   +'<path d="M24 78 Q50 90 76 78 L79 96 Q50 108 21 96Z" fill="#000" opacity=".16"/>'
-  +'<ellipse cx="50" cy="42" rx="21" ry="19" fill="#ffe3c2"/>'
-  +'<path d="M29 40 Q31 20 50 19 Q69 20 71 40 Q62 28 50 28 Q38 28 29 40Z" fill="#000" opacity=".22"/>'
-  +'<g class="eyes"><circle cx="42" cy="44" r="3.4" fill="#241a2e"/><circle cx="58" cy="44" r="3.4" fill="#241a2e"/>'
-  +'<circle cx="43.2" cy="42.8" r="1.1" fill="#fff"/><circle cx="59.2" cy="42.8" r="1.1" fill="#fff"/></g>'
-  +'<circle cx="35" cy="52" r="4" fill="#ff9d9d" opacity=".55"/><circle cx="65" cy="52" r="4" fill="#ff9d9d" opacity=".55"/>'
-  +'<path d="M45 54 Q50 58 55 54" stroke="#8a5a3b" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+  +'<ellipse cx="50" cy="42" rx="21" ry="19" fill="#3a2b47"/>'
+  +'<ellipse cx="50" cy="26" rx="30" ry="7" fill="#000" opacity=".35"/>'
+  +'<path d="M32 26 Q34 6 50 5 Q66 6 68 26 Q50 19 32 26Z" fill="#000" opacity=".35"/>'
+  +'<g class="eyes"><ellipse cx="42" cy="44" rx="4.6" ry="5.6" fill="#fff"/><ellipse cx="58" cy="44" rx="4.6" ry="5.6" fill="#fff"/>'
+  +'<circle cx="42" cy="45" r="2.6" fill="#241a2e"/><circle cx="58" cy="45" r="2.6" fill="#241a2e"/>'
+  +'<circle cx="43" cy="43.8" r="1" fill="#fff"/><circle cx="59" cy="43.8" r="1" fill="#fff"/></g>'
+  +'<path d="M45 55 Q50 58.5 55 55" stroke="#ffe3c2" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".85"/>'
   +'<path d="M33 66 Q50 74 67 66 L65 76 Q50 83 35 76Z" fill="#fff7e6"/>'
   +'<circle cx="50" cy="88" r="4.5" fill="#ffd60a" stroke="#fff" stroke-width="1.6"/>'
   +'</g>'
