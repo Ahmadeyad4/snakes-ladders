@@ -1,34 +1,48 @@
 // «الضيف الخفي»: أصدقاء بقصر، بينهم ضيف خفي واحد يخرب ويقصي. الخادم هو الحكم بالأدوار والإقصاء والتصويت.
 const MIN = 4, MAX = 8;
-// إحداثيات normalized 0..100 على صورة الخريطة (957×1643)
+// إحداثيات normalized 0..100 على خريطة القصر الجديدة (1024×1536)، مقاسة من الرسمة
 const WALK = [
-  [3, 3, 57, 27],    // حديقة
-  [60, 3, 97, 27],   // غرفة نوم
-  [3, 29, 30, 62],   // مطبخ
-  [32, 29, 68, 90],  // صالة
-  [70, 29, 97, 62],  // مكتبة
-  [3, 64, 30, 87],   // كهرباء
-  [70, 64, 97, 87],  // مخزن
-  [42, 24, 52, 32],  // باب الحديقة للصالة
-  [78, 25, 88, 32],  // باب غرفة النوم للمكتبة
-  [28, 42, 34, 50],  // باب المطبخ
-  [66, 42, 72, 50],  // باب المكتبة
-  [28, 72, 34, 80],  // باب الكهرباء
-  [66, 72, 72, 80],  // باب المخزن
+  [22, 2, 62, 19],   // حديقة ونافورة
+  [4, 11, 28, 20],   // حمّام
+  [64, 2, 97, 20],   // غرفة نوم
+  [3, 22, 30, 39],   // مطبخ
+  [69, 21, 97, 41],  // مكتبة
+  [3, 40, 30, 53],   // غرفة البيانو
+  [69, 42, 97, 54],  // غرفة الكاميرات
+  [3, 54, 30, 70],   // غرفة الكؤوس والدرع
+  [69, 55, 97, 70],  // مختبر
+  [3, 72, 30, 88],   // كهرباء
+  [69, 72, 97, 89],  // مخزن
+  [31, 18, 68, 82],  // الصالة الوسطى
+  [43, 82, 57, 96],  // مدخل القصر
+  [25, 14, 35, 20],  // باب الحمّام للحديقة
+  [62, 17, 70, 24],  // باب غرفة النوم
+  [28, 32, 36, 38],  // باب المطبخ
+  [63, 34, 71, 40],  // باب المكتبة
+  [28, 46, 36, 52],  // باب البيانو
+  [63, 47, 71, 53],  // باب الكاميرات
+  [28, 55, 36, 61],  // باب الكؤوس
+  [63, 59, 71, 65],  // باب المختبر
+  [28, 77, 36, 84],  // باب الكهرباء
+  [63, 77, 71, 84],  // باب المخزن
 ];
 const TASKS = [
-  { id: 'power', icon: '⚡', text: 'شغّل المولّد', room: 'غرفة الكهرباء', x: 16, y: 74 },
-  { id: 'books', icon: '📚', text: 'رتّب كتب المكتبة', room: 'المكتبة', x: 83, y: 40 },
-  { id: 'cook', icon: '🍳', text: 'حضّر العشاء', room: 'المطبخ', x: 16, y: 40 },
-  { id: 'fountain', icon: '⛲', text: 'نظّف النافورة', room: 'الحديقة', x: 30, y: 17 },
-  { id: 'crates', icon: '📦', text: 'رتّب صناديق المخزن', room: 'المخزن', x: 83, y: 74 },
-  { id: 'lamp', icon: '🛏️', text: 'رتّب غرفة النوم', room: 'غرفة النوم', x: 79, y: 15 },
+  { id: 'power', icon: '⚡', text: 'شغّل المولّد', room: 'غرفة الكهرباء', x: 17, y: 78 },
+  { id: 'books', icon: '📚', text: 'رتّب كتب المكتبة', room: 'المكتبة', x: 83, y: 25 },
+  { id: 'cook', icon: '🍳', text: 'حضّر العشاء', room: 'المطبخ', x: 17, y: 32 },
+  { id: 'fountain', icon: '⛲', text: 'نظّف النافورة', room: 'الحديقة', x: 42, y: 10 },
+  { id: 'crates', icon: '📦', text: 'رتّب صناديق المخزن', room: 'المخزن', x: 83, y: 76 },
+  { id: 'lamp', icon: '🛏️', text: 'رتّب غرفة النوم', room: 'غرفة النوم', x: 80, y: 10 },
+  { id: 'cams', icon: '📹', text: 'راجع الكاميرات', room: 'غرفة الكاميرات', x: 83, y: 46 },
+  { id: 'lab', icon: '🧪', text: 'اخلط محلول المختبر', room: 'المختبر', x: 83, y: 62 },
+  { id: 'piano', icon: '🎹', text: 'اعزف على البيانو', room: 'غرفة البيانو', x: 15, y: 46 },
+  { id: 'bath', icon: '🛁', text: 'نظّف الحمّام', room: 'الحمّام', x: 14, y: 15 },
 ];
-const BELL = { x: 50, y: 35 };
-const SPAWN = [[50, 55], [44, 60], [56, 60], [44, 48], [56, 48], [50, 68], [40, 55], [60, 55]];
-const SPEED = 16;            // وحدة عرض/ثانية عند دفع العصا كاملة
-const ASPECT = 957 / 1643;   // عرض الخريطة/ارتفاعها: وحدة y أطول بصرياً، فتُصغَّر سرعتها حتى يطابق الاتجاه إصبع اللاعب
-const KILL_RANGE = 7, KILL_CD = 25000, SABO_CD = 30000, MEET_MS = 45000, TASK_MS = 2000;
+const BELL = { x: 50, y: 32 };
+const SPAWN = [[50, 56], [42, 54], [58, 54], [42, 59], [58, 59], [50, 61], [37, 56], [63, 56]];
+const SPEED = 14;            // وحدة عرض/ثانية عند دفع العصا كاملة
+const ASPECT = 1024 / 1536;  // عرض الخريطة/ارتفاعها: وحدة y أطول بصرياً، فتُصغَّر سرعتها حتى يطابق الاتجاه إصبع اللاعب
+const KILL_RANGE = 6, KILL_CD = 25000, SABO_CD = 30000, MEET_MS = 45000, TASK_MS = 2000;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const walkable = (x, y) => WALK.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]);
 const shuffle = a => a.slice().sort(() => Math.random() - .5);
@@ -96,16 +110,19 @@ function movePlayer(room, p, dx, dy, dt) {
   if (walkable(p.g.x + vx, p.g.y)) p.g.x += vx;
   if (walkable(p.g.x, p.g.y + vy)) p.g.y += vy;
 }
-// توجيه البوتات عبر أبواب الغرف والصالة
-const ZONES=[[3,3,57,27],[60,3,97,27],[3,29,30,62],[32,29,68,90],[70,29,97,62],[3,64,30,87],[70,64,97,87]];
-const DOORS=[{x:47,y:28},{x:83,y:28},{x:31,y:46},{x:50,y:55},{x:69,y:46},{x:31,y:76},{x:69,y:76}];
-const zoneOf=p=>ZONES.findIndex(r=>p.x>=r[0]&&p.x<=r[2]&&p.y>=r[1]&&p.y<=r[3]);
+// توجيه البوتات عبر أبواب الغرف إلى الصالة الوسطى (آخر منطقة) ثم للهدف
+const ZONES=[WALK[11],[34,2,62,18],...WALK.slice(1,11)]; // الصالة أولاً، والحديقة بلا شريط باب الحمّام حتى لا تتذبذب البوتات على الحد
+const DOORS=[null,{x:42,y:20},{x:30,y:17},{x:66,y:21},{x:32,y:35},{x:67,y:37},{x:32,y:49},{x:67,y:50},{x:32,y:58},{x:67,y:62},{x:32,y:80},{x:67,y:80}];
+const HALL=0;
+const zoneOf=p=>{const i=ZONES.findIndex(r=>p.x>=r[0]&&p.x<=r[2]&&p.y>=r[1]&&p.y<=r[3]);return i<0?HALL:i}; // منطقة الباب تُحسب صالة
 function botStep(room, p, goal, dt) {
   const cur={x:p.g.x,y:p.g.y}, cz=zoneOf(cur), gz=zoneOf(goal);
   let target=goal;
   if(cz!==gz){
-    if(cz!==3&&cz>=0) target=dist(cur,DOORS[cz])<3?{x:50,y:DOORS[cz].y}:DOORS[cz];
-    else if(gz!==3&&gz>=0) target=dist(cur,DOORS[gz])<3?goal:DOORS[gz];
+    if(cz!==HALL) target=dist(cur,DOORS[cz])<2.5?{x:50,y:DOORS[cz].y}:DOORS[cz];
+    else if(cur.x<33&&!(gz!==HALL&&DOORS[gz].x<50&&Math.abs(cur.y-DOORS[gz].y)<7)) target={x:36,y:cur.y}; // أكمل عبور الباب للصالة قبل تغيير الهدف
+    else if(cur.x>67&&!(gz!==HALL&&DOORS[gz].x>50&&Math.abs(cur.y-DOORS[gz].y)<7)) target={x:64,y:cur.y};
+    else if(gz!==HALL) target=dist(cur,DOORS[gz])<2.5?goal:DOORS[gz];
   }
   movePlayer(room,p,target.x-cur.x,target.y-cur.y,dt);
   return dist(cur,goal);
@@ -159,7 +176,7 @@ function tick(room) {
     if (p.g.doing && now >= p.g.doing.until) {
       const t = TASKS.find(x => x.id === p.g.doing.id);
       p.g.doing = null;
-      if (t && dist(p.g, t) < 9) completeTask(room, i, t);
+      if (t && dist(p.g, t) < 7) completeTask(room, i, t);
       changed = true;
     }
   });
@@ -180,7 +197,7 @@ function doTask(room, i, id) {
   const g = room.guest, p = room.players[i];
   if (!g || g.phase !== 'play' || !p.g || !p.g.alive || p.g.doing) return false;
   const t = TASKS.find(x => x.id === id);
-  if (!t || dist(p.g, t) > 9) return false;
+  if (!t || dist(p.g, t) > 7) return false;
   if (t.id === 'power' && g.sabo) { /* إصلاح الكهرباء مسموح لأي صديق */ }
   else if (!p.g.tasks.includes(id) || p.g.done.includes(id)) return false;
   p.g.doing = { id, until: Date.now() + TASK_MS };
@@ -213,10 +230,10 @@ function startMeeting(room, i, why) {
   const g = room.guest, p = room.players[i];
   if (!g || g.phase !== 'play' || !p.g || !p.g.alive) return false;
   if (why === 'bell') {
-    if (p.g.bellUsed || dist(p.g, BELL) > 9) return false;
+    if (p.g.bellUsed || dist(p.g, BELL) > 7) return false;
     p.g.bellUsed = true;
   } else {
-    if (!g.bodies.some(b => dist(p.g, b) < 9)) return false;
+    if (!g.bodies.some(b => dist(p.g, b) < 7)) return false;
   }
   g.phase = 'meeting'; g.votes = {}; g.meetEndsAt = Date.now() + MEET_MS; g.bodies = [];
   room.players.forEach(q => { if (q.g) { q.g.dx = q.g.dy = 0; q.g.doing = null; q.g.voteAt = 0; } });
@@ -315,4 +332,4 @@ function view(room, i) {
     pos: room.players.map(p => p.g ? { x: +p.g.x.toFixed(1), y: +p.g.y.toFixed(1), alive: p.g.alive, left: !!p.g.left } : null),
   };
 }
-module.exports = { MIN, MAX, TASKS, WALK, SPEED, ASPECT, movePlayer, walkable, init, reset, resume, leave, handle, chatRoute, view };
+module.exports = { MIN, MAX, TASKS, WALK, ZONES, DOORS, BELL, SPAWN, SPEED, ASPECT, movePlayer, botStep, walkable, init, reset, resume, leave, handle, chatRoute, view };

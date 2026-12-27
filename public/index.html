@@ -1016,11 +1016,13 @@ body.flc #chat{width:min(52vw,270px)}
 #guTasks{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:4px 8px}
 #guTasks span{background:#10143bcc;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
 #guTasks span.done{opacity:.45;text-decoration:line-through}
-#guWrap{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
-#guStage{position:relative}
-#guMap{position:absolute;inset:0;width:100%;height:100%;border-radius:14px}
-#guDark{position:absolute;inset:0;border-radius:14px;pointer-events:none;display:none;z-index:5}
-.guP{position:absolute;left:0;top:0;width:10.5%;aspect-ratio:100/122;z-index:6;pointer-events:none;will-change:transform}
+#guWrap{flex:1;min-height:0;position:relative;overflow:hidden;background:#171233}
+#guStage{position:absolute;inset:0;overflow:hidden}
+#guWorld{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#guLayer{position:absolute;inset:0}
+#guMap{position:absolute;inset:0;width:100%;height:100%}
+#guDark{position:absolute;inset:0;pointer-events:none;display:none;z-index:5}
+.guP{position:absolute;left:0;top:0;width:6.4%;aspect-ratio:100/122;z-index:6;pointer-events:none;will-change:transform}
 .guP svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 3px #000a)}
 .guP img{width:100%;display:block;filter:drop-shadow(0 3px 3px #0009)}
 .guP i{position:absolute;left:22%;right:22%;bottom:-3%;height:9%;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 4px #0009}
@@ -1205,7 +1207,7 @@ body.flc #chat{width:min(52vw,270px)}
     <div id="guProg"><i></i></div>
     <div id="guTasks"></div>
     <div id="guWrap">
-      <div id="guStage"><img id="guMap" alt="خريطة القصر"><div id="guDark"></div><div id="guLayer"></div></div>
+      <div id="guStage"><div id="guWorld"><img id="guMap" alt="خريطة القصر"><div id="guDark"></div><div id="guLayer"></div></div></div>
       <div id="guCtrl">
         <div id="guBtns">
           <button id="guTaskBtn" style="display:none"><span class="ic">🛠️</span><span class="lb">مهمة</span></button>
@@ -1241,7 +1243,7 @@ body.flc #chat{width:min(52vw,270px)}
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 128</div>
+  <div class="ver">الإصدار 129</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -5056,7 +5058,7 @@ applyTheme();
 // ---------- الضيف الخفي ----------
 let guArtLoaded=false,guRoleShown='',guMeetTimer=null;
 function loadGuestArt(){if(guArtLoaded||window.GUEST_ART){guArtLoaded=true;if(window.GUEST_ART)$('guMap').src=window.GUEST_ART.map;return}
-  guArtLoaded=true;const sc=document.createElement('script');sc.src='/guest-art.js?v=128';
+  guArtLoaded=true;const sc=document.createElement('script');sc.src='/guest-art.js?v=129';
   sc.onload=()=>{if(window.GUEST_ART)$('guMap').src=window.GUEST_ART.map};document.head.appendChild(sc)}
 // شخصية واحدة مرسومة بالكود، لون عباءتها لون اللاعب. موضع الاستبدال: هذه الدالة فقط.
 function guCharSVG(color){
@@ -5084,9 +5086,8 @@ function guCharSVG(color){
 }
 // تنعيم الحركة: عقد ثابتة لكل لاعب تُحرَّك بـtransform، والموضع المعروض يلحق موضع الخادم تدريجياً
 // حركة اللاعب نفسه فورية محلياً (prediction بنفس منطق guest.js) مع مصالحة ناعمة، والخادم يبقى الحكم
-const GU_WALK=[[3,3,57,27],[60,3,97,27],[3,29,30,62],[32,29,68,90],[70,29,97,62],[3,64,30,87],[70,64,97,87],
-[42,24,52,32],[78,25,88,32],[28,42,34,50],[66,42,72,50],[28,72,34,80],[66,72,72,80]]; // مطابقة WALK في guest.js
-const GU_SPEED=16,GU_ASPECT=957/1643;
+const GU_WALK=[[22,2,62,19],[4,11,28,20],[64,2,97,20],[3,22,30,39],[69,21,97,41],[3,40,30,53],[69,42,97,54],[3,54,30,70],[69,55,97,70],[3,72,30,88],[69,72,97,89],[31,18,68,82],[43,82,57,96],[25,14,35,20],[62,17,70,24],[28,32,36,38],[63,34,71,40],[28,46,36,52],[63,47,71,53],[28,55,36,61],[63,59,71,65],[28,77,36,84],[63,77,71,84]]; // مطابقة WALK في guest.js
+const GU_SPEED=14,GU_ASPECT=1024/1536;
 const guInput={dx:0,dy:0};
 const guWalkable=(x,y)=>GU_WALK.some(r=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]);
 function guPredict(d,dt){
@@ -5096,12 +5097,12 @@ function guPredict(d,dt){
   if(guWalkable(d.x+vx,d.y))d.x+=vx;
   if(guWalkable(d.x,d.y+vy))d.y+=vy;
 }
-const guNodes={},guDisp={};let guRaf=0,guLastT=0;
+const guNodes={},guDisp={},guCam={x:0,y:0,code:''};let guRaf=0,guLastT=0;
 function guFrame(ts){
   guRaf=0;
   if(!room||room.game!=='guest'||!$('guest').classList.contains('on'))return;
   const dt=Math.min(.05,(ts-guLastT)/1000||.016);guLastT=ts;
-  const st=$('guStage'),W=st.clientWidth,H=st.clientHeight;
+  const st=$('guWorld'),W=st.clientWidth,H=st.clientHeight;
   const k=1-Math.exp(-dt*14);
   let moving=false;
   room.players.forEach((p,i)=>{
@@ -5139,11 +5140,23 @@ function guFrame(ts){
     n.style.transform='translate('+(d.x/100*W)+'px,'+(d.y/100*H-bob)+'px) translate(-50%,-96%)';
     n.style.zIndex=6+Math.round(d.y/10);
   });
+  // كاميرا تتبع شخصيتي بنعومة وتتوقف عند حواف الخريطة، والتحكم ثابت على الشاشة
+  const wrap=$('guWrap'),vw=wrap.clientWidth,vh=wrap.clientHeight,meD=guDisp[room.you];
+  if(meD&&W&&vw){
+    const focus=room.gu&&room.gu.phase==='meeting'?{x:50,y:46}:meD;
+    const tx=Math.max(0,Math.min(W-vw,focus.x/100*W-vw/2));
+    const ty=Math.max(0,Math.min(H-vh,focus.y/100*H-vh/2));
+    if(guCam.code!==room.code||Math.hypot(tx-guCam.x,ty-guCam.y)>Math.max(vw,vh)){guCam.x=tx;guCam.y=ty;guCam.code=room.code}
+    else{const c=1-Math.exp(-dt*6);guCam.x+=(tx-guCam.x)*c;guCam.y+=(ty-guCam.y)*c}
+    st.style.transform='translate('+(-guCam.x)+'px,'+(-guCam.y)+'px)';
+  }
   guRaf=requestAnimationFrame(guFrame);
 }
 function guStartLoop(){if(!guRaf){guLastT=performance.now();guRaf=requestAnimationFrame(guFrame)}}
-function fitGuest(){const w=$('guWrap'),st=$('guStage');if(!w||!st||!$('guest').classList.contains('on'))return;
-  const ar=957/1643,W=w.clientWidth,H=w.clientHeight;let sw=W,sh=W/ar;if(sh>H){sh=H;sw=H*ar}
+function fitGuest(){const w=$('guWrap'),st=$('guWorld');if(!w||!st||!$('guest').classList.contains('on'))return;
+  // الخريطة أكبر من الشاشة والكاميرا تتبع الشخصية: مجال رؤية محدود بلا فراغ خارج القصر
+  const ar=1024/1536,W=w.clientWidth,H=w.clientHeight;
+  const sw=Math.max(W*1.85,H*ar*1.3),sh=sw/ar;
   st.style.width=sw+'px';st.style.height=sh+'px'}
 window.addEventListener('resize',fitGuest);
 function guNear(a,b,r){return Math.hypot(a.x-b.x,a.y-b.y)<=r}
@@ -5188,7 +5201,7 @@ function renderGuest(){
   // إظلام التخريب: الأصدقاء يشوفون حولهم بس
   const dark=$('guDark');
   if(gu.sabo&&gu.role!=='guest'&&gu.alive&&me){dark.style.display='block';
-    dark.style.background='radial-gradient(circle at '+me.x+'% '+me.y+'%, transparent 12%, rgba(2,0,18,.88) 30%)'}
+    dark.style.background='radial-gradient(circle at '+me.x+'% '+me.y+'%, transparent 7%, rgba(2,0,18,.88) 17%)'}
   else dark.style.display='none';
   // أزرار
   const play=gu.phase==='play'&&gu.alive&&room.state==='play';
@@ -5196,21 +5209,21 @@ function renderGuest(){
   const setBtn=(b,show,icon,label)=>{b.style.display=show?'flex':'none';
     b.querySelector('.ic').textContent=icon;b.querySelector('.lb').textContent=label};
   const meD=guDisp[room.you]||me; // موضعي المعروض فورياً، حتى تظهر الأزرار بمكان شخصيتي لا متأخرة عنها
-  const nearTask=meD?marks.find(t=>guNear(meD,t,9)):null;
+  const nearTask=meD?marks.find(t=>guNear(meD,t,7)):null;
   const tb2=$('guTaskBtn');
   setBtn(tb2,play&&(!!nearTask||!!gu.doing),gu.doing?'⏳':nearTask?nearTask.icon:'🛠️',gu.doing?'جاري...':'مهمة');
   tb2.disabled=!play||!nearTask||!!gu.doing;
   tb2.onclick=()=>{if(nearTask)tx({t:'gtask',id:nearTask.id})};
   const rb=$('guReportBtn');
-  setBtn(rb,play&&!!meD&&gu.bodies.some(b=>guNear(meD,b,9)),'🚨','إبلاغ');
+  setBtn(rb,play&&!!meD&&gu.bodies.some(b=>guNear(meD,b,7)),'🚨','إبلاغ');
   rb.disabled=!play;
   rb.onclick=()=>tx({t:'greport'});
   const bb=$('guBellBtn');
-  setBtn(bb,play&&!gu.bellUsed&&!!meD&&guNear(meD,gu.bell,9),'🔔','الجرس');
+  setBtn(bb,play&&!gu.bellUsed&&!!meD&&guNear(meD,gu.bell,7),'🔔','الجرس');
   bb.disabled=!play;
   bb.onclick=()=>tx({t:'gbell'});
   const kb=$('guKillBtn'),sb=$('guSaboBtn');
-  const foeNear=meD&&gu.pos.some((q,i)=>i!==room.you&&q&&q.alive&&guNear(meD,q,7));
+  const foeNear=meD&&gu.pos.some((q,i)=>i!==room.you&&q&&q.alive&&guNear(meD,q,6));
   setBtn(kb,gu.role==='guest'&&play,'🕵️',gu.killIn>0?'إقصاء '+Math.ceil(gu.killIn/1000):'إقصاء');
   kb.disabled=!play||gu.killIn>0||!foeNear;
   kb.onclick=()=>tx({t:'gkill'});
