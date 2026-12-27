@@ -1040,6 +1040,15 @@ body.flc #chat{width:min(52vw,270px)}
 #guTouch{position:absolute;left:0;right:0;bottom:0;height:60%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #guMeet{position:absolute;inset:auto 8px calc(8px + env(safe-area-inset-bottom)) 8px;z-index:9;background:#171233f2;border:2px solid #ffd60a;border-radius:18px;padding:10px;display:none}
 #guMeet.on{display:block}
+#guTasks[hidden]{display:none}
+#guTasksBtn{align-self:center;background:#10143bcc;color:#fff;border:0;border-radius:999px;padding:4px 14px;margin:3px;font-weight:700}
+.guV{position:absolute;transform:translate(-50%,-50%);font-size:22px}
+#guCams{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:#000d}
+#guCams.on{display:flex}
+#guCams div{position:relative;height:96%;aspect-ratio:2/3;max-width:96%}
+#guCams img{width:100%;height:100%;filter:saturate(.3) brightness(1.2)}
+#guCams i{position:absolute;width:12px;height:12px;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%)}
+#guResult{position:absolute;top:8px;left:8px;z-index:7;display:none;white-space:pre;pointer-events:none;background:#171233e6;color:#fff;border-radius:12px;padding:8px 12px;font-size:13px}
 #guMeet h3{margin:2px 0 8px;text-align:center;color:#fff}
 #guVotes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #guVotes button{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;border:2px solid #fff5;background:#2a2150;color:#fff;font-weight:800}
@@ -1203,12 +1212,15 @@ body.flc #chat{width:min(52vw,270px)}
   <section id="guest" class="screen">
     <div id="guTop"><span id="gucode"></span><div id="guRole"></div><button data-leave>خروج</button></div>
     <div id="guProg"><i></i></div>
-    <div id="guTasks"></div>
+    <button id="guTasksBtn" type="button">📋 المهام</button>
+    <div id="guTasks" hidden></div>
     <div id="guWrap">
       <div id="guStage"><div id="guWorld"><img id="guMap" alt="خريطة القصر"><div id="guDark"></div><div id="guLayer"></div></div></div>
       <div id="guTouch" aria-label="اسحب للتحرك"></div>
       <div id="guCtrl">
         <div id="guBtns">
+          <button id="guVentBtn" style="display:none"><span class="ic"></span><span class="lb"></span></button>
+          <button id="guCamBtn" style="display:none"><span class="ic"></span><span class="lb"></span></button>
           <button id="guTaskBtn" style="display:none"><span class="ic">🛠️</span><span class="lb">مهمة</span></button>
           <button id="guReportBtn" style="display:none"><span class="ic">🚨</span><span class="lb">إبلاغ</span></button>
           <button id="guBellBtn" style="display:none"><span class="ic">🔔</span><span class="lb">الجرس</span></button>
@@ -1216,6 +1228,8 @@ body.flc #chat{width:min(52vw,270px)}
           <button id="guSaboBtn" style="display:none"><span class="ic">🌑</span><span class="lb">الكهرباء</span></button>
         </div>
       </div>
+      <div id="guCams"><div><img alt="الكاميرات"></div></div>
+      <div id="guResult"></div>
       <div id="guMeet"><h3 id="guMeetTitle">🔔 اجتماع — منو الضيف الخفي؟</h3><div id="guVotes"></div></div>
       <div id="guEnd"><div class="card"><h2 id="guEndTitle"></h2><p id="guEndSub"></p><button class="btn" id="guAgain">لعبة جديدة</button><button class="btn alt" data-leave>خروج</button></div></div>
     </div>
@@ -5054,18 +5068,20 @@ function applyTheme(){
 }
 applyTheme();
 // ---------- الضيف الخفي ----------
-let guArtLoaded=false,guRoleShown='',guMeetTimer=null;
+let guSeenVote=0,guArtLoaded=false,guRoleShown='',guMeetTimer=null;
 function loadGuestArt(){if(guArtLoaded||window.GUEST_ART){guArtLoaded=true;if(window.GUEST_ART)$('guMap').src=window.GUEST_ART.map;return}
   guArtLoaded=true;const sc=document.createElement('script');sc.src='/guest-art.js?v=129';
   sc.onload=()=>{if(window.GUEST_ART)$('guMap').src=window.GUEST_ART.map};document.head.appendChild(sc)}
 // رسم الشخصية من أطلس chars.js بلون اللاعب
-function guDraw(n,i,p,row,col){
+function guDraw(n,i,p,row,col,leg=0){
   s3load();
   const ty=charOf(i),c=window.CHARS&&window.CHARS[ty],e=c&&s3atlas(ty,p.color);if(!e)return;
-  const cv=n.firstElementChild,key=ty+p.color+row+'_'+col;if(cv.dataset.k===key)return;
+  const cv=n.firstElementChild,key=ty+p.color+row+'_'+col+'_'+leg;if(cv.dataset.k===key)return;
   if(cv.width!==c.cw){cv.width=c.cw;cv.height=c.ch}
   const x=cv.getContext('2d');x.clearRect(0,0,c.cw,c.ch);
-  x.drawImage(e.cv,col*c.cw,row*c.ch,c.cw,c.ch,0,0,c.cw,c.ch);cv.dataset.k=key;
+  const cut=Math.round(c.ch*.74),half=c.cw/2,part=(sx,sy,w,h,dy)=>x.drawImage(e.cv,col*c.cw+sx,row*c.ch+sy,w,h,sx,sy+dy,w,h);
+  if(!leg)part(0,0,c.cw,c.ch,0);
+  else{const up=Math.round(c.ch*.045);part(0,cut,half,c.ch-cut,leg===1?-up:0);part(half,cut,half,c.ch-cut,leg===2?-up:0);part(0,0,c.cw,cut,0)}cv.dataset.k=key;
 }
 // تنعيم الحركة: عقد ثابتة لكل لاعب تُحرَّك بـtransform، والموضع المعروض يلحق موضع الخادم تدريجياً
 // حركة اللاعب نفسه فورية محلياً (prediction بنفس منطق guest.js) مع مصالحة ناعمة، والخادم يبقى الحكم
@@ -5113,7 +5129,7 @@ function guFrame(ts){
     if(walk){moving=true;d.ph+=step}
     const c=window.CHARS&&window.CHARS[charOf(i)],wf=c&&c.wf||8;
     if(walk&&d.side)guDraw(n,i,p,d.face>0?1:2,Math.floor(d.ph)%wf);
-    else guDraw(n,i,p,0,walk?(d.up?4:0):d.side?(d.face>0?2:6):d.up?4:0);
+    else guDraw(n,i,p,0,walk?(d.up?4:0):d.side?(d.face>0?2:6):d.up?4:0,walk?1+(Math.floor(d.ph/4)&1):0);
     const bob=walk?Math.abs(Math.sin(d.ph*Math.PI/4))*(d.side?1:3):0;
     n.style.transform='translate('+(d.x/100*W)+'px,'+(d.y/100*H-bob)+'px) translate(-50%,-96%)';
     n.style.zIndex=6+Math.round(d.y/10);
@@ -5145,8 +5161,9 @@ function renderGuest(){
   const me=gu.pos[room.you];
   $('guRole').textContent=!gu.alive?'👻 أنت مقصي — تفرّج':gu.role==='guest'?'🕵️ أنت الضيف الخفي! خرب واقصي بدون ما تنكشف':'🏰 أنت صديق — كمّل مهامك واكشف الضيف';
   if(guRoleShown!==room.code+gu.role){guRoleShown=room.code+gu.role;
+    $('guRole').style.visibility='';setTimeout(()=>$('guRole').style.visibility='hidden',5000);
     toast(gu.role==='guest'?'🕵️ أنت الضيف الخفي!':'🏰 أنت صديق، كمّل المهام')}
-  const pr=gu.progress;$('guProg').firstElementChild.style.width=(pr.total?Math.round(pr.done/pr.total*100):0)+'%';
+  const pr=gu.progress;$('guTasksBtn').textContent=(gu.sabo?'⚡ الكهرباء طافية · ':'')+'📋 مهامي '+gu.tasks.filter(t=>t.done).length+'/'+gu.tasks.length;$('guProg').firstElementChild.style.width=(pr.total?Math.round(pr.done/pr.total*100):0)+'%';
   const tb=$('guTasks'),tk=gu.tasks.map(t=>t.id+(t.done?1:0)).join(',')+(gu.sabo?'S':'');
   if(tb.dataset.k!==tk){tb.dataset.k=tk;tb.innerHTML='';
     gu.tasks.forEach(t=>{const s=document.createElement('span');s.textContent=t.icon+' '+t.text+' · '+t.room+(t.done?' ✅':'');if(t.done)s.className='done';tb.appendChild(s)});
@@ -5202,27 +5219,45 @@ function renderGuest(){
   bb.onclick=()=>tx({t:'gbell'});
   const kb=$('guKillBtn'),sb=$('guSaboBtn');
   const foeNear=meD&&gu.pos.some((q,i)=>i!==room.you&&q&&q.alive&&guNear(meD,q,6));
-  setBtn(kb,gu.role==='guest'&&play,'🕵️',gu.killIn>0?'إقصاء '+Math.ceil(gu.killIn/1000):'إقصاء');
+  setBtn(kb,gu.role==='guest'&&play&&foeNear&&!(gu.killIn>0),'🕵️',gu.killIn>0?'إقصاء '+Math.ceil(gu.killIn/1000):'إقصاء');
   kb.disabled=!play||gu.killIn>0||!foeNear;
   kb.onclick=()=>tx({t:'gkill'});
-  setBtn(sb,gu.role==='guest'&&play,'🌑',gu.sabo?'مطفية':gu.saboIn>0?'تخريب '+Math.ceil(gu.saboIn/1000):'الكهرباء');
+  setBtn(sb,gu.role==='guest'&&play&&!gu.sabo&&!(gu.saboIn>0),'🌑',gu.sabo?'مطفية':gu.saboIn>0?'تخريب '+Math.ceil(gu.saboIn/1000):'الكهرباء');
   sb.disabled=!play||gu.sabo||gu.saboIn>0;
   sb.onclick=()=>tx({t:'gsabo'});
   $('guCtrl').style.display=gu.phase==='meeting'?'none':'flex';
+  // الممرات السرية والكاميرات
+  const vb2=$('guVentBtn'),vents=(gu.vents||[]).flat();
+  setBtn(vb2,play&&!!meD&&vents.some(v=>guNear(meD,v,7)),'🕳️','ممر');vb2.onclick=()=>tx({t:'gvent'});
+  $('guLayer').querySelectorAll('.guV').forEach(e=>e.remove());
+  vents.forEach(v=>{const d=document.createElement('div');d.className='guV';d.textContent='🕳️';d.style.left=v.x+'%';d.style.top=v.y+'%';$('guLayer').prepend(d)});
+  const inCam=play&&!gu.sabo&&!!meD&&guNear(meD,{x:83,y:46},9),cb=$('guCamBtn'),cams=$('guCams');
+  setBtn(cb,inCam,'📹','كاميرات');cb.onclick=()=>{cams.classList.add('on');renderGuest()};
+  if(!inCam)cams.classList.remove('on');
+  cams.onclick=()=>cams.classList.remove('on');
+  if(cams.classList.contains('on')){const b=cams.firstElementChild;b.firstElementChild.src=$('guMap').src;
+    b.querySelectorAll('i').forEach(e=>e.remove());
+    gu.pos.forEach((q,i)=>{if(!q||!q.alive)return;const d=document.createElement('i');d.style.cssText='left:'+q.x+'%;top:'+q.y+'%;background:'+room.players[i].color;b.appendChild(d)})}
+  // نتيجة التصويت
+  const le=gu.lastEject;
+  if(le&&le.votes&&guSeenVote!==le.at&&gu.phase!=='meeting'){guSeenVote=le.at;const r=$('guResult'),nm=i=>i<0?'تخطي':(room.players[i]||{}).name||'؟';
+    r.textContent='🗳️ الأصوات\n'+(le.votes.map(v=>nm(v[0])+' ← '+nm(v[1])).join('\n')||'محد صوّت');
+    r.style.display='block';setTimeout(()=>r.style.display='none',7000)}
   // الاجتماع والتصويت
   const meet=$('guMeet');meet.classList.toggle('on',gu.phase==='meeting');
   if(gu.phase==='meeting'){
     const left=gu.meetEndsAt?Math.max(0,Math.ceil((gu.meetEndsAt-Date.now())/1000)):0;
-    $('guMeetTitle').textContent='🔔 اجتماع — منو الضيف الخفي؟ ('+left+' ث) · صوّت '+gu.votesIn;
+    const talk=Math.max(0,Math.ceil((gu.voteOpenAt-Date.now())/1000));
+    $('guMeetTitle').textContent=talk?'💬 ناقشوا بالدردشة… التصويت بعد '+talk+' ث':'🗳️ صوّتوا ('+left+' ث) · صوّت '+gu.votesIn;
     const vb=$('guVotes');vb.innerHTML='';
     room.players.forEach((p,i)=>{const q=gu.pos[i];if(!q||!q.alive)return;
-      const b=document.createElement('button');b.disabled=!gu.alive||gu.myVote!=null||i===room.you;
+      const b=document.createElement('button');b.disabled=!!talk||!gu.alive||gu.myVote!=null||i===room.you;
       if(gu.myVote===i)b.className='mine';
       const dot=document.createElement('span');dot.className='dot';dot.style.background=p.color;
       b.append(dot,document.createTextNode(p.name+(i===room.you?' (أنت)':'')));
       b.onclick=()=>tx({t:'gvote',i});vb.appendChild(b)});
     const sk=document.createElement('button');sk.textContent='⏭️ تخطي';
-    sk.disabled=!gu.alive||gu.myVote!=null;if(gu.myVote===-1)sk.className='mine';
+    sk.disabled=!!talk||!gu.alive||gu.myVote!=null;if(gu.myVote===-1)sk.className='mine';
     sk.onclick=()=>tx({t:'gvote',i:-1});vb.appendChild(sk);
     clearTimeout(guMeetTimer);guMeetTimer=setTimeout(()=>{if(room&&room.game==='guest')renderGuest()},1000);
   }
@@ -5236,6 +5271,7 @@ function renderGuest(){
   }
 }
 $('guAgain').onclick=()=>tx({t:'again'});
+$('guTasksBtn').onclick=()=>{$('guTasks').hidden=!$('guTasks').hidden;fitGuest()};
 // التحكم باللمس: اسحب بأي مكان بالنصف السفلي، ونقطة أول لمسة هي المركز
 (function(){const pad=$('guTouch'),R=42,DZ=6;let pid=null,ox=0,oy=0,lastSent='';
   function send(dx,dy){guInput.dx=dx;guInput.dy=dy; // فوري محلياً قبل رد الخادم
