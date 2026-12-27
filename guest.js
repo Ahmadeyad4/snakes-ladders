@@ -57,7 +57,7 @@ function resume(room) { if (room.guest && room.state === 'play' && !room.guest.t
 function aliveFriends(room) { return room.players.filter(p => p.g && p.g.alive && p.g.role === 'friend'); }
 function progress(room) {
   let done = 0, total = 0;
-  room.players.forEach(p => { if (p.g && p.g.role === 'friend') { total += p.g.tasks.length; done += p.g.done.length; } });
+  room.players.forEach(p => { if (p.g && p.g.role === 'friend' && !p.g.left) { total += p.g.tasks.length; done += p.g.done.length; } });
   return { done, total };
 }
 function finish(room, winner, reason) {
@@ -84,6 +84,7 @@ function movePlayer(room, p, dx, dy, dt) {
   // مقدار دفع العصا يحدد السرعة (دفع خفيف = مشي بطيء)، والاتجاه حر 360°
   const mag = Math.min(1, len);
   const vx = dx / len * SPEED * mag * dt, vy = dy / len * SPEED * mag * ASPECT * dt;
+  if (!p.g.alive) { p.g.x = Math.max(2, Math.min(98, p.g.x + vx)); p.g.y = Math.max(2, Math.min(98, p.g.y + vy)); return; }
   // محور بمحور: الاصطدام بجدار يوقف محوره فقط وتنزلق الشخصية على الحافة بدل الالتصاق
   if (walkable(p.g.x + vx, p.g.y)) p.g.x += vx;
   if (walkable(p.g.x, p.g.y + vy)) p.g.y += vy;
@@ -123,7 +124,7 @@ function tick(room) {
     return;
   }
   room.players.forEach((p, i) => {
-    if (!p.g || !p.g.alive) return;
+    if (!p.g || p.g.left) return;
     if (p.bot) {
       if (p.g.doing) { /* يكمل مهمته بمكانها */ }
       else if (p.g.role === 'guest') {
@@ -145,7 +146,7 @@ function tick(room) {
           }
         }
         // بوت يلقى جثة قريبة يبلّغ
-        const body = g.bodies.find(b => dist(p.g, b) < 8);
+        const body = p.g.alive && g.bodies.find(b => dist(p.g, b) < 8);
         if (body && Math.random() < 0.5) { startMeeting(room, i, 'report'); return; }
       }
     } else if (p.g.dx || p.g.dy) {
@@ -174,7 +175,8 @@ function completeTask(room, i, t) {
 }
 function doTask(room, i, id) {
   const g = room.guest, p = room.players[i];
-  if (!g || g.phase !== 'play' || !p.g || !p.g.alive || p.g.doing) return false;
+  if (!g || g.phase !== 'play' || !p.g || p.g.left || p.g.doing) return false;
+  if (!p.g.alive && id === 'power') return false;
   const t = TASKS.find(x => x.id === id);
   if (!t || dist(p.g, t) > 7) return false;
   if (t.id === 'power' && g.sabo) { /* إصلاح الكهرباء مسموح لأي صديق */ }
@@ -286,7 +288,7 @@ function handle(room, player, m) {
   const i = room.players.indexOf(player), g = room.guest;
   if (i < 0 || !g || !player.g) return;
   if (m.t === 'gmove') {
-    if (g.phase !== 'play' || !player.g.alive) { player.g.dx = player.g.dy = 0; return; }
+    if (g.phase !== 'play' || player.g.left) { player.g.dx = player.g.dy = 0; return; }
     const dx = Math.max(-1, Math.min(1, +m.dx || 0)), dy = Math.max(-1, Math.min(1, +m.dy || 0));
     player.g.dx = dx; player.g.dy = dy;
   } else if (m.t === 'gtask') doTask(room, i, String(m.id || ''));
