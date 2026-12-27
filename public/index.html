@@ -1005,6 +1005,7 @@ body[data-sky=day] .hlogo .moon,body[data-sky=dawn] .hlogo .moon{opacity:0;trans
 body.flc #chat{width:min(52vw,270px)}
 </style>
 <script src="/chars.js?v=9"></script>
+<script src="/guest-char.js?v=1"></script>
 <script src="/three.min.js" async onload="try{l3ready()}catch(e){}try{s3ready()}catch(e){}"></script>
 <style>
 .gcard.g6{background:linear-gradient(160deg,#5b4b8a,#241b3a)}
@@ -1022,15 +1023,17 @@ body.flc #chat{width:min(52vw,270px)}
 #guLayer{position:absolute;inset:0}
 #guMap{position:absolute;inset:0;width:100%;height:100%}
 #guDark{position:absolute;inset:0;pointer-events:none;display:none;z-index:5}
-.guP{position:absolute;left:0;top:0;width:9%;aspect-ratio:192/240;z-index:6;pointer-events:none;will-change:transform}
+.guP{position:absolute;left:0;top:0;width:9%;aspect-ratio:144/180;z-index:6;pointer-events:none;will-change:transform}
 .guP canvas,.guP svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 3px #000a)}
 .guP img{width:100%;display:block;filter:drop-shadow(0 3px 3px #0009)}
 .guP i{position:absolute;left:22%;right:22%;bottom:-3%;height:9%;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 4px #0009}
-.guP.dead{opacity:.35;filter:grayscale(1)}
+.guP.dead{opacity:.55}
 .guT{position:absolute;transform:translate(-50%,-50%);z-index:4;font-size:20px;background:#ffd60acc;border:2px solid #fff;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;animation:guPulse 1.2s ease-in-out infinite}
 .guT.done{background:#2ec4b6aa;animation:none}
 @keyframes guPulse{50%{transform:translate(-50%,-50%) scale(1.18)}}
-.guBody{position:absolute;transform:translate(-50%,-50%);z-index:5;font-size:26px}
+.guBody{position:absolute;transform:translate(-50%,-92%);z-index:4;width:9%}
+.guBody canvas{width:100%;display:block}
+.guFace{width:30px;height:34px;object-fit:contain;flex:none}
 #guCtrl{position:absolute;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 #guBtns{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 #guBtns button{width:60px;height:60px;padding:2px;border-radius:50%;border:2px solid #fff9;font-weight:800;font-size:11px;line-height:1.15;color:#fff;background:#3a2d63d9;box-shadow:0 4px 10px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
@@ -5072,16 +5075,33 @@ let guSeenVote=0,guArtLoaded=false,guRoleShown='',guMeetTimer=null;
 function loadGuestArt(){if(guArtLoaded||window.GUEST_ART){guArtLoaded=true;if(window.GUEST_ART)$('guMap').src=window.GUEST_ART.map;return}
   guArtLoaded=true;const sc=document.createElement('script');sc.src='/guest-art.js?v=129';
   sc.onload=()=>{if(window.GUEST_ART)$('guMap').src=window.GUEST_ART.map};document.head.appendChild(sc)}
-// رسم الشخصية من أطلس chars.js بلون اللاعب
-function guDraw(n,i,p,row,col,leg=0){
-  s3load();
-  const ty=charOf(i),c=window.CHARS&&window.CHARS[ty],e=c&&s3atlas(ty,p.color);if(!e)return;
-  const cv=n.firstElementChild,key=ty+p.color+row+'_'+col+'_'+leg;if(cv.dataset.k===key)return;
-  if(cv.width!==c.cw){cv.width=c.cw;cv.height=c.ch}
-  const x=cv.getContext('2d');x.clearRect(0,0,c.cw,c.ch);
-  const cut=Math.round(c.ch*.74),half=c.cw/2,part=(sx,sy,w,h,dy)=>x.drawImage(e.cv,col*c.cw+sx,row*c.ch+sy,w,h,sx,sy+dy,w,h);
-  if(!leg)part(0,0,c.cw,c.ch,0);
-  else{const up=Math.round(c.ch*.045);part(0,cut,half,c.ch-cut,leg===1?-up:0);part(half,cut,half,c.ch-cut,leg===2?-up:0);part(0,0,c.cw,cut,0)}cv.dataset.k=key;
+// شخصية اللعبة: أطلس واحد يتلون لكل لاعب (الأحمر فقط يتغير)
+const guImg=new Image(),guTints={};
+guImg.onload=()=>{if(room&&room.game==='guest')renderGuest()};
+guImg.src=window.GUEST_CHAR.atlas;
+function guTint(color){
+  if(guTints[color])return guTints[color];
+  if(!guImg.complete||!guImg.naturalWidth)return null;
+  const c=document.createElement('canvas');c.width=guImg.width;c.height=guImg.height;
+  const x=c.getContext('2d');x.drawImage(guImg,0,0);
+  const t=document.createElement('canvas').getContext('2d');t.fillStyle=color;t.fillRect(0,0,1,1);
+  const k=t.getImageData(0,0,1,1).data,d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){const r=p[i];if(r>50&&p[i+1]<r*.4&&p[i+2]<r*.4){const m=r/250;p[i]=k[0]*m;p[i+1]=k[1]*m;p[i+2]=k[2]*m}}
+  x.putImageData(d,0,0);return guTints[color]=c;
+}
+function guDraw(cv,color,row,col,flip){
+  const G=window.GUEST_CHAR,src=guTint(color),key=color+row+'_'+col+(flip?'f':'');
+  if(!src||cv.dataset.k===key)return;
+  if(cv.width!==G.cw){cv.width=G.cw;cv.height=G.ch}
+  const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,G.cw,G.ch);
+  if(flip)x.setTransform(-1,0,0,1,G.cw,0);
+  x.drawImage(src,col*G.cw,row*G.ch,G.cw,G.ch,0,0,G.cw,G.ch);cv.dataset.k=key;
+}
+const guFallen=new Set();
+function guBodyDraw(el,color,key){
+  const cv=document.createElement('canvas');el.appendChild(cv);
+  if(guFallen.has(key))return guDraw(cv,color,5,5);
+  guFallen.add(key);let f=0;(function next(){guDraw(cv,color,5,f);if(++f<6)setTimeout(next,110)})();
 }
 // تنعيم الحركة: عقد ثابتة لكل لاعب تُحرَّك بـtransform، والموضع المعروض يلحق موضع الخادم تدريجياً
 // حركة اللاعب نفسه فورية محلياً (prediction بنفس منطق guest.js) مع مصالحة ناعمة، والخادم يبقى الحكم
@@ -5122,15 +5142,17 @@ function guFrame(ts){
     }
     const mvx=d.x-px,mvy=d.y-py;
     const spd=Math.hypot(mvx,mvy)/Math.max(dt,.001);
-    // الاتجاه والإطار حسب المسافة المقطوعة حتى ما تنزلق الرجلين
-    const step=Math.hypot(mvx,mvy*1.5);
+    const step=Math.hypot(mvx,mvy*1.5),cv=n.firstElementChild,alive=q.alive;
     if(spd>1.2){d.until=ts+140;d.side=Math.abs(mvx)>Math.abs(mvy)*.6;d.face=mvx>0?1:-1;d.up=mvy<0}
     const walk=ts<(d.until||0);
-    if(walk){moving=true;d.ph+=step}
-    const c=window.CHARS&&window.CHARS[charOf(i)],wf=c&&c.wf||8;
-    if(walk&&d.side)guDraw(n,i,p,d.face>0?1:2,Math.floor(d.ph)%wf);
-    else guDraw(n,i,p,0,walk?(d.up?4:0):d.side?(d.face>0?2:6):d.up?4:0,walk?1+(Math.floor(d.ph/4)&1):0);
-    const bob=walk?Math.abs(Math.sin(d.ph*Math.PI/4))*(d.side?1:3):0;
+    if(walk){moving=true;d.ph=(d.ph||0)+step}
+    const f=Math.floor((d.ph||0)*.9)%8,flip=d.face<0;
+    let bob=0;
+    if(!alive){guDraw(cv,p.color,6,Math.floor(ts/130)%6);bob=3+Math.sin(ts/300)*3;moving=true}
+    else if(walk)guDraw(cv,p.color,d.side?2:d.up?1:0,f,d.side&&flip);
+    else if(i===room.you&&room.gu.doing){guDraw(cv,p.color,3,Math.floor(ts/150)%6);moving=true}
+    else if(d.side)guDraw(cv,p.color,4,3,flip);
+    else guDraw(cv,p.color,4,d.up?2:(ts+i*700)%3500<150?1:0);
     n.style.transform='translate('+(d.x/100*W)+'px,'+(d.y/100*H-bob)+'px) translate(-50%,-96%)';
     n.style.zIndex=6+Math.round(d.y/10);
   });
@@ -5178,7 +5200,8 @@ function renderGuest(){
     marks.forEach(t=>{const d=document.createElement('div');d.className='guT';d.textContent=t.icon;
       d.style.left=t.x+'%';d.style.top=t.y+'%';layer.appendChild(d)});
     gu.bodies.forEach(b=>{const d=document.createElement('div');d.className='guBody';d.textContent='💀';
-      d.style.left=b.x+'%';d.style.top=b.y+'%';layer.appendChild(d)});}
+      d.style.left=b.x+'%';d.style.top=b.y+'%';layer.appendChild(d);
+      d.textContent='';guBodyDraw(d,(room.players[b.i]||{}).color||'#888',room.code+b.i+'_'+b.x+b.y)});}
   // عقد الشخصيات ثابتة لا تُعاد بناؤها كل تحديث
   room.players.forEach((p,i)=>{const q=gu.pos[i];if(!q)return;
     let n=guNodes[i];
@@ -5253,7 +5276,7 @@ function renderGuest(){
     room.players.forEach((p,i)=>{const q=gu.pos[i];if(!q||!q.alive)return;
       const b=document.createElement('button');b.disabled=!!talk||!gu.alive||gu.myVote!=null||i===room.you;
       if(gu.myVote===i)b.className='mine';
-      const dot=document.createElement('span');dot.className='dot';dot.style.background=p.color;
+      const dot=document.createElement('canvas');dot.className='guFace';guDraw(dot,p.color,4,0);
       b.append(dot,document.createTextNode(p.name+(i===room.you?' (أنت)':'')));
       b.onclick=()=>tx({t:'gvote',i});vb.appendChild(b)});
     const sk=document.createElement('button');sk.textContent='⏭️ تخطي';
