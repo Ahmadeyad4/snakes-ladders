@@ -55,7 +55,8 @@ function reset(room) { stopTick(room); room.guest = null; room.players.forEach(p
 function stopTick(room) { if (room.guest && room.guest.tick) { clearInterval(room.guest.tick); room.guest.tick = null; } }
 function startTick(room) {
   stopTick(room);
-  room.guest.tick = setInterval(() => { try { tick(room); } catch (e) { console.error('guest tick', e); } }, 200);
+  room.guest.lastTick=Date.now();
+  room.guest.tick = setInterval(() => { try { tick(room); } catch (e) { console.error('guest tick', e); } }, 50);
   if (room.guest.tick.unref) room.guest.tick.unref();
 }
 function resume(room) { if (room.guest && room.state === 'play' && !room.guest.tick) startTick(room); }
@@ -108,7 +109,7 @@ function botStep(room, p, goal, dt) {
 function tick(room) {
   const g = room.guest;
   if (!g || room.state !== 'play') { stopTick(room); return; }
-  const now = Date.now(), dt = 0.2;
+  const now = Date.now(), dt = Math.min(.12, Math.max(.01,(now-(g.lastTick||now))/1000)); g.lastTick = now;
   let changed = false;
   if (g.phase === 'meeting') {
     // بوتات تصوّت بعد مهلة قصيرة
@@ -131,8 +132,8 @@ function tick(room) {
         const near = foes[0];
         if (near && dist(p.g, near.g) > 4) { botStep(room, p, near.g, dt); changed = true; }
         const witness = foes.some(q => q !== near && dist(p.g, q.g) < 13);
-        if (near && !witness && dist(p.g, near.g) <= KILL_RANGE && now >= p.g.killAt && Math.random() < 0.03) doKill(room, i);
-        if (!g.sabo && now >= g.saboCdAt && Math.random() < 0.004) doSabo(room, i);
+        if (near && !witness && dist(p.g, near.g) <= KILL_RANGE && now >= p.g.killAt && Math.random() < 0.008) doKill(room, i);
+        if (!g.sabo && now >= g.saboCdAt && Math.random() < 0.001) doSabo(room, i);
       } else {
         if (g.sabo) { if (botStep(room, p, TASKS[0], dt) < 6) doTask(room, i, 'power'); changed = true; }
         else {
