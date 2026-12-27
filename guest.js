@@ -18,7 +18,9 @@ const BELL = { x: 50, y: 32 };
 const SPAWN = [[50, 56], [42, 54], [58, 54], [42, 59], [58, 59], [50, 61], [37, 56], [63, 56]];
 const SPEED = 14;            // وحدة عرض/ثانية عند دفع العصا كاملة
 const ASPECT = 1024 / 1536;  // عرض الخريطة/ارتفاعها: وحدة y أطول بصرياً، فتُصغَّر سرعتها حتى يطابق الاتجاه إصبع اللاعب
-const KILL_RANGE = 6, KILL_CD = 25000, SABO_CD = 30000, MEET_MS = 45000, TASK_MS = 2000;
+const KILL_RANGE = 6, KILL_CD = 25000, SABO_CD = 30000, MEET_MS = 50000, TASK_MS = 2000, TALK_MS = 20000, VENT_CD = 12000;
+// الممرات السرية: كل زوج يوصل بين نقطتين (المطبخ↔المخزن، البيانو↔المختبر)
+const VENTS = [[{x:9,y:35},{x:91,y:85}], [{x:9,y:50},{x:91,y:67}]];
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const walkable = (x, y) => WALK.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]);
 const shuffle = a => a.slice().sort(() => Math.random() - .5);
@@ -113,7 +115,7 @@ function tick(room) {
     // بوتات تصوّت بعد مهلة قصيرة
     room.players.forEach((p, i) => {
       if (!p.bot || !p.g.alive || g.votes[i] != null) return;
-      if (!p.g.voteAt) p.g.voteAt = now + 4000 + Math.random() * 8000;
+      if (!p.g.voteAt) p.g.voteAt = g.voteOpenAt + 2000 + Math.random() * 10000;
       if (now >= p.g.voteAt) { castVote(room, i, botVoteChoice(room, i)); changed = true; }
     });
     if (now >= g.meetEndsAt) { tally(room); return; }
@@ -203,6 +205,15 @@ function doSabo(room, i) {
   room._gapi.sendRoom(room);
   return true;
 }
+function doVent(room, i) {
+  const g = room.guest, p = room.players[i], now = Date.now();
+  if (!g || g.phase !== 'play' || !p.g || p.g.role !== 'guest' || !p.g.alive || now < (p.g.ventAt || 0)) return false;
+  for (const pair of VENTS) for (let k = 0; k < 2; k++) if (dist(p.g, pair[k]) <= 7) {
+    p.g.x = pair[1 - k].x; p.g.y = pair[1 - k].y; p.g.ventAt = now + VENT_CD;
+    room._gapi.sendRoom(room); return true;
+  }
+  return false;
+}
 function startMeeting(room, i, why) {
   const g = room.guest, p = room.players[i];
   if (!g || g.phase !== 'play' || !p.g || !p.g.alive) return false;
@@ -212,7 +223,7 @@ function startMeeting(room, i, why) {
   } else {
     if (!g.bodies.some(b => dist(p.g, b) < 7)) return false;
   }
-  g.phase = 'meeting'; g.votes = {}; g.meetEndsAt = Date.now() + MEET_MS; g.bodies = [];
+  g.phase = 'meeting'; g.votes = {}; g.meetEndsAt = Date.now() + MEET_MS; g.voteOpenAt = Date.now() + TALK_MS; g.bodies = [];
   room.players.forEach(q => { if (q.g) { q.g.dx = q.g.dy = 0; q.g.doing = null; q.g.voteAt = 0; } });
   room._gapi.broadcast(room, { t: 'sys', text: why === 'bell' ? '🔔 ' + p.name + ' دك جرس الاجتماع!' : '🚨 ' + p.name + ' لكى واحد مقصي وبلّغ!' });
   room._gapi.sendRoom(room);
@@ -230,6 +241,7 @@ function botVoteChoice(room, i) {
 function castVote(room, i, target) {
   const g = room.guest, p = room.players[i];
   if (!g || g.phase !== 'meeting' || !p.g || !p.g.alive || g.votes[i] != null) return false;
+  if (Date.now() < g.voteOpenAt && !p.left && !p.g.left) return false; // وقت النقاش
   if (target !== -1 && (!room.players[target] || !room.players[target].g.alive || target === i)) return false;
   g.votes[i] = target;
   const aliveN = room.players.filter(q => q.g && q.g.alive).length;
@@ -240,7 +252,7 @@ function castVote(room, i, target) {
 function tally(room) {
   const g = room.guest;
   if (!g || g.phase !== 'meeting') return;
-  const counts = {};
+  const counts = {}, list = Object.entries(g.votes).map(([a, b]) => [+a, b]);
   Object.values(g.votes).forEach(v => { if (v >= 0) counts[v] = (counts[v] || 0) + 1; });
   let top = -1, topN = 0, tie = false;
   Object.entries(counts).forEach(([k, v]) => {
@@ -250,10 +262,10 @@ function tally(room) {
   if (top >= 0 && !tie) {
     const out = room.players[top];
     out.g.alive = false;
-    g.lastEject = { i: top, role: out.g.role, at: Date.now() };
+    g.lastEject = { i: top, role: out.g.role, at: Date.now(), votes: list };
     room._gapi.broadcast(room, { t: 'sys', text: '🗳️ خرج ' + out.name + (out.g.role === 'guest' ? ' — وكان هو الضيف الخفي! 🕵️' : ' — وكان صديقاً بريئاً 😔') });
   } else {
-    g.lastEject = { i: -1, role: null, at: Date.now() };
+    g.lastEject = { i: -1, role: null, at: Date.now(), votes: list };
     room._gapi.broadcast(room, { t: 'sys', text: '🗳️ تعادل أو تخطي — ما خرج أحد' });
   }
   // بعد الاجتماع الكل يرجع للصالة
@@ -280,6 +292,7 @@ function handle(room, player, m) {
   } else if (m.t === 'gtask') doTask(room, i, String(m.id || ''));
   else if (m.t === 'gkill') doKill(room, i);
   else if (m.t === 'gsabo') doSabo(room, i);
+  else if (m.t === 'gvent') doVent(room, i);
   else if (m.t === 'gbell') startMeeting(room, i, 'bell');
   else if (m.t === 'greport') startMeeting(room, i, 'report');
   else if (m.t === 'gvote') castVote(room, i, parseInt(m.i));
@@ -304,7 +317,8 @@ function view(room, i) {
     bellUsed: me.g.bellUsed, doing: me.g.doing ? me.g.doing.id : null,
     meetEndsAt: g.meetEndsAt || null, votesIn: Object.keys(g.votes).length,
     myVote: g.votes[i] != null ? g.votes[i] : null,
-    bodies: g.bodies, lastEject: g.lastEject,
+    bodies: g.bodies, lastEject: g.lastEject, voteOpenAt: g.voteOpenAt || 0,
+    vents: me.g.role === 'guest' ? VENTS : [],
     winner: g.winner, reason: g.reason, imp: g.winner ? g.imp : null,
     pos: room.players.map(p => p.g ? { x: +p.g.x.toFixed(1), y: +p.g.y.toFixed(1), alive: p.g.alive, left: !!p.g.left } : null),
   };
