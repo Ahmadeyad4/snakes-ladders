@@ -1037,9 +1037,7 @@ body.flc #chat{width:min(52vw,270px)}
 #guBtns button .ic{font-size:20px;line-height:1}
 #guBtns button:disabled{opacity:.45}
 #guBtns button.kill{background:#b91c1cd9}
-#guJoy{width:92px;height:92px;border-radius:50%;background:#10143b59;border:2px solid #fff5;position:relative;touch-action:none;opacity:.75}
-#guJoy.on{opacity:1;background:#10143b8c}
-#guKnob{width:40px;height:40px;border-radius:50%;background:#fffdf5e6;position:absolute;left:26px;top:26px;box-shadow:0 3px 8px #000a;pointer-events:none}
+#guTouch{position:absolute;left:0;right:0;bottom:0;height:60%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #guMeet{position:absolute;inset:auto 8px calc(8px + env(safe-area-inset-bottom)) 8px;z-index:9;background:#171233f2;border:2px solid #ffd60a;border-radius:18px;padding:10px;display:none}
 #guMeet.on{display:block}
 #guMeet h3{margin:2px 0 8px;text-align:center;color:#fff}
@@ -1208,6 +1206,7 @@ body.flc #chat{width:min(52vw,270px)}
     <div id="guTasks"></div>
     <div id="guWrap">
       <div id="guStage"><div id="guWorld"><img id="guMap" alt="خريطة القصر"><div id="guDark"></div><div id="guLayer"></div></div></div>
+      <div id="guTouch" aria-label="اسحب للتحرك"></div>
       <div id="guCtrl">
         <div id="guBtns">
           <button id="guTaskBtn" style="display:none"><span class="ic">🛠️</span><span class="lb">مهمة</span></button>
@@ -1216,7 +1215,6 @@ body.flc #chat{width:min(52vw,270px)}
           <button id="guKillBtn" class="kill" style="display:none"><span class="ic">🕵️</span><span class="lb">إقصاء</span></button>
           <button id="guSaboBtn" style="display:none"><span class="ic">🌑</span><span class="lb">الكهرباء</span></button>
         </div>
-        <div id="guJoy"><div id="guKnob"></div></div>
       </div>
       <div id="guMeet"><h3 id="guMeetTitle">🔔 اجتماع — منو الضيف الخفي؟</h3><div id="guVotes"></div></div>
       <div id="guEnd"><div class="card"><h2 id="guEndTitle"></h2><p id="guEndSub"></p><button class="btn" id="guAgain">لعبة جديدة</button><button class="btn alt" data-leave>خروج</button></div></div>
@@ -5238,20 +5236,20 @@ function renderGuest(){
   }
 }
 $('guAgain').onclick=()=>tx({t:'again'});
-// عصا التحكم
-(function(){const joy=$('guJoy'),knob=$('guKnob');let pid=null,lastSent='';
+// التحكم باللمس: اسحب بأي مكان بالنصف السفلي، ونقطة أول لمسة هي المركز
+(function(){const pad=$('guTouch'),R=42,DZ=6;let pid=null,ox=0,oy=0,lastSent='';
   function send(dx,dy){guInput.dx=dx;guInput.dy=dy; // فوري محلياً قبل رد الخادم
     const k=dx.toFixed(2)+','+dy.toFixed(2);if(k===lastSent)return;lastSent=k;tx({t:'gmove',dx,dy})}
-  function move(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-    let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
-    const len=Math.hypot(dx,dy),DZ=0.12;
-    if(len<DZ){dx=0;dy=0}
-    else{const mag=Math.pow(Math.min(1,(len-DZ)/(1-DZ)),1.15);dx=dx/len*mag;dy=dy/len*mag}
-    knob.style.left=(26+dx*24)+'px';knob.style.top=(26+dy*24)+'px';send(dx,dy)}
-  function stop(){pid=null;joy.classList.remove('on');knob.style.left='26px';knob.style.top='26px';send(0,0)}
-  joy.addEventListener('pointerdown',e=>{pid=e.pointerId;joy.setPointerCapture(pid);joy.classList.add('on');move(e);e.preventDefault()});
-  joy.addEventListener('pointermove',e=>{if(e.pointerId===pid)move(e)});
-  joy.addEventListener('pointerup',stop);joy.addEventListener('pointercancel',stop);
+  function move(e){let x=e.clientX-ox,y=e.clientY-oy,len=Math.hypot(x,y);
+    // المركز يلحق الإصبع حتى يصير تغيير الاتجاه سريع
+    if(len>R){ox+=x*(1-R/len);oy+=y*(1-R/len);x*=R/len;y*=R/len;len=R}
+    if(len<DZ)return send(0,0);
+    const mag=Math.min(1,(len-DZ)/(R-DZ));send(x/len*mag,y/len*mag)}
+  function stop(e){if(e&&e.pointerId!==pid)return;pid=null;send(0,0)}
+  pad.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;pad.setPointerCapture(pid);ox=e.clientX;oy=e.clientY;e.preventDefault()});
+  pad.addEventListener('pointermove',e=>{if(e.pointerId===pid)move(e)});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>pad.addEventListener(n,stop));
+  pad.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 
 </script>
