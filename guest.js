@@ -26,7 +26,8 @@ const TASKS = [
 ];
 const BELL = { x: 50, y: 35 };
 const SPAWN = [[50, 55], [44, 60], [56, 60], [44, 48], [56, 48], [50, 68], [40, 55], [60, 55]];
-const SPEED = 16;            // وحدة/ثانية
+const SPEED = 16;            // وحدة عرض/ثانية عند دفع العصا كاملة
+const ASPECT = 957 / 1643;   // عرض الخريطة/ارتفاعها: وحدة y أطول بصرياً، فتُصغَّر سرعتها حتى يطابق الاتجاه إصبع اللاعب
 const KILL_RANGE = 7, KILL_CD = 25000, SABO_CD = 30000, MEET_MS = 45000, TASK_MS = 2000;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const walkable = (x, y) => WALK.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]);
@@ -88,7 +89,10 @@ function checkWin(room) {
 
 function movePlayer(room, p, dx, dy, dt) {
   const len = Math.hypot(dx, dy); if (!len) return;
-  const vx = dx / len * SPEED * dt, vy = dy / len * SPEED * dt;
+  // مقدار دفع العصا يحدد السرعة (دفع خفيف = مشي بطيء)، والاتجاه حر 360°
+  const mag = Math.min(1, len);
+  const vx = dx / len * SPEED * mag * dt, vy = dy / len * SPEED * mag * ASPECT * dt;
+  // محور بمحور: الاصطدام بجدار يوقف محوره فقط وتنزلق الشخصية على الحافة بدل الالتصاق
   if (walkable(p.g.x + vx, p.g.y)) p.g.x += vx;
   if (walkable(p.g.x, p.g.y + vy)) p.g.y += vy;
 }
@@ -311,4 +315,4 @@ function view(room, i) {
     pos: room.players.map(p => p.g ? { x: +p.g.x.toFixed(1), y: +p.g.y.toFixed(1), alive: p.g.alive, left: !!p.g.left } : null),
   };
 }
-module.exports = { MIN, MAX, TASKS, init, reset, resume, leave, handle, chatRoute, view };
+module.exports = { MIN, MAX, TASKS, WALK, SPEED, ASPECT, movePlayer, walkable, init, reset, resume, leave, handle, chatRoute, view };

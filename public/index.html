@@ -1029,13 +1029,15 @@ body.flc #chat{width:min(52vw,270px)}
 .guT.done{background:#2ec4b6aa;animation:none}
 @keyframes guPulse{50%{transform:translate(-50%,-50%) scale(1.18)}}
 .guBody{position:absolute;transform:translate(-50%,-50%);z-index:5;font-size:26px}
-#guCtrl{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:8;display:flex;flex-direction:column;align-items:center;gap:8px}
-#guBtns{display:flex;flex-direction:column;gap:8px}
-#guBtns button{min-width:86px;padding:12px 10px;border-radius:16px;border:2px solid #fff8;font-weight:800;font-size:15px;color:#fff;background:#3a2d63e6;box-shadow:0 4px 10px #0008}
-#guBtns button:disabled{opacity:.35}
-#guBtns button.kill{background:#b91c1ce6}
-#guJoy{width:112px;height:112px;border-radius:50%;background:#10143b99;border:2px solid #fff6;position:relative;touch-action:none}
-#guKnob{width:48px;height:48px;border-radius:50%;background:#fffdf5;position:absolute;left:32px;top:32px;box-shadow:0 3px 8px #000a}
+#guCtrl{position:absolute;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#guBtns{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#guBtns button{width:60px;height:60px;padding:2px;border-radius:50%;border:2px solid #fff9;font-weight:800;font-size:11px;line-height:1.15;color:#fff;background:#3a2d63d9;box-shadow:0 4px 10px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#guBtns button .ic{font-size:20px;line-height:1}
+#guBtns button:disabled{opacity:.45}
+#guBtns button.kill{background:#b91c1cd9}
+#guJoy{width:92px;height:92px;border-radius:50%;background:#10143b59;border:2px solid #fff5;position:relative;touch-action:none;opacity:.75}
+#guJoy.on{opacity:1;background:#10143b8c}
+#guKnob{width:40px;height:40px;border-radius:50%;background:#fffdf5e6;position:absolute;left:26px;top:26px;box-shadow:0 3px 8px #000a;pointer-events:none}
 #guMeet{position:absolute;inset:auto 8px calc(8px + env(safe-area-inset-bottom)) 8px;z-index:9;background:#171233f2;border:2px solid #ffd60a;border-radius:18px;padding:10px;display:none}
 #guMeet.on{display:block}
 #guMeet h3{margin:2px 0 8px;text-align:center;color:#fff}
@@ -1206,11 +1208,11 @@ body.flc #chat{width:min(52vw,270px)}
       <div id="guStage"><img id="guMap" alt="خريطة القصر"><div id="guDark"></div><div id="guLayer"></div></div>
       <div id="guCtrl">
         <div id="guBtns">
-          <button id="guTaskBtn">🛠️ مهمة</button>
-          <button id="guReportBtn">🚨 إبلاغ</button>
-          <button id="guBellBtn">🔔 الجرس</button>
-          <button id="guKillBtn" class="kill" style="display:none">🕵️ إقصاء</button>
-          <button id="guSaboBtn" style="display:none">🌑 إطفاء الكهرباء</button>
+          <button id="guTaskBtn" style="display:none"><span class="ic">🛠️</span><span class="lb">مهمة</span></button>
+          <button id="guReportBtn" style="display:none"><span class="ic">🚨</span><span class="lb">إبلاغ</span></button>
+          <button id="guBellBtn" style="display:none"><span class="ic">🔔</span><span class="lb">الجرس</span></button>
+          <button id="guKillBtn" class="kill" style="display:none"><span class="ic">🕵️</span><span class="lb">إقصاء</span></button>
+          <button id="guSaboBtn" style="display:none"><span class="ic">🌑</span><span class="lb">الكهرباء</span></button>
         </div>
         <div id="guJoy"><div id="guKnob"></div></div>
       </div>
@@ -1239,7 +1241,7 @@ body.flc #chat{width:min(52vw,270px)}
   <button class="btn alt" id="setDayNight">🌗 المظهر: تلقائي</button>
   <button class="btn alt" id="setFx">🎞️ المؤثرات الحركية: مشغّلة</button>
   <button id="hAccount" aria-label="حفظ حسابي" title="حفظ حسابي">☁️ حفظ حسابي<span id="badgeA"></span></button>
-  <div class="ver">الإصدار 127</div>
+  <div class="ver">الإصدار 128</div>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
 <div class="modal" id="profp"><div class="card">
@@ -5054,7 +5056,7 @@ applyTheme();
 // ---------- الضيف الخفي ----------
 let guArtLoaded=false,guRoleShown='',guMeetTimer=null;
 function loadGuestArt(){if(guArtLoaded||window.GUEST_ART){guArtLoaded=true;if(window.GUEST_ART)$('guMap').src=window.GUEST_ART.map;return}
-  guArtLoaded=true;const sc=document.createElement('script');sc.src='/guest-art.js?v=127';
+  guArtLoaded=true;const sc=document.createElement('script');sc.src='/guest-art.js?v=128';
   sc.onload=()=>{if(window.GUEST_ART)$('guMap').src=window.GUEST_ART.map};document.head.appendChild(sc)}
 // شخصية واحدة مرسومة بالكود، لون عباءتها لون اللاعب. موضع الاستبدال: هذه الدالة فقط.
 function guCharSVG(color){
@@ -5081,6 +5083,19 @@ function guCharSVG(color){
   +'<stop offset="1" stop-color="#000" stop-opacity=".30"/></linearGradient></defs></svg>';
 }
 // تنعيم الحركة: عقد ثابتة لكل لاعب تُحرَّك بـtransform، والموضع المعروض يلحق موضع الخادم تدريجياً
+// حركة اللاعب نفسه فورية محلياً (prediction بنفس منطق guest.js) مع مصالحة ناعمة، والخادم يبقى الحكم
+const GU_WALK=[[3,3,57,27],[60,3,97,27],[3,29,30,62],[32,29,68,90],[70,29,97,62],[3,64,30,87],[70,64,97,87],
+[42,24,52,32],[78,25,88,32],[28,42,34,50],[66,42,72,50],[28,72,34,80],[66,72,72,80]]; // مطابقة WALK في guest.js
+const GU_SPEED=16,GU_ASPECT=957/1643;
+const guInput={dx:0,dy:0};
+const guWalkable=(x,y)=>GU_WALK.some(r=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]);
+function guPredict(d,dt){
+  const len=Math.hypot(guInput.dx,guInput.dy);if(!len)return;
+  const mag=Math.min(1,len);
+  const vx=guInput.dx/len*GU_SPEED*mag*dt,vy=guInput.dy/len*GU_SPEED*mag*GU_ASPECT*dt;
+  if(guWalkable(d.x+vx,d.y))d.x+=vx;
+  if(guWalkable(d.x,d.y+vy))d.y+=vy;
+}
 const guNodes={},guDisp={};let guRaf=0,guLastT=0;
 function guFrame(ts){
   guRaf=0;
@@ -5092,11 +5107,22 @@ function guFrame(ts){
   room.players.forEach((p,i)=>{
     const q=room.gu&&room.gu.pos[i],n=guNodes[i];if(!q||!n)return;
     let d=guDisp[i];if(!d)d=guDisp[i]={x:q.x,y:q.y,face:1,ph:Math.random()*8};
-    const dx=q.x-d.x,dy=q.y-d.y,dist=Math.hypot(dx,dy);
-    if(dist>12){d.x=q.x;d.y=q.y}
-    else{d.x+=dx*k;d.y+=dy*k}
-    const spd=dist/Math.max(dt,.001);
-    if(Math.abs(dx)>.02)d.face=dx>0?1:-1;
+    const px=d.x,py=d.y;
+    if(i===room.you&&q.alive&&room.gu.phase==='play'&&room.state==='play'){
+      // شخصيتي: تتحرك فوراً مع إصبعي، والخادم يصحّح بلطف إذا ابتعدت عنه
+      guPredict(d,dt);
+      const ex=q.x-d.x,ey=q.y-d.y,ed=Math.hypot(ex,ey);
+      if(ed>9){d.x=q.x;d.y=q.y}
+      else if(ed>2.6){const c=1-Math.exp(-dt*5);d.x+=ex*c;d.y+=ey*c}
+      else if(!guInput.dx&&!guInput.dy){const c=1-Math.exp(-dt*10);d.x+=ex*c;d.y+=ey*c}
+    }else{
+      const dx=q.x-d.x,dy=q.y-d.y,dist=Math.hypot(dx,dy);
+      if(dist>12){d.x=q.x;d.y=q.y}
+      else{d.x+=dx*k;d.y+=dy*k}
+    }
+    const mvx=d.x-px,mvy=d.y-py;
+    const spd=Math.hypot(mvx,mvy)/Math.max(dt,.001);
+    if(Math.abs(mvx)>.004)d.face=mvx>0?1:-1;
     const walk=spd>1.2;
     if(walk){moving=true;d.ph+=dt*9}
     const svg=n.firstElementChild;
@@ -5166,23 +5192,30 @@ function renderGuest(){
   else dark.style.display='none';
   // أزرار
   const play=gu.phase==='play'&&gu.alive&&room.state==='play';
-  const nearTask=me?marks.find(t=>guNear(me,t,9)):null;
-  const tb2=$('guTaskBtn');tb2.disabled=!play||!nearTask||!!gu.doing;
-  tb2.textContent=gu.doing?'⏳ جاري...':nearTask?nearTask.icon+' '+nearTask.text:'🛠️ مهمة';
+  // أزرار سياقية صغيرة: تظهر فقط من تفيد الآن، حتى لا تغطي الغرف
+  const setBtn=(b,show,icon,label)=>{b.style.display=show?'flex':'none';
+    b.querySelector('.ic').textContent=icon;b.querySelector('.lb').textContent=label};
+  const meD=guDisp[room.you]||me; // موضعي المعروض فورياً، حتى تظهر الأزرار بمكان شخصيتي لا متأخرة عنها
+  const nearTask=meD?marks.find(t=>guNear(meD,t,9)):null;
+  const tb2=$('guTaskBtn');
+  setBtn(tb2,play&&(!!nearTask||!!gu.doing),gu.doing?'⏳':nearTask?nearTask.icon:'🛠️',gu.doing?'جاري...':'مهمة');
+  tb2.disabled=!play||!nearTask||!!gu.doing;
   tb2.onclick=()=>{if(nearTask)tx({t:'gtask',id:nearTask.id})};
-  const rb=$('guReportBtn');rb.disabled=!play||!me||!gu.bodies.some(b=>guNear(me,b,9));
+  const rb=$('guReportBtn');
+  setBtn(rb,play&&!!meD&&gu.bodies.some(b=>guNear(meD,b,9)),'🚨','إبلاغ');
+  rb.disabled=!play;
   rb.onclick=()=>tx({t:'greport'});
-  const bb=$('guBellBtn');bb.disabled=!play||gu.bellUsed||!me||!guNear(me,gu.bell,9);
-  bb.textContent=gu.bellUsed?'🔔 استخدمت الجرس':'🔔 الجرس';
+  const bb=$('guBellBtn');
+  setBtn(bb,play&&!gu.bellUsed&&!!meD&&guNear(meD,gu.bell,9),'🔔','الجرس');
+  bb.disabled=!play;
   bb.onclick=()=>tx({t:'gbell'});
   const kb=$('guKillBtn'),sb=$('guSaboBtn');
-  kb.style.display=sb.style.display=gu.role==='guest'?'':'none';
-  const foeNear=me&&gu.pos.some((q,i)=>i!==room.you&&q&&q.alive&&guNear(me,q,7));
+  const foeNear=meD&&gu.pos.some((q,i)=>i!==room.you&&q&&q.alive&&guNear(meD,q,7));
+  setBtn(kb,gu.role==='guest'&&play,'🕵️',gu.killIn>0?'إقصاء '+Math.ceil(gu.killIn/1000):'إقصاء');
   kb.disabled=!play||gu.killIn>0||!foeNear;
-  kb.textContent=gu.killIn>0?'🕵️ إقصاء ('+Math.ceil(gu.killIn/1000)+')':'🕵️ إقصاء';
   kb.onclick=()=>tx({t:'gkill'});
+  setBtn(sb,gu.role==='guest'&&play,'🌑',gu.sabo?'مطفية':gu.saboIn>0?'تخريب '+Math.ceil(gu.saboIn/1000):'الكهرباء');
   sb.disabled=!play||gu.sabo||gu.saboIn>0;
-  sb.textContent=gu.sabo?'🌑 الكهرباء مطفية':gu.saboIn>0?'🌑 تخريب ('+Math.ceil(gu.saboIn/1000)+')':'🌑 إطفاء الكهرباء';
   sb.onclick=()=>tx({t:'gsabo'});
   $('guCtrl').style.display=gu.phase==='meeting'?'none':'flex';
   // الاجتماع والتصويت
@@ -5214,14 +5247,16 @@ function renderGuest(){
 $('guAgain').onclick=()=>tx({t:'again'});
 // عصا التحكم
 (function(){const joy=$('guJoy'),knob=$('guKnob');let pid=null,lastSent='';
-  function send(dx,dy){const k=dx.toFixed(2)+','+dy.toFixed(2);if(k===lastSent)return;lastSent=k;tx({t:'gmove',dx,dy})}
+  function send(dx,dy){guInput.dx=dx;guInput.dy=dy; // فوري محلياً قبل رد الخادم
+    const k=dx.toFixed(2)+','+dy.toFixed(2);if(k===lastSent)return;lastSent=k;tx({t:'gmove',dx,dy})}
   function move(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
     let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
-    const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}
-    if(len<0.18){dx=0;dy=0}
-    knob.style.left=(32+dx*30)+'px';knob.style.top=(32+dy*30)+'px';send(dx,dy)}
-  function stop(){pid=null;knob.style.left='32px';knob.style.top='32px';send(0,0)}
-  joy.addEventListener('pointerdown',e=>{pid=e.pointerId;joy.setPointerCapture(pid);move(e);e.preventDefault()});
+    const len=Math.hypot(dx,dy),DZ=0.12;
+    if(len<DZ){dx=0;dy=0}
+    else{const mag=Math.pow(Math.min(1,(len-DZ)/(1-DZ)),1.15);dx=dx/len*mag;dy=dy/len*mag}
+    knob.style.left=(26+dx*24)+'px';knob.style.top=(26+dy*24)+'px';send(dx,dy)}
+  function stop(){pid=null;joy.classList.remove('on');knob.style.left='26px';knob.style.top='26px';send(0,0)}
+  joy.addEventListener('pointerdown',e=>{pid=e.pointerId;joy.setPointerCapture(pid);joy.classList.add('on');move(e);e.preventDefault()});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===pid)move(e)});
   joy.addEventListener('pointerup',stop);joy.addEventListener('pointercancel',stop);
 })();
