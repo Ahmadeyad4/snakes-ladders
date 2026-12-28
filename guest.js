@@ -35,7 +35,7 @@ function init(room, api) {
   const imp = Math.floor(Math.random() * n);
   room.guest = {
     phase: 'play', imp, sabo: false, saboCdAt: 0, meetEndsAt: 0, votes: {}, lastEject: null,
-    winner: null, reason: '', tick: null, bodies: [],
+    winner: null, reason: '', tick: null, bodies: [], log: [],
   };
   room.players.forEach((p, i) => {
     const s = SPAWN[i % SPAWN.length];
@@ -218,6 +218,7 @@ function doKill(room, i) {
   if (!foes.length) return false;
   const victim = foes[0];
   victim.g.alive = false; victim.g.doing = null;
+  g.log.push({ a: i, b: room.players.indexOf(victim) });
   g.bodies.push({ i: room.players.indexOf(victim), x: victim.g.x, y: victim.g.y });
   p.g.killAt = now + KILL_CD;
   room._gapi.send(victim.ws, { t: 'sys', text: '👻 أقصاك الضيف الخفي! تقدر تتفرج وتحجي ويا المقصيين.' });
@@ -289,7 +290,7 @@ function tally(room) {
   if (top >= 0 && !tie) {
     const out = room.players[top];
     out.g.alive = false;
-    g.lastEject = { i: top, role: out.g.role, at: Date.now(), votes: list };
+    g.lastEject = { i: top, role: out.g.role, at: Date.now(), votes: list }; g.log.push({ a: -1, b: top });
     room._gapi.broadcast(room, { t: 'sys', text: '🗳️ خرج ' + out.name + (out.g.role === 'guest' ? ' — وكان هو الضيف الخفي! 🕵️' : ' — وكان صديقاً بريئاً 😔') });
   } else {
     g.lastEject = { i: -1, role: null, at: Date.now(), votes: list };
@@ -362,7 +363,7 @@ function view(room, i) {
     myVote: g.votes[i] != null ? g.votes[i] : null,
     bodies: g.bodies, lastEject: g.lastEject, voteOpenAt: g.voteOpenAt || 0,
     vents: me.g.role === 'guest' ? VENTS : [],
-    winner: g.winner, reason: g.reason, imp: g.winner ? g.imp : null,
+    winner: g.winner, reason: g.reason, imp: g.winner ? g.imp : null, log: g.winner ? g.log : [],
     tp: me.g.tp,
     pos: room.players.map(p => p.g ? { x: +p.g.x.toFixed(1), y: +p.g.y.toFixed(1), alive: p.g.alive, left: !!p.g.left } : null),
   };
