@@ -16,7 +16,9 @@ const TASKS = [
 ];
 const BELL = { x: 50, y: 32 };
 const SPAWN = [[50, 56], [42, 54], [58, 54], [42, 59], [58, 59], [50, 61], [37, 56], [63, 56]];
-const SPEED = 14;            // وحدة عرض/ثانية عند دفع العصا كاملة
+let tpSeq = Date.now() % 1000000;       // يتغير كل ما الخادم ينقل لاعباً
+const SPEEDS = [15, 21, 28];   // هادئ، عادي، سريع
+const SPEED = SPEEDS[1];            // وحدة عرض/ثانية عند دفع العصا كاملة
 const ASPECT = 1024 / 1536;  // عرض الخريطة/ارتفاعها: وحدة y أطول بصرياً، فتُصغَّر سرعتها حتى يطابق الاتجاه إصبع اللاعب
 const KILL_RANGE = 6, KILL_CD = 25000, SABO_CD = 30000, MEET_MS = 50000, TASK_MS = 2000, TALK_MS = 20000, VENT_CD = 12000;
 // الممرات السرية: كل زوج يوصل بين نقطتين (المطبخ↔المخزن، البيانو↔المختبر)
@@ -35,7 +37,7 @@ function init(room, api) {
   };
   room.players.forEach((p, i) => {
     const s = SPAWN[i % SPAWN.length];
-    p.g = {
+    p.g = { tp: ++tpSeq, mt: 0, budget: 0, dirty: false,
       x: s[0], y: s[1], dx: 0, dy: 0, alive: true, left: false,
       role: i === imp ? 'guest' : 'friend',
       tasks: shuffle(TASKS).slice(0, 3).map(t => t.id), done: [],
@@ -83,7 +85,7 @@ function movePlayer(room, p, dx, dy, dt) {
   const len = Math.hypot(dx, dy); if (!len) return;
   // مقدار دفع العصا يحدد السرعة (دفع خفيف = مشي بطيء)، والاتجاه حر 360°
   const mag = Math.min(1, len);
-  const vx = dx / len * SPEED * mag * dt, vy = dy / len * SPEED * mag * ASPECT * dt;
+  const sp = p.g.speed || SPEED, vx = dx / len * sp * mag * dt, vy = dy / len * sp * mag * ASPECT * dt;
   if (!p.g.alive) { p.g.x = Math.max(2, Math.min(98, p.g.x + vx)); p.g.y = Math.max(2, Math.min(98, p.g.y + vy)); return; }
   // محور بمحور: الاصطدام بجدار يوقف محوره فقط وتنزلق الشخصية على الحافة بدل الالتصاق
   if (walkable(p.g.x + vx, p.g.y)) p.g.x += vx;
@@ -149,6 +151,8 @@ function tick(room) {
         const body = p.g.alive && g.bodies.find(b => dist(p.g, b) < 8);
         if (body && Math.random() < 0.5) { startMeeting(room, i, 'report'); return; }
       }
+    } else if (p.g.dirty) {
+      p.g.dirty = false; changed = true;
     } else if (p.g.dx || p.g.dy) {
       movePlayer(room, p, p.g.dx, p.g.dy, dt); changed = true;
     }
@@ -211,7 +215,7 @@ function doVent(room, i) {
   const g = room.guest, p = room.players[i], now = Date.now();
   if (!g || g.phase !== 'play' || !p.g || p.g.role !== 'guest' || !p.g.alive || now < (p.g.ventAt || 0)) return false;
   for (const pair of VENTS) for (let k = 0; k < 2; k++) if (dist(p.g, pair[k]) <= 7) {
-    p.g.x = pair[1 - k].x; p.g.y = pair[1 - k].y; p.g.ventAt = now + VENT_CD;
+    p.g.x = pair[1 - k].x; p.g.y = pair[1 - k].y; p.g.ventAt = now + VENT_CD; p.g.tp = ++tpSeq;
     room._gapi.sendRoom(room); return true;
   }
   return false;
@@ -271,7 +275,7 @@ function tally(room) {
     room._gapi.broadcast(room, { t: 'sys', text: '🗳️ تعادل أو تخطي — ما خرج أحد' });
   }
   // بعد الاجتماع الكل يرجع للصالة
-  room.players.forEach((p, i) => { if (p.g && p.g.alive) { p.g.x = SPAWN[i % SPAWN.length][0]; p.g.y = SPAWN[i % SPAWN.length][1]; } });
+  room.players.forEach((p, i) => { if (p.g && p.g.alive) { p.g.x = SPAWN[i % SPAWN.length][0]; p.g.y = SPAWN[i % SPAWN.length][1]; p.g.tp = ++tpSeq; } });
   if (!checkWin(room)) room._gapi.sendRoom(room);
 }
 function leave(room, player) {
@@ -288,8 +292,19 @@ function handle(room, player, m) {
   const i = room.players.indexOf(player), g = room.guest;
   if (i < 0 || !g || !player.g) return;
   if (m.t === 'gmove') {
+    if (player.g && SPEEDS.includes(m.s)) player.g.speed = m.s;
     if (g.phase !== 'play' || player.g.left) { player.g.dx = player.g.dy = 0; return; }
     const dx = Math.max(-1, Math.min(1, +m.dx || 0)), dy = Math.max(-1, Math.min(1, +m.dy || 0));
+    // الجهاز يحرك شخصيته فوراً ويرسل مكانها، والخادم يتأكد أنها ما تجاوزت السرعة ولا دخلت بحائط
+    if (typeof m.x === 'number' && typeof m.y === 'number') {
+      const me = player.g, now = Date.now(), sp = me.speed || SPEED;
+      me.dx = me.dy = 0;
+      me.budget = Math.min(sp * 1.2, me.budget + sp * 1.3 * Math.min(1.5, (now - me.mt) / 1000)); me.mt = now;
+      const d = Math.hypot(m.x - me.x, m.y - me.y);
+      const inside = me.alive ? walkable(m.x, m.y) : m.x >= 2 && m.x <= 98 && m.y >= 2 && m.y <= 98;
+      if (m.tp === me.tp && inside && d <= me.budget + 1) { me.x = m.x; me.y = m.y; me.budget = Math.max(0, me.budget - d); me.dirty = true; }
+      return;
+    }
     player.g.dx = dx; player.g.dy = dy;
   } else if (m.t === 'gtask') doTask(room, i, String(m.id || ''));
   else if (m.t === 'gkill') doKill(room, i);
@@ -322,6 +337,7 @@ function view(room, i) {
     bodies: g.bodies, lastEject: g.lastEject, voteOpenAt: g.voteOpenAt || 0,
     vents: me.g.role === 'guest' ? VENTS : [],
     winner: g.winner, reason: g.reason, imp: g.winner ? g.imp : null,
+    tp: me.g.tp,
     pos: room.players.map(p => p.g ? { x: +p.g.x.toFixed(1), y: +p.g.y.toFixed(1), alive: p.g.alive, left: !!p.g.left } : null),
   };
 }
