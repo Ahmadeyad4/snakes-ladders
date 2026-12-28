@@ -1043,6 +1043,13 @@ body.flc #chat{width:min(52vw,270px)}
 #guTouch{position:absolute;left:0;right:0;bottom:0;height:60%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #guMeet{position:absolute;inset:auto 8px calc(8px + env(safe-area-inset-bottom)) 8px;z-index:9;background:#171233f2;border:2px solid #ffd60a;border-radius:18px;padding:10px;display:none}
 #guMeet.on{display:block}
+#guMini{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:#000a}
+#guMini.on{display:flex}
+#guMini>div{background:#171233;color:#fff;border-radius:18px;padding:14px;width:min(92%,340px);text-align:center}
+#guMini section{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0;direction:rtl}
+#guMini section:has(button:nth-child(12)),#guMini section:has(button:last-child:nth-child(8):not([data-c])){grid-template-columns:repeat(4,1fr)}
+#guMini button{min-height:54px;border:0;border-radius:12px;color:#fff;background:#444;font-size:22px;font-weight:700;touch-action:manipulation}
+#guMini section button:disabled{opacity:.35}
 #guSpeed{position:absolute;top:8px;right:8px;z-index:6;background:#10143bcc;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px}
 #guTasks[hidden]{display:none}
 #guTasksBtn{align-self:center;background:#10143bcc;color:#fff;border:0;border-radius:999px;padding:4px 14px;margin:3px;font-weight:700}
@@ -1235,6 +1242,7 @@ body.flc #chat{width:min(52vw,270px)}
       </div>
       <div id="guCams"><div><img alt="الكاميرات"></div></div>
       <div id="guResult"></div>
+      <div id="guMini"></div>
       <div id="guMeet"><h3 id="guMeetTitle">🔔 اجتماع — منو الضيف الخفي؟</h3><div id="guVotes"></div></div>
       <div id="guEnd"><div class="card"><h2 id="guEndTitle"></h2><p id="guEndSub"></p><button class="btn" id="guAgain">لعبة جديدة</button><button class="btn alt" data-leave>خروج</button></div></div>
     </div>
@@ -5073,6 +5081,43 @@ function applyTheme(){
 }
 applyTheme();
 // ---------- الضيف الخفي ----------
+let guGame=null,guSndPrev=null,guAC=null;
+function guSound(freqs,len=.1,buzz=0,type='triangle',vol=.15){
+  try{if(buzz&&navigator.vibrate)navigator.vibrate(buzz);
+    guAC=guAC||new (window.AudioContext||window.webkitAudioContext)();if(guAC.state==='suspended')guAC.resume();
+    freqs.forEach((f,i)=>{const o=guAC.createOscillator(),g=guAC.createGain(),t=guAC.currentTime+i*len;
+      o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+      o.connect(g);g.connect(guAC.destination);o.start(t);o.stop(t+len)})}catch(e){}
+}
+function guCloseGame(){guGame=null;$('guMini').classList.remove('on')}
+function guOpenGame(id){
+  guGame=id;const box=$('guMini');box.innerHTML='<div><b></b><p></p><section></section><button type="button">إلغاء</button></div>';box.classList.add('on');
+  const [title,,area,cancel]=box.firstChild.children,mix=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+  cancel.onclick=()=>{tx({t:'gcancel'});guCloseGame()};
+  const hint=box.querySelector('p'),win=()=>{hint.textContent='✅ عاشت ايدك';setTimeout(()=>{if(guGame===id)tx({t:'gdone'})},700)};
+  const btn=(txt,bg,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.style.background=bg;b.onclick=()=>fn(b);area.appendChild(b);return b};
+  const C=['#e53935','#1e88e5','#fdd835','#43a047'];
+  if(['power','cams','lab'].includes(id)){ // توصيل الأسلاك
+    title.textContent='🔌 وصّل الأسلاك';hint.textContent='اضغط لون من اليمين وبعده نفس اللون من اليسار';
+    const L=mix(C),R=mix(C);let sel=null,n=0;
+    for(let k=0;k<4;k++){btn('●',R[k],b=>{sel=b;area.querySelectorAll('button').forEach(x=>x.style.outline='');b.style.outline='3px solid #fff'}).dataset.c=R[k];
+      btn('○',L[k],b=>{if(sel&&sel.dataset.c===L[k]){b.disabled=sel.disabled=true;sel=null;guSound([700+n*120]);if(++n===4)win()}else guSound([160],.15,80)})}
+  }else if(['books','crates','cook'].includes(id)){ // الترتيب بالأرقام
+    title.textContent=id==='books'?'📚 رتّب الكتب':id==='cook'?'🍳 المكونات بالترتيب':'📦 رتّب الصناديق';hint.textContent='اضغط الأرقام من 1 إلى 8';
+    let next=1;mix([1,2,3,4,5,6,7,8]).forEach(v=>btn(v,'#3949ab',b=>{if(v===next){b.disabled=true;guSound([400+v*80]);if(++next>8)win()}else guSound([160],.15,80)}));
+  }else if(id==='piano'){ // إعادة النغمة
+    title.textContent='🎹 أعد النغمة';
+    const notes=[523,587,659,784],seq=[0,1,2,3,4].map(()=>Math.random()*4|0);let at=0,busy=true;
+    const keys=notes.map((f,k)=>btn('🎵',C[k],()=>{if(busy)return;flash(k);if(k!==seq[at]){guSound([150],.3,100);return play()}if(++at===seq.length){busy=true;win()}}));
+    const flash=k=>{keys[k].style.filter='brightness(1.9)';guSound([notes[k]],.3);setTimeout(()=>keys[k].style.filter='',280)};
+    const play=()=>{busy=true;at=0;hint.textContent='اسمع…';seq.forEach((k,j)=>setTimeout(()=>{if(guGame===id)flash(k)},700+j*500));setTimeout(()=>{busy=false;hint.textContent='دورك'},700+seq.length*500)};
+    play();
+  }else{ // تنظيف الأوساخ
+    title.textContent=id==='lamp'?'🛏️ رتّب الغرفة':'🧽 نظّف';hint.textContent='اضغط على كل الأشياء';
+    let left=8;for(let k=0;k<12;k++){const dirty=k<8;btn(dirty?(id==='lamp'?'🧦':'🟤'):'',"#263064",b=>{if(!b.textContent)return;b.textContent='✨';b.disabled=true;guSound([500+left*60]);if(!--left)win()})}
+    mix([...area.children]).forEach(b=>area.appendChild(b));
+  }
+}
 let guSeenVote=0,guArtLoaded=false,guRoleShown='',guMeetTimer=null;
 function loadGuestArt(){if(guArtLoaded||window.GUEST_ART){guArtLoaded=true;if(window.GUEST_ART)$('guMap').src=window.GUEST_ART.map;return}
   guArtLoaded=true;const sc=document.createElement('script');sc.src='/guest-art.js?v=129';
@@ -5111,7 +5156,9 @@ const GU_WALK=[[23,5,61,20],[5,13,29,19.3],[71,5,95,19.3],[5,25,30,38],[71.5,24,
 const GU_SPEEDS=[[15,'🐢 هادئ'],[21,'🚶 عادي'],[28,'🏃 سريع']],GU_ASPECT=1024/1536;
 let guSpd=1;try{const v=+localStorage.getItem('guSpd');if(localStorage.getItem('guSpd')!==null&&GU_SPEEDS[v])guSpd=v}catch(e){}
 const guInput={dx:0,dy:0};
-const guWalkable=(x,y)=>GU_WALK.some(r=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]);
+const GU_BLOCK=[[35.6,6.8,46.9,12.5],[7.5,14.2,14,17],[73,7,82,16],[12,30.5,24,35],[8,43.5,17,49.5],[45,42.5,59,51],[48,30.5,55.5,34],[45.5,62.5,59,74],[78,29,89,35.5],[79,45,91,49],[76,61.5,89,66],[9,76,22.5,81],[72,73,89,78.5]];
+const guIn=(r,x,y)=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3];
+const guWalkable=(x,y)=>GU_WALK.some(r=>guIn(r,x,y))&&!GU_BLOCK.some(r=>guIn(r,x,y));
 function guPredict(d,dt,ghost){
   const len=Math.hypot(guInput.dx,guInput.dy);if(!len)return;
   const mag=Math.min(1,len);
@@ -5153,7 +5200,8 @@ function guFrame(ts){
     const step=Math.hypot(mvx,mvy*1.5),cv=n.firstElementChild,alive=q.alive;
     if(spd>1.2){d.until=ts+140;d.side=Math.abs(mvx)>Math.abs(mvy)*.6;d.face=mvx>0?1:-1;d.up=mvy<0}
     const walk=ts<(d.until||0);
-    if(walk){moving=true;d.ph=(d.ph||0)+step}
+    if(walk){moving=true;d.ph=(d.ph||0)+step;
+      const s4=Math.floor(d.ph*.9/4);if(i===room.you&&alive&&s4!==d.s4){d.s4=s4;guSound([110],.05,0,'sine',.12)}}
     const f=Math.floor((d.ph||0)*.9)%8,flip=d.face<0;
     let bob=0;
     if(!alive){guDraw(cv,p.color,6,Math.floor(ts/130)%6);bob=3+Math.sin(ts/300)*3;moving=true}
@@ -5273,6 +5321,15 @@ function renderGuest(){
   if(cams.classList.contains('on')){const b=cams.firstElementChild;b.firstElementChild.src=$('guMap').src;
     b.querySelectorAll('i').forEach(e=>e.remove());
     gu.pos.forEach((q,i)=>{if(!q||!q.alive)return;const d=document.createElement('i');d.style.cssText='left:'+q.x+'%;top:'+q.y+'%;background:'+room.players[i].color;b.appendChild(d)})}
+  // مهمة تفاعلية + أصوات
+  if(gu.doing&&gu.phase==='play'&&room.state==='play'){if(guGame!==gu.doing)guOpenGame(gu.doing)}else if(guGame)guCloseGame();
+  const nDone=gu.tasks.filter(t=>t.done).length,was=guSndPrev;
+  if(was&&was.code===room.code){
+    if(nDone>was.done)guSound([660,880,1100],.1,60);
+    if(gu.bodies.length>was.bodies||(was.alive&&!gu.alive))guSound([220,150,90],.18,300,'sawtooth');
+    if(gu.phase==='meeting'&&was.phase!=='meeting')guSound([988,784,988,784],.2,[200,100,200]);
+  }
+  guSndPrev={code:room.code,done:nDone,bodies:gu.bodies.length,alive:gu.alive,phase:gu.phase};
   // نتيجة التصويت
   const le=gu.lastEject;
   if(le&&le.votes&&guSeenVote!==le.at&&gu.phase!=='meeting'){guSeenVote=le.at;const r=$('guResult'),nm=i=>i<0?'تخطي':(room.players[i]||{}).name||'؟';
