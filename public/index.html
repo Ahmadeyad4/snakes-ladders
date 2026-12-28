@@ -1043,12 +1043,13 @@ body.flc #chat{width:min(52vw,270px)}
 #guTouch{position:absolute;left:0;right:0;bottom:0;height:60%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #guMeet{position:absolute;inset:auto 8px calc(8px + env(safe-area-inset-bottom)) 8px;z-index:9;background:#171233f2;border:2px solid #ffd60a;border-radius:18px;padding:10px;display:none}
 #guMeet.on{display:block}
-.guDoor{position:absolute;transform:translate(-50%,-50%);width:2.3%;height:4.6%;display:flex;flex-direction:column;justify-content:space-between;z-index:1;pointer-events:none}
-.guDoor b{display:block;height:50%;background:repeating-linear-gradient(90deg,#7a4a24 0 30%,#8d5a2e 30% 60%,#6b3f1e 60% 100%);border:1px solid #2b1608;box-shadow:0 1px 3px #000a;border-radius:2px;transition:height .25s ease-out,width .25s ease-out}
-.guDoor.open b{height:7%}
-.guDoor.h{width:9%;height:1.7%;flex-direction:row}
-.guDoor.h b{height:100%;width:50%;background:repeating-linear-gradient(0deg,#7a4a24 0 30%,#8d5a2e 30% 60%,#6b3f1e 60% 100%)}
-.guDoor.h.open b{height:100%;width:7%}
+.guDoor{position:absolute;transform:translate(-50%,-50%);width:3.2%;height:4.6%;z-index:1;pointer-events:none}
+.guDoor b{position:absolute;left:0;width:100%;height:50%;box-sizing:border-box;border:2px solid #2a1405;border-radius:3px;background:linear-gradient(#0000 18%,#2b2b33 18% 28%,#0000 28% 72%,#2b2b33 72% 82%,#0000 82%),repeating-linear-gradient(90deg,#b0722f 0 30%,#5a3113 30% 36%);box-shadow:0 2px 5px #000c;transition:transform .3s ease-out}
+.guDoor b::after{content:"";position:absolute;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#ffd54a}
+.guDoor b:first-child{top:0;transform-origin:50% 0}.guDoor b:first-child::after{bottom:8%}
+.guDoor b:last-child{bottom:0;transform-origin:50% 100%}.guDoor b:last-child::after{top:8%}
+.guDoor.open b:first-child{transform:rotate(82deg)}.guDoor.open b:last-child{transform:rotate(-82deg)}
+.guDoor.r.open b:first-child{transform:rotate(-82deg)}.guDoor.r.open b:last-child{transform:rotate(82deg)}
 #guTop{padding:6px 10px;gap:10px}
 #guTop #guProg{flex:1;margin:0;height:10px}
 #guTop #guTasksBtn{margin:0;padding:7px 14px;white-space:nowrap}
@@ -5162,7 +5163,7 @@ function guOpenGame(id){
 }
 let guSeenVote=0,guArtLoaded=false,guRoleShown='',guMeetTimer=null;
 function loadGuestArt(){if(guArtLoaded||window.GUEST_ART){guArtLoaded=true;if(window.GUEST_ART)$('guMap').src=window.GUEST_ART.map;return}
-  guArtLoaded=true;const sc=document.createElement('script');sc.src='/guest-art.js?v=130';
+  guArtLoaded=true;const sc=document.createElement('script');sc.src='/guest-art.js?v=131';
   sc.onload=()=>{if(window.GUEST_ART)$('guMap').src=window.GUEST_ART.map};document.head.appendChild(sc)}
 // شخصية اللعبة: أطلس واحد يتلون لكل لاعب (الأحمر فقط يتغير)
 const guImg=new Image(),guTints={};
@@ -5194,7 +5195,7 @@ function guBodyDraw(el,color,key){
 }
 // تنعيم الحركة: عقد ثابتة لكل لاعب تُحرَّك بـtransform، والموضع المعروض يلحق موضع الخادم تدريجياً
 // حركة اللاعب نفسه فورية محلياً (prediction بنفس منطق guest.js) مع مصالحة ناعمة، والخادم يبقى الحكم
-const GU_WALK=[[23,5,61,20],[5,13,29,19.3],[71,5,95,19.3],[5,25,30,38],[71.5,24,95,40],[5,42.5,30,52],[71.5,45.5,95,53.5],[5,57.5,30,69],[71.5,58.5,95,69.5],[5,75,30,87],[71.5,75,95,88],[36,18,68,81],[44,81,56,95],[27,16,37,19.3],[60,16.5,73,19.3],[28,32,38,36],[66,32,73.5,36],[28,45.5,38,49],[66,46,73.5,49.5],[28,62.5,38,66.5],[66,64,73.5,67.5],[28,79,38,83],[66,79,73.5,83]]; // مطابقة WALK في guest.js
+const GU_WALK=[[23,5,61,20],[5,13,29,21],[71,5,95,21],[5,25,30,38],[71.5,24,95,40],[5,42.5,30,52],[71.5,45.5,95,53.5],[5,57.5,30,69],[71.5,58.5,95,69.5],[5,75,30,87],[71.5,75,95,88],[36,18,68,81],[44,81,56,95],[27,17.8,38,22.2],[60,17.8,73.5,22.2],[28,31.4,38,35.8],[28,45.2,38,49.6],[28,63.5,38,67.9],[28,76.3,38,80.7],[66,34.8,73.5,39.2],[66,44.8,73.5,49.2],[66,63.5,73.5,67.9],[66,76.3,73.5,80.7]]; // مطابقة WALK في guest.js
 const GU_SPEEDS=[[15,'🐢 هادئ'],[21,'🚶 عادي'],[28,'🏃 سريع']],GU_ASPECT=1024/1536;
 let guSpd=1;try{const v=+localStorage.getItem('guSpd');if(localStorage.getItem('guSpd')!==null&&GU_SPEEDS[v])guSpd=v}catch(e){}
 const guInput={dx:0,dy:0};
@@ -5210,11 +5211,11 @@ function guPredict(d,dt,ghost){
   if(guWalkable(d.x,d.y+vy))d.y+=vy;
 }
 // الأبواب: [x%, y%, أفقي؟] تنفتح من يقترب لاعب حي
-const GU_DOORS=[[32,17.7,1],[66.5,17.9,1],[33.6,34],[33.6,47.2],[33.6,64.5],[33.6,81],[69.6,34],[69.6,47.7],[69.6,65.7],[69.6,81]];
+const GU_DOORS=[[32.5, 20], [63.5, 20], [32.4, 33.6], [33.9, 47.4], [34.7, 65.7], [34.5, 78.5], [70.3, 37], [70, 47], [70.3, 65.7], [70.8, 78.5]];
 function guDoors(){
   const layer=$('guLayer');if(!room||!room.gu)return;
   GU_DOORS.forEach((dr,k)=>{let el=layer.querySelector('.guDoor[data-k="'+k+'"]');
-    if(!el){el=document.createElement('div');el.className='guDoor'+(dr[2]?' h':'');el.dataset.k=k;el.innerHTML='<b></b><b></b>';el.style.left=dr[0]+'%';el.style.top=dr[1]+'%';layer.prepend(el)}
+    if(!el){el=document.createElement('div');el.className='guDoor'+(dr[0]>50?' r':'');el.dataset.k=k;el.innerHTML='<b></b><b></b>';el.style.left=dr[0]+'%';el.style.top=dr[1]+'%';layer.prepend(el)}
     const open=room.gu.pos.some((q,i)=>{if(!q||!q.alive)return false;const d=guDisp[i]||q;return Math.hypot(d.x-dr[0],(d.y-dr[1])*1.5)<8});
     if(el.classList.contains('open')!==open){el.classList.toggle('open',open);
       const me=guDisp[room.you];if(me&&Math.hypot(me.x-dr[0],me.y-dr[1])<10)guSound(open?[180,240]:[140,100],.07,0,'square',.04)}
