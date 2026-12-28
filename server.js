@@ -1135,7 +1135,7 @@ wss.on('connection', (ws, req) => {
       const room = ws.room;
       if (!room || room.game !== 'mheibes' || room.state !== 'play' || !ws.player) return;
       mheibes.handle(room, ws.player, m);
-    } else if (m.t === 'gmove' || m.t === 'gtask' || m.t === 'gkill' || m.t === 'gsabo' || m.t === 'gbell' || m.t === 'greport' || m.t === 'gvote') {
+    } else if (m.t === 'gmove' || m.t === 'gtask' || m.t === 'gkill' || m.t === 'gsabo' || m.t === 'gbell' || m.t === 'greport' || m.t === 'gvote' || m.t === 'gvent' || m.t === 'gcancel' || m.t === 'gdone') {
       const room = ws.room;
       if (!room || room.game !== 'guest' || room.state !== 'play' || !ws.player) return;
       guest.handle(room, ws.player, m);
