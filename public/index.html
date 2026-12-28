@@ -1024,7 +1024,7 @@ body.flc #chat{width:min(52vw,270px)}
 #guMap{position:absolute;inset:0;width:100%;height:100%}
 #guDark{position:absolute;inset:0;pointer-events:none;display:none;z-index:5}
 .guP{position:absolute;left:0;top:0;width:9%;aspect-ratio:144/180;z-index:6;pointer-events:none;will-change:transform}
-.guP canvas,.guP svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 3px #000a)}
+.guP canvas,.guP svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .guP img{width:100%;display:block;filter:drop-shadow(0 3px 3px #0009)}
 .guP i{position:absolute;left:22%;right:22%;bottom:-3%;height:9%;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 4px #0009}
 .guP.dead{opacity:.55}
@@ -1043,6 +1043,7 @@ body.flc #chat{width:min(52vw,270px)}
 #guTouch{position:absolute;left:0;right:0;bottom:0;height:60%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #guMeet{position:absolute;inset:auto 8px calc(8px + env(safe-area-inset-bottom)) 8px;z-index:9;background:#171233f2;border:2px solid #ffd60a;border-radius:18px;padding:10px;display:none}
 #guMeet.on{display:block}
+#guSpeed{position:absolute;top:8px;right:8px;z-index:6;background:#10143bcc;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px}
 #guTasks[hidden]{display:none}
 #guTasksBtn{align-self:center;background:#10143bcc;color:#fff;border:0;border-radius:999px;padding:4px 14px;margin:3px;font-weight:700}
 .guV{position:absolute;transform:translate(-50%,-50%);font-size:22px}
@@ -1220,6 +1221,7 @@ body.flc #chat{width:min(52vw,270px)}
     <div id="guWrap">
       <div id="guStage"><div id="guWorld"><img id="guMap" alt="خريطة القصر"><div id="guDark"></div><div id="guLayer"></div></div></div>
       <div id="guTouch" aria-label="اسحب للتحرك"></div>
+      <button id="guSpeed" type="button"></button>
       <div id="guCtrl">
         <div id="guBtns">
           <button id="guVentBtn" style="display:none"><span class="ic"></span><span class="lb"></span></button>
@@ -5106,13 +5108,14 @@ function guBodyDraw(el,color,key){
 // تنعيم الحركة: عقد ثابتة لكل لاعب تُحرَّك بـtransform، والموضع المعروض يلحق موضع الخادم تدريجياً
 // حركة اللاعب نفسه فورية محلياً (prediction بنفس منطق guest.js) مع مصالحة ناعمة، والخادم يبقى الحكم
 const GU_WALK=[[23,5,61,20],[5,13,29,19.3],[71,5,95,19.3],[5,25,30,38],[71.5,24,95,40],[5,42.5,30,52],[71.5,45.5,95,53.5],[5,57.5,30,69],[71.5,58.5,95,69.5],[5,75,30,87],[71.5,75,95,88],[36,18,68,81],[44,81,56,95],[27,16,37,19.3],[60,16.5,73,19.3],[28,32,38,36],[66,32,73.5,36],[28,45.5,38,49],[66,46,73.5,49.5],[28,62.5,38,66.5],[66,64,73.5,67.5],[28,79,38,83],[66,79,73.5,83]]; // مطابقة WALK في guest.js
-const GU_SPEED=14,GU_ASPECT=1024/1536;
+const GU_SPEEDS=[[15,'🐢 هادئ'],[21,'🚶 عادي'],[28,'🏃 سريع']],GU_ASPECT=1024/1536;
+let guSpd=1;try{const v=+localStorage.getItem('guSpd');if(localStorage.getItem('guSpd')!==null&&GU_SPEEDS[v])guSpd=v}catch(e){}
 const guInput={dx:0,dy:0};
 const guWalkable=(x,y)=>GU_WALK.some(r=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]);
 function guPredict(d,dt,ghost){
   const len=Math.hypot(guInput.dx,guInput.dy);if(!len)return;
   const mag=Math.min(1,len);
-  const vx=guInput.dx/len*GU_SPEED*mag*dt,vy=guInput.dy/len*GU_SPEED*mag*GU_ASPECT*dt;
+  const vx=guInput.dx/len*GU_SPEEDS[guSpd][0]*mag*dt,vy=guInput.dy/len*GU_SPEEDS[guSpd][0]*mag*GU_ASPECT*dt;
   if(ghost){d.x=Math.max(2,Math.min(98,d.x+vx));d.y=Math.max(2,Math.min(98,d.y+vy));return}
   if(guWalkable(d.x+vx,d.y))d.x+=vx;
   if(guWalkable(d.x,d.y+vy))d.y+=vy;
@@ -5131,11 +5134,15 @@ function guFrame(ts){
     const px=d.x,py=d.y;
     if(i===room.you&&room.gu.phase==='play'&&room.state==='play'){
       // شخصيتي: تتحرك فوراً مع إصبعي، والخادم يصحّح بلطف إذا ابتعدت عنه
+      // جهازي هو مرجع مكاني: لا سحب للخلف بسبب تأخر الشبكة
+      if(d.tp!==room.gu.tp){d.tp=room.gu.tp;d.x=q.x;d.y=q.y}
       guPredict(d,dt,!q.alive);
-      const ex=q.x-d.x,ey=q.y-d.y,ed=Math.hypot(ex,ey);
-      if(ed>9){d.x=q.x;d.y=q.y}
-      else if(ed>4.5){const c=1-Math.exp(-dt*3);d.x+=ex*c;d.y+=ey*c}
-      else if(!guInput.dx&&!guInput.dy){const c=1-Math.exp(-dt*10);d.x+=ex*c;d.y+=ey*c}
+      const held=guInput.dx||guInput.dy;
+      if(held){d.still=ts}
+      if((held&&ts-(d.sent||0)>60)||(!held&&d.was)){d.sent=ts;tx({t:'gmove',dx:guInput.dx,dy:guInput.dy,s:GU_SPEEDS[guSpd][0],x:+d.x.toFixed(2),y:+d.y.toFixed(2),tp:d.tp})}
+      d.was=held;
+      // تصحيح فقط إذا واقف والخادم رفض المكان
+      if(!held&&ts-(d.still||0)>900){const c=1-Math.exp(-dt*6);d.x+=(q.x-d.x)*c;d.y+=(q.y-d.y)*c}
     }else{
       const dx=q.x-d.x,dy=q.y-d.y,dist=Math.hypot(dx,dy);
       if(dist>12){d.x=q.x;d.y=q.y}
@@ -5164,7 +5171,7 @@ function guFrame(ts){
     const tx=Math.max(0,Math.min(W-vw,focus.x/100*W-vw/2));
     const ty=Math.max(0,Math.min(H-vh,focus.y/100*H-vh/2));
     if(guCam.code!==room.code||Math.hypot(tx-guCam.x,ty-guCam.y)>Math.max(vw,vh)){guCam.x=tx;guCam.y=ty;guCam.code=room.code}
-    else{const c=1-Math.exp(-dt*6);guCam.x+=(tx-guCam.x)*c;guCam.y+=(ty-guCam.y)*c}
+    else{const c=1-Math.exp(-dt*22);guCam.x+=(tx-guCam.x)*c;guCam.y+=(ty-guCam.y)*c}
     st.style.transform='translate('+(-guCam.x)+'px,'+(-guCam.y)+'px)';
   }
   guRaf=requestAnimationFrame(guFrame);
@@ -5299,16 +5306,18 @@ function renderGuest(){
   }
 }
 $('guAgain').onclick=()=>tx({t:'again'});
+$('guSpeed').textContent=GU_SPEEDS[guSpd][1];
+$('guSpeed').onclick=()=>{guSpd=(guSpd+1)%GU_SPEEDS.length;$('guSpeed').textContent=GU_SPEEDS[guSpd][1];try{localStorage.setItem('guSpd',guSpd)}catch(e){}};
 $('guTasksBtn').onclick=()=>{$('guTasks').hidden=!$('guTasks').hidden;fitGuest()};
 // التحكم باللمس: اسحب بأي مكان بالنصف السفلي، ونقطة أول لمسة هي المركز
-(function(){const pad=$('guTouch'),R=42,DZ=6;let pid=null,ox=0,oy=0,lastSent='';
+(function(){const pad=$('guTouch'),R=24,DZ=4;let pid=null,ox=0,oy=0,lastSent='';
   function send(dx,dy){guInput.dx=dx;guInput.dy=dy; // فوري محلياً قبل رد الخادم
-    const k=dx.toFixed(2)+','+dy.toFixed(2);if(k===lastSent)return;lastSent=k;tx({t:'gmove',dx,dy})}
+    const k=dx.toFixed(2)+','+dy.toFixed(2)+','+guSpd;if(k===lastSent)return;lastSent=k;guStartLoop()}
   function move(e){let x=e.clientX-ox,y=e.clientY-oy,len=Math.hypot(x,y);
     // المركز يلحق الإصبع حتى يصير تغيير الاتجاه سريع
     if(len>R){ox+=x*(1-R/len);oy+=y*(1-R/len);x*=R/len;y*=R/len;len=R}
     if(len<DZ)return send(0,0);
-    const mag=Math.min(1,(len-DZ)/(R-DZ));send(x/len*mag,y/len*mag)}
+    send(x/len,y/len)}
   function stop(e){if(e&&e.pointerId!==pid)return;pid=null;send(0,0)}
   pad.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;pad.setPointerCapture(pid);ox=e.clientX;oy=e.clientY;e.preventDefault()});
   pad.addEventListener('pointermove',e=>{if(e.pointerId===pid)move(e)});
