@@ -24,7 +24,9 @@ const KILL_RANGE = 6, KILL_CD = 25000, SABO_CD = 30000, MEET_MS = 50000, TASK_MS
 // الممرات السرية: كل زوج يوصل بين نقطتين (المطبخ↔المخزن، البيانو↔المختبر)
 const VENTS = [[{x:9,y:35},{x:91,y:85}], [{x:9,y:50},{x:91,y:67}]];
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const walkable = (x, y) => WALK.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]);
+const BLOCK = [[35.6,6.8,46.9,12.5],[7.5,14.2,14,17],[73,7,82,16],[12,30.5,24,35],[8,43.5,17,49.5],[45,42.5,59,51],[48,30.5,55.5,34],[45.5,62.5,59,74],[78,29,89,35.5],[79,45,91,49],[76,61.5,89,66],[9,76,22.5,81],[72,73,89,78.5]];   // الأثاث
+const inRect = (r, x, y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
+const walkable = (x, y) => WALK.some(r => inRect(r, x, y)) && !BLOCK.some(r => inRect(r, x, y));
 const shuffle = a => a.slice().sort(() => Math.random() - .5);
 
 function init(room, api) {
@@ -96,19 +98,37 @@ const ZONES=[WALK[11],[34,2,62,18],...WALK.slice(1,11)]; // الصالة أول�
 const DOORS=[null,{x:42,y:19},{x:33,y:17.7},{x:66,y:18},{x:33,y:34},{x:69,y:34},{x:33,y:47.2},{x:69,y:47.7},{x:33,y:64.5},{x:69,y:65.7},{x:33,y:81},{x:69,y:81}];
 const HALL=0;
 const zoneOf=p=>{const i=ZONES.findIndex(r=>p.x>=r[0]&&p.x<=r[2]&&p.y>=r[1]&&p.y<=r[3]);return i<0?HALL:i}; // منطقة الباب تُحسب صالة
-function botStep(room, p, goal, dt) {
-  const cur={x:p.g.x,y:p.g.y}, cz=zoneOf(cur), gz=zoneOf(goal);
-  let target=goal;
-  if(cz!==gz){
-    const near=d=>Math.abs(cur.y-d.y)<1.5, side=d=>d.x<50?-1:1;
-    if(cz!==HALL) target=dist(cur,DOORS[cz])<2.5?{x:50,y:DOORS[cz].y}:DOORS[cz];
-    else if(cur.x<36&&!(gz!==HALL&&side(DOORS[gz])<0&&near(DOORS[gz]))) target={x:39,y:cur.y};
-    else if(cur.x>68&&!(gz!==HALL&&side(DOORS[gz])>0&&near(DOORS[gz]))) target={x:64,y:cur.y};
-    else if(gz!==HALL){const d=DOORS[gz];target=gz===1?(dist(cur,d)<1.5?{x:d.x,y:14}:d):near(d)&&(cur.x-d.x)*side(d)>-3?{x:d.x+side(d)*8,y:d.y}:d}
+const fields = new Map();
+function field(goal) {
+  const key = goal.x + ',' + goal.y; let f = fields.get(key); if (f) return f;
+  f = new Int16Array(101 * 101).fill(-1); const q = [];
+  for (let y = 0; y <= 100; y++) for (let x = 0; x <= 100; x++) if (walkable(x, y) && Math.hypot(x - goal.x, y - goal.y) <= 5) { f[y * 101 + x] = 0; q.push([x, y]); }
+  for (let h = 0; h < q.length; h++) {
+    const [x, y] = q[h];
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx > 100 || ny > 100 || f[ny * 101 + nx] >= 0 || !walkable(nx, ny)) continue;
+      f[ny * 101 + nx] = f[y * 101 + x] + 1; q.push([nx, ny]);
+    }
   }
-  movePlayer(room,p,target.x-cur.x,target.y-cur.y,dt);
-  return dist(cur,goal);
+  fields.set(key, f); return f;
 }
+function botStep(room, p, goal, dt) {
+  const f = field(goal), cx = Math.round(p.g.x), cy = Math.round(p.g.y);
+  let best = null, bv = 1e9;
+  // أقرب خلية مجاورة للهدف (بدون قص الزوايا)
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    const x = cx + dx, y = cy + dy, v = x >= 0 && y >= 0 && x <= 100 && y <= 100 ? f[y * 101 + x] : -1;
+    if (v < 0 || (dx && dy && !(walkable(cx + dx, cy) && walkable(cx, cy + dy)))) continue;
+    if (v < bv) { bv = v; best = { x, y }; }
+  }
+  if (best) {
+    const vx = best.x - p.g.x, vy = best.y - p.g.y, d = Math.hypot(vx, vy), m = SPEED * dt;
+    if (d > 0) { const k = Math.min(1, m / d); p.g.x += vx * k; p.g.y += vy * k; }
+  }
+  return dist(p.g, goal);
+}
+
 function tick(room) {
   const g = room.guest;
   if (!g || room.state !== 'play') { stopTick(room); return; }
@@ -157,6 +177,7 @@ function tick(room) {
       movePlayer(room, p, p.g.dx, p.g.dy, dt); changed = true;
     }
     // إكمال مهمة جارية
+    if (p.bot && p.g.doing && p.g.doing.until === Infinity) p.g.doing = null;
     if (p.g.doing && now >= p.g.doing.until) {
       const t = TASKS.find(x => x.id === p.g.doing.id);
       p.g.doing = null;
@@ -185,7 +206,7 @@ function doTask(room, i, id) {
   if (!t || dist(p.g, t) > 7) return false;
   if (t.id === 'power' && g.sabo) { /* إصلاح الكهرباء مسموح لأي صديق */ }
   else if (!p.g.tasks.includes(id) || p.g.done.includes(id)) return false;
-  p.g.doing = { id, until: Date.now() + TASK_MS };
+  p.g.doing = { id, start: Date.now(), until: p.bot ? Date.now() + TASK_MS : Infinity };
   room._gapi.sendRoom(room);
   return true;
 }
@@ -307,6 +328,11 @@ function handle(room, player, m) {
     }
     player.g.dx = dx; player.g.dy = dy;
   } else if (m.t === 'gtask') doTask(room, i, String(m.id || ''));
+  else if (m.t === 'gcancel') { if (player.g) { player.g.doing = null; room._gapi.sendRoom(room); } }
+  else if (m.t === 'gdone') {
+    const d = player.g && player.g.doing, t = d && TASKS.find(x => x.id === d.id);
+    if (g.phase === 'play' && t && Date.now() - d.start >= 1000 && dist(player.g, t) < 7) { player.g.doing = null; completeTask(room, i, t); room._gapi.sendRoom(room); checkWin(room); }
+  }
   else if (m.t === 'gkill') doKill(room, i);
   else if (m.t === 'gsabo') doSabo(room, i);
   else if (m.t === 'gvent') doVent(room, i);
