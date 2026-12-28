@@ -1043,6 +1043,21 @@ body.flc #chat{width:min(52vw,270px)}
 #guTouch{position:absolute;left:0;right:0;bottom:0;height:60%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #guMeet{position:absolute;inset:auto 8px calc(8px + env(safe-area-inset-bottom)) 8px;z-index:9;background:#171233f2;border:2px solid #ffd60a;border-radius:18px;padding:10px;display:none}
 #guMeet.on{display:block}
+#guTop{padding:6px 10px;gap:10px}
+#guTop #guProg{flex:1;margin:0;height:10px}
+#guTop #guTasksBtn{margin:0;padding:7px 14px;white-space:nowrap}
+#guTop [data-leave]{margin:0;width:36px;height:36px;border:0;font-weight:800}
+#guRole{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:6;max-width:58%;padding:5px 14px;border-radius:14px;background:#10143bd9;color:#fff;font-size:13px;text-align:center;pointer-events:none}
+#guRole:empty{display:none}
+#guTasks{position:absolute;top:48px;left:50%;transform:translateX(-50%);z-index:8;width:max-content;max-width:80%;flex-direction:column;background:#10143bf2;border-radius:14px;padding:8px}
+#guMinimap{width:72px}
+#guSpeed{left:8px;right:auto;top:128px;width:42px;height:42px;padding:0;font-size:20px}
+#guResult{top:48px;left:50%;transform:translateX(-50%)}
+#guCtrl{right:12px;bottom:calc(14px + env(safe-area-inset-bottom))}
+#guBtns{gap:10px}
+#guBtns button{width:68px;height:68px;font-size:12px}
+#guBtns button .ic{font-size:24px}
+#guMini>div>button{width:100%;min-height:40px;font-size:15px;background:#ffffff1f}
 #guEndList{display:flex;flex-direction:column;gap:4px;margin:8px 0;max-height:42vh;overflow-y:auto;text-align:start;font-size:14px}
 #guEndList div{display:flex;align-items:center;gap:8px}
 #guEndList canvas{width:30px;height:38px;flex:none}
@@ -1231,11 +1246,9 @@ body.flc #chat{width:min(52vw,270px)}
     </div>
   </section>
   <section id="guest" class="screen">
-    <div id="guTop"><span id="gucode"></span><div id="guRole"></div><button data-leave>خروج</button></div>
-    <div id="guProg"><i></i></div>
-    <button id="guTasksBtn" type="button">📋 المهام</button>
-    <div id="guTasks" hidden></div>
-    <div id="guWrap">
+    <div id="guTop"><button id="guTasksBtn" type="button">📋</button><div id="guProg"><i></i></div><button data-leave aria-label="خروج">✕</button></div>
+      <div id="guWrap">
+      <span id="gucode" hidden></span><div id="guRole"></div><div id="guTasks" hidden></div>
       <div id="guStage"><div id="guWorld"><img id="guMap" alt="خريطة القصر"><div id="guDark"></div><div id="guLayer"></div></div></div>
       <div id="guTouch" aria-label="اسحب للتحرك"></div>
       <button id="guSpeed" type="button"></button>
@@ -5264,7 +5277,7 @@ function renderGuest(){
   if(guRoleShown!==room.code+gu.role){guRoleShown=room.code+gu.role;
     $('guRole').style.visibility='';setTimeout(()=>{if(room&&room.gu&&room.gu.alive)$('guRole').style.visibility='hidden'},5000);
     toast(gu.role==='guest'?'🕵️ أنت الضيف الخفي!':'🏰 أنت صديق، كمّل المهام')}
-  const pr=gu.progress;$('guTasksBtn').textContent=(gu.sabo?'⚡ الكهرباء طافية · ':'')+'📋 مهامي '+gu.tasks.filter(t=>t.done).length+'/'+gu.tasks.length;$('guProg').firstElementChild.style.width=(pr.total?Math.round(pr.done/pr.total*100):0)+'%';
+  const pr=gu.progress;$('guTasksBtn').textContent=(gu.sabo?'⚡ ':'')+'📋 '+gu.tasks.filter(t=>t.done).length+'/'+gu.tasks.length;$('guProg').firstElementChild.style.width=(pr.total?Math.round(pr.done/pr.total*100):0)+'%';
   const tb=$('guTasks'),tk=gu.tasks.map(t=>t.id+(t.done?1:0)).join(',')+(gu.sabo?'S':'');
   if(tb.dataset.k!==tk){tb.dataset.k=tk;tb.innerHTML='';
     gu.tasks.forEach(t=>{const s=document.createElement('span');s.textContent=t.icon+' '+t.text+' · '+t.room+(t.done?' ✅':'');if(t.done)s.className='done';tb.appendChild(s)});
@@ -5400,8 +5413,8 @@ function renderGuest(){
   }
 }
 $('guAgain').onclick=()=>tx({t:'again'});
-$('guSpeed').textContent=GU_SPEEDS[guSpd][1];
-$('guSpeed').onclick=()=>{guSpd=(guSpd+1)%GU_SPEEDS.length;$('guSpeed').textContent=GU_SPEEDS[guSpd][1];try{localStorage.setItem('guSpd',guSpd)}catch(e){}};
+$('guSpeed').textContent=GU_SPEEDS[guSpd][1].split(' ')[0];
+$('guSpeed').onclick=()=>{guSpd=(guSpd+1)%GU_SPEEDS.length;$('guSpeed').textContent=GU_SPEEDS[guSpd][1].split(' ')[0];try{localStorage.setItem('guSpd',guSpd)}catch(e){}};
 $('guTasksBtn').onclick=()=>{$('guTasks').hidden=!$('guTasks').hidden;fitGuest()};
 // التحكم باللمس: اسحب بأي مكان بالنصف السفلي، ونقطة أول لمسة هي المركز
 (function(){const pad=$('guTouch'),R=24,DZ=4;let pid=null,ox=0,oy=0,lastSent='';
