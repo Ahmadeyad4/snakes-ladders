@@ -1346,6 +1346,7 @@ body.flc #chat{width:min(52vw,270px)}
 <div class="modal" id="pick"><div class="card">
   <h3>📨 اختر صديقاً للدعوة</h3>
   <div id="plist"></div>
+  <button class="btn" id="pickLink">🔗 دعوة برابط (واتساب، تلگرام…)</button>
   <button class="btn alt" id="pickAdd">➕ إضافة صديق</button>
   <button class="btn alt" data-close>إغلاق</button>
 </div></div>
@@ -4585,6 +4586,11 @@ function onAuthDone(m){
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>fitBoard());[$('top'),$('chips'),$('ctrl'),$('lTop'),$('lChips'),$('lCtrl')].forEach(e=>ro.observe(e))}
 // ---------- الأزرار ----------
 $('tInvite').onclick=openPick;
+// غرفة جديدة، ومن تنفتح شاشة الانتظار تطلع المشاركة
+$('pickLink').onclick=()=>{$('pick').classList.remove('on');inviteQueue=[];
+  if(room&&room.state==='lobby')return $('shareBtn').click();
+  tx({t:'create',game:curGame,mode:curMode,cls:myCls,char:myChar,max:4,name:myName()});
+  let n=0;const w=setInterval(()=>{if(room&&room.code&&room.state==='lobby'){clearInterval(w);$('shareBtn').click()}else if(++n>30)clearInterval(w)},150)};
 $('hAccount').onclick=()=>{renderAcc();$('accp').classList.add('on')};
 $('tRandom').onclick=()=>tx({t:'random',game:curGame,mode:curMode,cls:myCls,char:myChar,name:myName()});
 $('tBot').onclick=openBots;
