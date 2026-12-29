@@ -680,11 +680,20 @@ function removePlayerInGame(room, player, why) {
   sendRoom(room);
 }
 
-function detach(ws) {
+function detach(ws, dropped) {
   const room = ws.room, player = ws.player;
   ws.room = null; ws.player = null;
   if (!room || !player) return;
   player.ws = null;
+  // انقطاع بغرفة خاصة (مثلاً طلع للواتساب يشارك الرابط): نحجز مكانه 5 دقايق
+  if (dropped && room.state === 'lobby' && !room.pub) {
+    clearTimeout(player.lobbyTimer);
+    player.lobbyTimer = setTimeout(() => {
+      if (!player.ws && room.state === 'lobby' && rooms.get(room.code) === room && room.players.includes(player)) detach({ room, player });
+    }, 5 * 60 * 1000);
+    sendRoom(room);
+    return;
+  }
   if (room.state === 'lobby') {
     room.players = room.players.filter(p => p !== player);
   }
@@ -1214,7 +1223,7 @@ wss.on('connection', (ws, req) => {
       } else broadcast(room, payload);
     }
   };
-  ws.on('close', () => { detach(ws); goOffline(ws); });
+  ws.on('close', () => { detach(ws, true); goOffline(ws); });
   ws.on('error', () => {});
 });
 
