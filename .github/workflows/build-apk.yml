@@ -19,6 +19,11 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
+      - name: Allow invite links to open the app
+        run: |
+          F=apk/android/app/src/main/AndroidManifest.xml
+          sed -i 's|</activity>|<intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="kadaplay" android:host="join"/></intent-filter></activity>|' $F
+          grep -q 'android:scheme="kadaplay"' $F
       - name: Install app icon
         run: |
           cp -r apk/icons/res/. apk/android/app/src/main/res/
