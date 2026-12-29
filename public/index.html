@@ -1161,6 +1161,7 @@ body.flc #chat{width:min(52vw,270px)}
       <button class="tile t3" id="tRandom"><span class="ic">🎲</span>لعب عشوائي</button>
       <button class="tile t4" id="tBot"><span class="ic">🤖</span>ضد الجهاز</button>
     </div>
+    <button class="btn" id="createBtn" type="button">➕ إنشاء غرفة</button>
     <div id="joinRow"><input id="codeIn" inputmode="numeric" maxlength="4" placeholder="رقم الغرفة" autocomplete="off"><button class="btn" id="joinBtn" type="button">دخول</button></div>
     <button class="btn alt" id="mfRulesBtn" style="display:none">📖 طريقة لعب المافيا</button>
     <button class="btn alt" id="mhRulesBtn" style="display:none">📖 طريقة لعب المحيبس</button>
@@ -4618,6 +4619,7 @@ $('pickLink').onclick=()=>{$('pick').classList.remove('on');inviteQueue=[];
 $('hAccount').onclick=()=>{renderAcc();$('accp').classList.add('on')};
 $('tRandom').onclick=()=>tx({t:'random',game:curGame,mode:curMode,cls:myCls,char:myChar,name:myName()});
 $('tBot').onclick=openBots;
+$('createBtn').onclick=()=>{inviteQueue=[];tx({t:'create',game:curGame,mode:curMode,cls:myCls,char:myChar,max:4,name:myName()})};
 // الدخول برقم الغرفة (يقبل الأرقام العربية هم)
 $('joinBtn').onclick=()=>{const code=$('codeIn').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'');
   if(code.length!==4)return toast('اكتب رقم الغرفة (4 أرقام)');
