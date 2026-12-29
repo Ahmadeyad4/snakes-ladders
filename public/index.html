@@ -34,6 +34,11 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .row>*{flex:1}
 .sep{color:var(--muted);text-align:center;font-size:14px}
 #codeIn{text-align:center;letter-spacing:6px;text-transform:uppercase;font-weight:700}
+#joinRow{display:flex;gap:8px;margin:10px 0}
+#joinRow input{flex:1;min-width:0;border:0;border-radius:14px;padding:12px;font-size:18px;background:#fff;color:#111}
+#joinRow input::placeholder{letter-spacing:0;font-size:15px}
+#joinRow .btn{width:auto;margin:0;padding:0 22px}
+#bigCode{align-self:center;border:2px dashed #ffffff80;background:#10143bcc;color:#fff;border-radius:16px;padding:10px 22px;margin:8px auto;font-size:24px;font-weight:800;letter-spacing:2px}
 
 /* الغرفة */
 #lobby{align-items:center;justify-content:center;gap:14px;max-width:420px;width:100%;margin:0 auto}
@@ -1156,6 +1161,7 @@ body.flc #chat{width:min(52vw,270px)}
       <button class="tile t3" id="tRandom"><span class="ic">🎲</span>لعب عشوائي</button>
       <button class="tile t4" id="tBot"><span class="ic">🤖</span>ضد الجهاز</button>
     </div>
+    <div id="joinRow"><input id="codeIn" inputmode="numeric" maxlength="4" placeholder="رقم الغرفة" autocomplete="off"><button class="btn" id="joinBtn" type="button">دخول</button></div>
     <button class="btn alt" id="mfRulesBtn" style="display:none">📖 طريقة لعب المافيا</button>
     <button class="btn alt" id="mhRulesBtn" style="display:none">📖 طريقة لعب المحيبس</button>
   </section>
@@ -1163,6 +1169,7 @@ body.flc #chat{width:min(52vw,270px)}
   <section id="lobby" class="screen">
     <div class="lobtitle" id="lobTitle">الغرفة</div>
     <div class="lobsub" id="lobSub"></div>
+    <button type="button" id="bigCode" title="نسخ"></button>
     <div class="slots" id="slots"></div>
     <div id="lobPick"></div>
     <button class="btn alt" id="inviteBtn">📨 دعوة صديق</button>
@@ -3327,6 +3334,7 @@ function render(){
     }
     const host=room.host===room.you;
     $('inviteBtn').style.display=room.pub?'none':'';
+    $('bigCode').style.display=room.pub?'none':'';$('bigCode').textContent='رقم الغرفة: '+room.code;
     $('startBtn').style.display=(host&&!room.pub)?'':'none';
     $('startBtn').disabled=room.players.length<(room.min||2);
     renderLobPick();
@@ -4610,6 +4618,11 @@ $('pickLink').onclick=()=>{$('pick').classList.remove('on');inviteQueue=[];
 $('hAccount').onclick=()=>{renderAcc();$('accp').classList.add('on')};
 $('tRandom').onclick=()=>tx({t:'random',game:curGame,mode:curMode,cls:myCls,char:myChar,name:myName()});
 $('tBot').onclick=openBots;
+// الدخول برقم الغرفة (يقبل الأرقام العربية هم)
+$('joinBtn').onclick=()=>{const code=$('codeIn').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'');
+  if(code.length!==4)return toast('اكتب رقم الغرفة (4 أرقام)');
+  wantRoom=code;$('codeIn').value='';tx({t:'join',code,char:myChar,name:myName()})};
+$('bigCode').onclick=()=>{if(room&&navigator.clipboard)navigator.clipboard.writeText(room.code).then(()=>toast('تم نسخ رقم الغرفة'))};
 $('inviteBtn').onclick=openPick;
 document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>openMenu(b.dataset.game));
 $('menuBack').onclick=()=>show('home');
