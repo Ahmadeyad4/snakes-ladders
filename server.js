@@ -431,7 +431,7 @@ function handleSocial(ws, m, token) {
 }
 
 function makeCode() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const chars = '0123456789';   // رقم سهل الكتابة
   for (;;) {
     let c = '';
     for (let i = 0; i < 4; i++) c += chars[Math.floor(Math.random() * chars.length)];
