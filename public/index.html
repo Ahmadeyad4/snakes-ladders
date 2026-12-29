@@ -1934,7 +1934,7 @@ connect();
   const code=new URLSearchParams(location.search).get('room');
   if(!code||!/android/i.test(navigator.userAgent))return;
   const a=document.createElement('a');a.textContent='📱 افتح بالتطبيق';
-  a.href='intent://join?room='+encodeURIComponent(code)+'#Intent;scheme=kadaplay;package=com.kadaplay.app;end';
+  a.href='intent://join?room='+encodeURIComponent(code)+'#Intent;scheme=kadaplay;package=com.kadaplay.app;S.browser_fallback_url='+encodeURIComponent(location.href)+';end';
   a.style.cssText='position:fixed;left:16px;right:16px;bottom:20px;z-index:9999;background:#16a34a;color:#fff;text-align:center;padding:16px;border-radius:16px;font-weight:800;font-size:18px;text-decoration:none';
   a.onclick=()=>{try{ws.onclose=null;ws.close()}catch(e){}setTimeout(()=>{if(document.hidden)a.remove();else connect()},2500)}; // نطلع من الغرفة بالمتصفح حتى ما يصير لاعبين
   document.body.appendChild(a);
