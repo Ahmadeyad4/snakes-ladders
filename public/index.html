@@ -1923,6 +1923,22 @@ try{const saved=localStorage.getItem('sl_room');if(saved)wantRoom=saved}catch(e)
 try{const rc=new URLSearchParams(location.search).get('room');
   if(rc)wantRoom=rc.trim().toUpperCase()}catch(e){}
 connect();
+// رابط الدعوة يفتح التطبيق المثبت
+(function(){
+  const join=url=>{const m=/[?&]room=([A-Za-z0-9]+)/.exec(url||'');if(!m)return;const code=m[1].toUpperCase();
+    if(room&&room.code===code)return;wantRoom=code;if(ws&&ws.readyState===1)tx({t:'join',code,char:myChar,name:myName()})};
+  const cap=window.Capacitor,app=cap&&cap.Plugins&&cap.Plugins.App;
+  if(app){app.addListener('appUrlOpen',e=>join(e.url));
+    app.getLaunchUrl().then(r=>{if(r&&r.url&&sessionStorage.getItem('launch')!==r.url){sessionStorage.setItem('launch',r.url);join(r.url)}}).catch(()=>{});return}
+  // داخل المتصفح: زر يحول للتطبيق
+  const code=new URLSearchParams(location.search).get('room');
+  if(!code||!/android/i.test(navigator.userAgent))return;
+  const a=document.createElement('a');a.textContent='📱 افتح بالتطبيق';
+  a.href='intent://join?room='+encodeURIComponent(code)+'#Intent;scheme=kadaplay;package=com.kadaplay.app;end';
+  a.style.cssText='position:fixed;left:16px;right:16px;bottom:20px;z-index:9999;background:#16a34a;color:#fff;text-align:center;padding:16px;border-radius:16px;font-weight:800;font-size:18px;text-decoration:none';
+  a.onclick=()=>{try{ws.onclose=null;ws.close()}catch(e){}setTimeout(()=>{if(document.hidden)a.remove();else connect()},2500)}; // نطلع من الغرفة بالمتصفح حتى ما يصير لاعبين
+  document.body.appendChild(a);
+})();
 setInterval(()=>{
   const f=$('turnFill');if(!f||!room||!room.turnEndsAt)return;
   const left=Math.max(0,room.turnEndsAt-Date.now());
